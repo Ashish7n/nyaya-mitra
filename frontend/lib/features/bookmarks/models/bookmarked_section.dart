@@ -7,7 +7,7 @@ import '../../sections/models/bns_section.dart';
 /// Complete statutory provision text is intentionally omitted to conserve local storage.
 class BookmarkedSection {
   /// Unique section number representing the stable identifier.
-  final int sectionNumber;
+  final dynamic sectionNumber;
 
   /// Statutory heading in English.
   final String headingEn;
@@ -61,13 +61,16 @@ class BookmarkedSection {
     if (rawNumber == null) {
       throw const FormatException('Missing required field: section_number');
     }
-    final int number;
+    final dynamic number;
     if (rawNumber is int) {
       number = rawNumber;
     } else {
-      number =
-          int.tryParse(rawNumber.toString()) ??
-          (throw FormatException('Invalid section_number: $rawNumber'));
+      final str = rawNumber.toString().trim();
+      if (str.isEmpty || !RegExp(r'^\d+[a-zA-Z]*$').hasMatch(str)) {
+        throw FormatException('Invalid section_number: $rawNumber');
+      }
+      final parsedInt = int.tryParse(str);
+      number = parsedInt ?? str;
     }
 
     final rawHeadingEn = json['heading_en'];

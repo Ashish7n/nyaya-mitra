@@ -18,7 +18,7 @@ class BookmarkController extends ChangeNotifier {
   final LocalStorageService _storageService;
 
   List<BookmarkedSection> _bookmarks = [];
-  Set<int> _bookmarkedSectionNumbers = {};
+  Set<dynamic> _bookmarkedSectionNumbers = {};
 
   bool _isInitialized = false;
   bool _isLoading = false;
@@ -43,13 +43,22 @@ class BookmarkController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   /// Checks whether [sectionNumber] is currently bookmarked in O(1) time.
-  bool isBookmarked(int sectionNumber) =>
-      _bookmarkedSectionNumbers.contains(sectionNumber);
+  bool isBookmarked(covariant dynamic sectionNumber) {
+    if (_bookmarkedSectionNumbers.contains(sectionNumber)) return true;
+    final secStr = sectionNumber.toString();
+    if (_bookmarkedSectionNumbers.contains(secStr)) return true;
+    final secInt = int.tryParse(secStr);
+    if (secInt != null && _bookmarkedSectionNumbers.contains(secInt)) return true;
+    return false;
+  }
 
   /// Returns the [BookmarkedSection] for [sectionNumber], or null if absent.
-  BookmarkedSection? getBookmark(int sectionNumber) {
+  BookmarkedSection? getBookmark(covariant dynamic sectionNumber) {
     try {
-      return _bookmarks.firstWhere((b) => b.sectionNumber == sectionNumber);
+      final secStr = sectionNumber.toString();
+      return _bookmarks.firstWhere(
+        (b) => b.sectionNumber == sectionNumber || b.sectionNumber.toString() == secStr,
+      );
     } catch (_) {
       return null;
     }
@@ -141,7 +150,7 @@ class BookmarkController extends ChangeNotifier {
     }
 
     final previousBookmarks = List<BookmarkedSection>.from(_bookmarks);
-    final previousNumbers = Set<int>.from(_bookmarkedSectionNumbers);
+    final previousNumbers = Set<dynamic>.from(_bookmarkedSectionNumbers);
 
     // Optimistically update in-memory state for immediate UI reaction
     _bookmarks.insert(0, bookmark);
@@ -167,7 +176,7 @@ class BookmarkController extends ChangeNotifier {
   ///
   /// If persistence fails, rolls back in-memory state, sets [errorMessage],
   /// notifies listeners, and throws [StorageException].
-  Future<void> removeBookmark(int sectionNumber) async {
+  Future<void> removeBookmark(covariant dynamic sectionNumber) async {
     if (!_isInitialized) {
       await initialize();
     }
@@ -177,11 +186,16 @@ class BookmarkController extends ChangeNotifier {
     }
 
     final previousBookmarks = List<BookmarkedSection>.from(_bookmarks);
-    final previousNumbers = Set<int>.from(_bookmarkedSectionNumbers);
+    final previousNumbers = Set<dynamic>.from(_bookmarkedSectionNumbers);
 
+    final secStr = sectionNumber.toString();
     // Optimistically update in-memory state for immediate UI reaction
-    _bookmarks.removeWhere((b) => b.sectionNumber == sectionNumber);
-    _bookmarkedSectionNumbers.remove(sectionNumber);
+    _bookmarks.removeWhere(
+      (b) => b.sectionNumber == sectionNumber || b.sectionNumber.toString() == secStr,
+    );
+    _bookmarkedSectionNumbers.removeWhere(
+      (n) => n == sectionNumber || n.toString() == secStr,
+    );
     _errorMessage = null;
     notifyListeners();
 

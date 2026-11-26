@@ -4,4 +4,11 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Required for connecting to local development servers over HTTP (cleartext)
+         on physical devices and emulators during development. Production builds
+         mandate HTTPS and do not include this debug manifest override.
+    -->
+    <application
+        android:usesCleartextTraffic="true" />
 </manifest>

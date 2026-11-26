@@ -1,0 +1,171 @@
+﻿section_number,translation_status,heading_en,heading_te,english_text_length,telugu_text_length,telugu_character_count,english_character_count,source_similarity,audit_result
+1,not_translated,"Short title, application and commencement",,433,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+2,not_translated,Definitions,,4770,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+3,not_translated,Evidence may be given of facts in issue and relevant facts,,1130,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+4,not_translated,Relevancy of facts forming part of same transaction,,1326,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+5,not_translated,"Facts which are occasion, cause or effect of facts in issue or relevant facts",,982,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+6,not_translated,"Motive, preparation and previous or subsequent conduct",,4402,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+7,not_translated,Facts necessary to explain or introduce fact in issue or relevant facts,,2439,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+8,not_translated,Things said or done by conspirator in reference to common design,,1462,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+9,not_translated,When facts not otherwise relevant become relevant,,999,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+10,not_translated,Facts tending to enable Court to determine amount are relevant in suits for damages,,240,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+11,not_translated,Facts relevant when right or custom is in question,,887,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+12,not_translated,"Facts showing existence of state of mind, or of body or bodily feeling",,5897,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+13,not_translated,Facts bearing on question whether act was accidental or intentional,,1497,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+14,not_translated,Existence of course of business when relevant,,684,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+15,not_translated,Admission defined,,269,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+16,not_translated,Admission by party to proceeding or his agent,,867,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+17,not_translated,Admissions by persons whose position must be proved as against party to suit,,739,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+18,not_translated,Admissions by persons expressly referred to by party to suit,,372,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+19,not_translated,"Proof of admissions against persons making them, and by or on their behalf",,2785,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+20,not_translated,When oral admissions as to contents of documents are relevant,,376,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+21,not_translated,Admissions in civil cases when relevant,,507,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+22,not_translated,"Confession caused by inducement, threat, coercion or promise, when irrelevant in criminal proceeding",,1397,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+23,not_translated,Confession to police officer,,619,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+24,not_translated,Consideration of proved confession affecting person making it and others jointly under trial for same offence,,1277,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+25,not_translated,"Admissions not conclusive proof, but may estop",,247,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+26,not_translated,"Cases in which statement of relevant fact by person who is dead or cannot be found, etc., is relevant",,6303,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+27,not_translated,"Relevancy of certain evidence for proving, in subsequent proceeding, truth of facts therein stated",,1158,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+28,not_translated,Entries in books of account when relevant,,584,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+29,not_translated,Relevancy of entry in public record or an electronic record made in performance of duty,,489,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+30,not_translated,"Relevancy of statements in maps, charts and plans",,374,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+31,not_translated,Relevancy of statement as to fact of public nature contained in certain Acts or notifications,,485,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+32,not_translated,Relevancy of statements as to any law contained in law books including electronic or digital form,,594,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+33,not_translated,"What evidence to be given when statement forms part of a conversation, document, electronic record, book or series of letters or papers",,787,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+34,not_translated,Previous judgments relevant to bar a second suit or trial,,316,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+35,not_translated,"Relevancy of certain judgments in probate, etc., jurisdiction",,1344,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+36,not_translated,"Relevancy and effect of judgments, orders or decrees, other than those mentioned in section 35",,724,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+37,not_translated,"Judgments, etc., other than those mentioned in sections 34, 35 and 36 when relevant",,1437,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+38,not_translated,"Fraud or collusion in obtaining judgment, or incompetency of Court, may be proved",,401,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+39,not_translated,Opinions of experts,,1934,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+40,not_translated,Facts bearing upon opinions of experts,,700,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+41,not_translated,"Opinion as to handwriting and signature, when relevant",,1589,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+42,not_translated,"Opinion as to existence of general custom or right, when relevant",,597,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+43,not_translated,"Opinion as to usages, tenets, etc., when relevant",,434,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+44,not_translated,"Opinion on relationship, when relevant",,867,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+45,not_translated,"Grounds of opinion, when relevant",,308,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+46,not_translated,"In civil cases character to prove conduct imputed, irrelevant",,295,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+47,not_translated,In criminal cases previous good character relevant,,149,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+48,not_translated,Evidence of character or previous sexual experience not relevant in certain cases,,613,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+49,not_translated,"Previous bad character not relevant, except in reply",,445,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+50,not_translated,Character as affecting damages,,514,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+51,not_translated,Fact judicially noticeable need not be proved,,119,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+52,not_translated,Facts of which Court shall take judicial notice,,2218,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+53,not_translated,Facts admitted need not be proved,,475,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+54,not_translated,Proof of facts by oral evidence,,112,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+55,not_translated,Oral evidence to be direct,,1234,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+56,not_translated,Proof of contents of documents,,119,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+57,not_translated,Primary evidence,,1754,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+58,not_translated,Secondary evidence,,1638,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+59,not_translated,Proof of documents by primary evidence,,132,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+60,not_translated,Cases in which secondary evidence relating to documents may be given,,1963,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+61,not_translated,Electronic or digital record,,328,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+62,not_translated,Special provisions as to evidence relating to electronic record,,166,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+63,not_translated,Admissibility of electronic records,,4790,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+64,not_translated,Rules as to notice to produce,,1261,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+65,not_translated,Proof of signature and handwriting of person alleged to have signed or written document produced,,348,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+66,not_translated,Proof as to electronic signature,,296,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+67,not_translated,Proof of execution of document required by law to be attested,,704,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+68,not_translated,Proof where no attesting witness found,,281,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+69,not_translated,Admission of execution by party to attested document,,250,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+70,not_translated,Proof when attesting witness denies execution,,182,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+71,not_translated,Proof of document not required by law to be attested,,152,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+72,not_translated,"Comparison of signature, writing or seal with others admitted or proved",,819,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+73,not_translated,Proof as to verification of digital signature,,488,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+74,not_translated,Public and private documents,,488,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+75,not_translated,Certified copies of public documents,,828,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+76,not_translated,Proof of documents by production of certified copies,,214,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+77,not_translated,Proof of other official documents,,1894,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+78,not_translated,Presumption as to genuineness of certified copies,,691,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+79,not_translated,"Presumption as to documents produced as record of evidence, etc",,771,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+80,not_translated,"Presumption as to Gazettes, newspapers, and other documents",,783,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+81,not_translated,Presumption as to Gazettes in electronic or digital record,,797,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+82,not_translated,Presumption as to maps or plans made by authority of Government,,318,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+83,not_translated,Presumption as to collections of laws and reports of decisions,,356,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+84,not_translated,Presumption as to powers-of-attorney,,341,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+85,not_translated,Presumption as to electronic agreements,,271,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+86,not_translated,Presumption as to electronic records and electronic signatures,,796,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+87,not_translated,Presumption as to Electronic Signature Certificates,,328,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+88,not_translated,Presumption as to certified copies of foreign judicial records,,825,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+89,not_translated,"Presumption as to books, maps and charts",,422,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+90,not_translated,Presumption as to electronic messages,,383,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+91,not_translated,"Presumption as to due execution, etc., of documents not produced",,234,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+92,not_translated,Presumption as to documents thirty years old,,1120,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+93,not_translated,Presumption as to electronic records five years old,,488,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+94,not_translated,"Evidence of terms of contracts, grants and other dispositions of property reduced to form of document",,2161,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+95,not_translated,Exclusion of evidence of oral agreement,,4573,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+96,not_translated,Exclusion of evidence to explain or amend ambiguous document,,533,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+97,not_translated,Exclusion of evidence against application of document to existing facts,,547,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+98,not_translated,Evidence as to document unmeaning in reference to existing facts,,535,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+99,not_translated,Evidence as to application of language which can apply to one only of several persons,,705,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+100,not_translated,"Evidence as to application of language to one of two sets of facts, to neither of which the whole correctly applies",,617,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+101,not_translated,"Evidence as to meaning of illegible characters, etc",,436,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+102,not_translated,Who may give evidence of agreement varying terms of document,,572,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+103,not_translated,Saving of provisions of Indian Succession Act relating to wills,,267,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+104,not_translated,Burden of proof,,694,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+105,not_translated,On whom burden of proof lies,,729,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+106,not_translated,Burden of proof as to particular fact,,492,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+107,not_translated,Burden of proving fact to be proved to make evidence admissible,,459,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+108,not_translated,Burden of proving that case of accused comes within exceptions,,1174,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+109,not_translated,Burden of proving fact especially within knowledge,,480,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+110,not_translated,Burden of proving death of person known to have been alive within thirty years,,264,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+111,not_translated,Burden of proving that person is alive who has not been heard of for seven years,,353,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+112,not_translated,"Burden of proof as to relationship in the cases of partners, landlord and tenant, principal and agent",,419,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+113,not_translated,Burden of proof as to ownership,,243,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+114,not_translated,Proof of good faith in transactions where one party is in relation of active confidence,,748,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+115,not_translated,Presumption as to certain offences,,1186,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+116,not_translated,"Birth during marriage, conclusive proof of legitimacy",,465,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+117,not_translated,Presumption as to abetment of suicide by a married woman,,712,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+118,not_translated,Presumption as to dowry death,,496,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+119,not_translated,Court may presume existence of certain facts,,3745,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+120,not_translated,Presumption as to absence of consent in certain prosecution for rape,,612,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+121,not_translated,Estoppel,,686,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+122,not_translated,Estoppel of tenant and of licensee of person in possession,,556,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+123,not_translated,"Estoppel of acceptor of bill of exchange, bailee or licensee",,700,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+124,not_translated,Who may testify,,522,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+125,not_translated,Witness unable to communicate verbally,,524,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+126,not_translated,Competency of husband and wife as witnesses in certain cases,,331,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+127,not_translated,Judges and Magistrates,,1016,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+128,not_translated,Communications during marriage,,482,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+129,not_translated,Evidence as to affairs of State,,305,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+130,not_translated,Official communications,,206,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+131,not_translated,Information as to commission of offences,,435,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+132,not_translated,Professional communications,,2237,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+133,not_translated,Privilege not waived by volunteering evidence,,488,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+134,not_translated,Confidential communication with legal advisers,,421,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+135,not_translated,Production of title-deeds of witness not a party,,450,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+136,not_translated,"Production of documents or electronic records which another person, having possession, could refuse to produce",,393,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+137,not_translated,Witness not excused from answering on ground that answer will criminate,,728,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+138,not_translated,Accomplice,,183,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+139,not_translated,Number of witnesses,,116,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+140,not_translated,Order of production and examination of witnesses,,296,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+141,not_translated,Judge to decide as to admissibility of evidence,,2336,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+142,not_translated,Examination of witnesses,,366,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+143,not_translated,Order of examinations,,684,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+144,not_translated,Cross-examination of person called to produce a document,,256,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+145,not_translated,Witnesses to character,,90,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+146,not_translated,Leading questions,,566,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+147,not_translated,Evidence as to matters in writing,,1080,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+148,not_translated,Cross-examination as to previous statements in writing,,466,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+149,not_translated,Questions lawful in cross-examination,,1058,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+150,not_translated,When witness to be compelled to answer,,172,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+151,not_translated,Court to decide when question shall be asked and when witness compelled to answer,,1429,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+152,not_translated,Question not to be asked without reasonable grounds,,1056,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+153,not_translated,Procedure of Court in case of question being asked without reasonable grounds,,357,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+154,not_translated,Indecent and scandalous questions,,366,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+155,not_translated,Questions intended to insult or annoy,,221,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+156,not_translated,Exclusion of evidence to contradict answers to questions testing veracity,,1881,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+157,not_translated,Question by party to his own witness,,356,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+158,not_translated,Impeaching credit of witness,,1481,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+159,not_translated,"Questions tending to corroborate evidence of relevant fact, admissible",,795,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+160,not_translated,Former statements of witness may be proved to corroborate later testimony as to same fact,,347,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+161,not_translated,What matters may be proved in connection with proved statement relevant under section 26 or 27,,475,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+162,not_translated,Refreshing memory,,865,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+163,not_translated,Testimony to facts stated in document mentioned in section 162,,538,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+164,not_translated,Right of adverse party as to writing used to refresh memory,,282,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+165,not_translated,Production of documents,,986,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+166,not_translated,"Giving, as evidence, of document called for and produced on notice",,331,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+167,not_translated,"Using, as evidence, of document production of which was refused on notice",,627,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+168,not_translated,Judge’s power to put questions or order production,,1218,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+169,not_translated,No new trial for improper admission or rejection of evidence,,486,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT
+170,not_translated,Repeal and savings,,547,0,0,0,0.0,STATUS_NOT_TRANSLATED; MISSING_TELUGU_HEADING; MISSING_TELUGU_TEXT

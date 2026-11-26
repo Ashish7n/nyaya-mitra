@@ -1,0 +1,222 @@
+[
+  {
+    "act_code": "bns",
+    "chapter_number": 1,
+    "chapter_roman": "I",
+    "chapter_title": "PRELIMINARY",
+    "section_start": "1",
+    "section_end": "3",
+    "total_sections": 3,
+    "page_start": 16,
+    "page_end": 21
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 2,
+    "chapter_roman": "II",
+    "chapter_title": "OF PUNISHMENTS",
+    "section_start": "4",
+    "section_end": "13",
+    "total_sections": 10,
+    "page_start": 21,
+    "page_end": 24
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 3,
+    "chapter_roman": "III",
+    "chapter_title": "GENERAL EXCEPTIONS",
+    "section_start": "14",
+    "section_end": "44",
+    "total_sections": 31,
+    "page_start": 24,
+    "page_end": 30
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 4,
+    "chapter_roman": "IV",
+    "chapter_title": "OF ABETMENT, CRIMINAL CONSPIRACY AND ATTEMPT",
+    "section_start": "45",
+    "section_end": "62",
+    "total_sections": 18,
+    "page_start": 30,
+    "page_end": 36
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 5,
+    "chapter_roman": "V",
+    "chapter_title": "OF OFFENCES AGAINST WOMAN AND CHILD",
+    "section_start": "63",
+    "section_end": "99",
+    "total_sections": 37,
+    "page_start": 36,
+    "page_end": 44
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 6,
+    "chapter_roman": "VI",
+    "chapter_title": "OF OFFENCES AFFECTING THE HUMAN BODY",
+    "section_start": "100",
+    "section_end": "146",
+    "total_sections": 47,
+    "page_start": 44,
+    "page_end": 59
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 7,
+    "chapter_roman": "VII",
+    "chapter_title": "OF OFFENCES AGAINST THE STATE",
+    "section_start": "147",
+    "section_end": "158",
+    "total_sections": 12,
+    "page_start": 59,
+    "page_end": 61
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 8,
+    "chapter_roman": "VIII",
+    "chapter_title": "OF OFFENCES RELATING TO THE ARMY, NAVY AND AIR FORCE",
+    "section_start": "159",
+    "section_end": "168",
+    "total_sections": 10,
+    "page_start": 61,
+    "page_end": 62
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 9,
+    "chapter_roman": "IX",
+    "chapter_title": "OF OFFENCES RELATING TO ELECTIONS",
+    "section_start": "169",
+    "section_end": "177",
+    "total_sections": 9,
+    "page_start": 62,
+    "page_end": 63
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 10,
+    "chapter_roman": "X",
+    "chapter_title": "OF OFFENCES RELATING TO COIN, CURRENCY-NOTES, BANK-NOTES, AND GOVERNMENT STAMPS",
+    "section_start": "178",
+    "section_end": "188",
+    "total_sections": 11,
+    "page_start": 64,
+    "page_end": 66
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 11,
+    "chapter_roman": "XI",
+    "chapter_title": "OF OFFENCES AGAINST THE PUBLIC TRANQUILLITY",
+    "section_start": "189",
+    "section_end": "197",
+    "total_sections": 9,
+    "page_start": 66,
+    "page_end": 69
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 12,
+    "chapter_roman": "XII",
+    "chapter_title": "OF OFFENCES BY OR RELATING TO PUBLIC SERVANTS",
+    "section_start": "198",
+    "section_end": "205",
+    "total_sections": 8,
+    "page_start": 69,
+    "page_end": 70
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 13,
+    "chapter_roman": "XIII",
+    "chapter_title": "OF CONTEMPTS OF THE LAWFUL AUTHORITY OF PUBLIC SERVANTS",
+    "section_start": "206",
+    "section_end": "226",
+    "total_sections": 21,
+    "page_start": 70,
+    "page_end": 74
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 14,
+    "chapter_roman": "XIV",
+    "chapter_title": "OF FALSE EVIDENCE AND OFFENCES AGAINST PUBLIC JUSTICE",
+    "section_start": "227",
+    "section_end": "269",
+    "total_sections": 43,
+    "page_start": 74,
+    "page_end": 83
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 15,
+    "chapter_roman": "XV",
+    "chapter_title": "OF OFFENCES AFFECTING THE PUBLIC HEALTH, SAFETY, CONVENIENCE, DECENCY AND MORALS",
+    "section_start": "270",
+    "section_end": "297",
+    "total_sections": 28,
+    "page_start": 83,
+    "page_end": 87
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 16,
+    "chapter_roman": "XVI",
+    "chapter_title": "OF OFFENCES RELATING TO RELIGION",
+    "section_start": "298",
+    "section_end": "302",
+    "total_sections": 5,
+    "page_start": 87,
+    "page_end": 87
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 17,
+    "chapter_roman": "XVII",
+    "chapter_title": "OF OFFENCES AGAINST PROPERTY",
+    "section_start": "303",
+    "section_end": "334",
+    "total_sections": 32,
+    "page_start": 88,
+    "page_end": 101
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 18,
+    "chapter_roman": "XVIII",
+    "chapter_title": "OF OFFENCES RELATING TO DOCUMENTS AND TO PROPERTY MARKS",
+    "section_start": "335",
+    "section_end": "350",
+    "total_sections": 16,
+    "page_start": 101,
+    "page_end": 106
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 19,
+    "chapter_roman": "XIX",
+    "chapter_title": "OF CRIMINAL INTIMIDATION, INSULT, ANNOYANCE, DEFAMATION, ETC.",
+    "section_start": "351",
+    "section_end": "357",
+    "total_sections": 7,
+    "page_start": 106,
+    "page_end": 110
+  },
+  {
+    "act_code": "bns",
+    "chapter_number": 20,
+    "chapter_roman": "XX",
+    "chapter_title": "REPEAL AND SAVINGS",
+    "section_start": "358",
+    "section_end": "358",
+    "total_sections": 1,
+    "page_start": 110,
+    "page_end": 111
+  }
+]

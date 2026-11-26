@@ -1,0 +1,134 @@
+[
+  {
+    "act_code": "bsa",
+    "chapter_number": 1,
+    "chapter_roman": "I",
+    "chapter_title": "PRELIMINARY",
+    "section_start": "1",
+    "section_end": "2",
+    "total_sections": 2,
+    "page_start": 10,
+    "page_end": 12
+  },
+  {
+    "act_code": "bsa",
+    "chapter_number": 2,
+    "chapter_roman": "II",
+    "chapter_title": "RELEVANCY OF FACTS",
+    "section_start": "3",
+    "section_end": "50",
+    "total_sections": 48,
+    "page_start": 12,
+    "page_end": 26
+  },
+  {
+    "act_code": "bsa",
+    "chapter_number": 3,
+    "chapter_roman": "III",
+    "chapter_title": "FACTS WHICH NEED NOT BE PROVED",
+    "section_start": "51",
+    "section_end": "53",
+    "total_sections": 3,
+    "page_start": 26,
+    "page_end": 27
+  },
+  {
+    "act_code": "bsa",
+    "chapter_number": 4,
+    "chapter_roman": "IV",
+    "chapter_title": "OF ORAL EVIDENCE",
+    "section_start": "54",
+    "section_end": "55",
+    "total_sections": 2,
+    "page_start": 27,
+    "page_end": 27
+  },
+  {
+    "act_code": "bsa",
+    "chapter_number": 5,
+    "chapter_roman": "V",
+    "chapter_title": "OF DOCUMENTARY EVIDENCE",
+    "section_start": "56",
+    "section_end": "93",
+    "total_sections": 38,
+    "page_start": 28,
+    "page_end": 35
+  },
+  {
+    "act_code": "bsa",
+    "chapter_number": 6,
+    "chapter_roman": "VI",
+    "chapter_title": "OF THE EXCLUSION OF ORAL EVIDENCE BY DOCUMENTARY EVIDENCE",
+    "section_start": "94",
+    "section_end": "103",
+    "total_sections": 10,
+    "page_start": 35,
+    "page_end": 38
+  },
+  {
+    "act_code": "bsa",
+    "chapter_number": 7,
+    "chapter_roman": "VII",
+    "chapter_title": "OF THE BURDEN OF PROOF",
+    "section_start": "104",
+    "section_end": "120",
+    "total_sections": 17,
+    "page_start": 38,
+    "page_end": 42
+  },
+  {
+    "act_code": "bsa",
+    "chapter_number": 8,
+    "chapter_roman": "VIII",
+    "chapter_title": "ESTOPPEL",
+    "section_start": "121",
+    "section_end": "123",
+    "total_sections": 3,
+    "page_start": 42,
+    "page_end": 43
+  },
+  {
+    "act_code": "bsa",
+    "chapter_number": 9,
+    "chapter_roman": "IX",
+    "chapter_title": "OF WITNESSES",
+    "section_start": "124",
+    "section_end": "139",
+    "total_sections": 16,
+    "page_start": 43,
+    "page_end": 45
+  },
+  {
+    "act_code": "bsa",
+    "chapter_number": 10,
+    "chapter_roman": "X",
+    "chapter_title": "OF EXAMINATION OF WITNESSES",
+    "section_start": "140",
+    "section_end": "168",
+    "total_sections": 29,
+    "page_start": 45,
+    "page_end": 51
+  },
+  {
+    "act_code": "bsa",
+    "chapter_number": 11,
+    "chapter_roman": "XI",
+    "chapter_title": "OF IMPROPER ADMISSION AND REJECTION OF EVIDENCE",
+    "section_start": "169",
+    "section_end": "169",
+    "total_sections": 1,
+    "page_start": 51,
+    "page_end": 51
+  },
+  {
+    "act_code": "bsa",
+    "chapter_number": 12,
+    "chapter_roman": "XII",
+    "chapter_title": "REPEAL AND SAVINGS",
+    "section_start": "170",
+    "section_end": "170",
+    "total_sections": 1,
+    "page_start": 51,
+    "page_end": 51
+  }
+]

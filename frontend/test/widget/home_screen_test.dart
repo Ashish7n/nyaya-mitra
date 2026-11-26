@@ -9,7 +9,7 @@ import 'package:lexindia_frontend/core/storage/local_storage_service.dart';
 import 'package:lexindia_frontend/core/theme/theme_controller.dart';
 import 'package:lexindia_frontend/features/bookmarks/controllers/bookmark_controller.dart';
 import 'package:lexindia_frontend/features/bookmarks/models/bookmarked_section.dart';
-import 'package:lexindia_frontend/features/browse/screens/browse_screen.dart';
+import 'package:lexindia_frontend/features/browse/screens/explore_laws_screen.dart';
 import 'package:lexindia_frontend/features/history/controllers/history_controller.dart';
 import 'package:lexindia_frontend/features/history/models/history_item.dart';
 import 'package:lexindia_frontend/features/home/screens/home_screen.dart';
@@ -460,9 +460,14 @@ void main() {
       await tester.tap(find.byKey(const Key('home_search_submit_button')));
       await tester.pumpAndSettle();
 
-      // Should now have navigated to Browse screen with query prefilled
-      expect(find.byType(BrowseScreen), findsOneWidget);
-      final searchField = tester.widget<TextField>(find.byType(TextField));
+      // Should now have navigated to ExploreLaws screen with query prefilled
+      expect(find.byType(ExploreLawsScreen), findsOneWidget);
+      final searchField = tester.widget<TextField>(
+        find.descendant(
+          of: find.byType(ExploreLawsScreen),
+          matching: find.byType(TextField),
+        ),
+      );
       expect(searchField.controller?.text, '42');
     });
 

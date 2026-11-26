@@ -1,0 +1,242 @@
+{
+  "act_code": "bns",
+  "is_valid": true,
+  "total_sections": 358,
+  "total_chapters": 20,
+  "expected_sections": 358,
+  "expected_chapters": 20,
+  "passed_checks": [
+    "1. Section count matches expected: 358/358",
+    "2. Chapter count matches expected: 20/20",
+    "3. No missing section identifiers in sequential range",
+    "4. No duplicate section identifiers detected",
+    "5. All sections correctly assigned to a chapter (100% chapter coverage)",
+    "6. All section headings and provision bodies are non-empty",
+    "7. No suspicious PDF page artifacts or running headers in section bodies",
+    "7b. Zero Gazette notification footnotes leaked into section bodies",
+    "8. Provision lengths within statutory bounds (20-30000 chars)",
+    "9. Zero structural chapter headings leaked into section provision bodies",
+    "10. All 19 chapter boundaries audited: 100% clean chapter isolation"
+  ],
+  "failed_checks": [],
+  "warnings": [],
+  "chapter_transitions": [
+    {
+      "transition_index": 1,
+      "from_chapter": 1,
+      "to_chapter": 2,
+      "boundary_section": "3",
+      "clean_boundary": true,
+      "tail_chars": "assists A in killing Z. Here, though A and B are both engaged \nin causing Z’s death, B is guilty of murder, and A is guilty only of culpable homicide.",
+      "leaked_content": null,
+      "old_tail_chars": ", though A and B are both engaged \nin causing Z’s death, B is guilty of murder, and A is guilty only of culpable homicide. \nCHAPTER II \nOF PUNISHMENTS",
+      "diff_note": "Legacy extraction leaked 'CHAPTER II'. Fixed in v2."
+    },
+    {
+      "transition_index": 2,
+      "from_chapter": 2,
+      "to_chapter": 3,
+      "boundary_section": "13",
+      "clean_boundary": true,
+      "tail_chars": "ubject for every such subsequent offence to imprisonment for life, or to imprisonment of either \ndescription for a term which may extend to ten years.",
+      "leaked_content": null,
+      "old_tail_chars": "fence to imprisonment for life, or to imprisonment of either \ndescription for a term which may extend to ten years. \n \nCHAPTER III \nGENERAL EXCEPTIONS",
+      "diff_note": "Legacy extraction leaked 'CHAPTER III'. Fixed in v2."
+    },
+    {
+      "transition_index": 3,
+      "from_chapter": 3,
+      "to_chapter": 4,
+      "boundary_section": "44",
+      "clean_boundary": true,
+      "tail_chars": "e cannot fire without risk of harming young children who are \nmingled with the mob. A commits no offence if by so firing he harms any of the children.",
+      "leaked_content": null,
+      "old_tail_chars": "ith the mob. A commits no offence if by so firing he harms any of the children. \nCHAPTER IV \nOF ABETMENT, CRIMINAL CONSPIRACY AND ATTEMPT \nof abetment",
+      "diff_note": "Legacy extraction leaked 'CHAPTER IV'. Fixed in v2."
+    },
+    {
+      "transition_index": 4,
+      "from_chapter": 4,
+      "to_chapter": 5,
+      "boundary_section": "62",
+      "clean_boundary": true,
+      "tail_chars": "f Z by thrusting his hand into Z’s pocket. A fails in the \nattempt in consequence of Z’s having nothing in his pocket. A is guilty under this section.",
+      "leaked_content": null,
+      "old_tail_chars": "n consequence of Z’s having nothing in his pocket. A is guilty under this section. \nCHAPTER V \nOF OFFENCES AGAINST WOMAN AND CHILD \nOf sexual offences",
+      "diff_note": "Legacy extraction leaked 'CHAPTER V'. Fixed in v2."
+    },
+    {
+      "transition_index": 5,
+      "from_chapter": 5,
+      "to_chapter": 6,
+      "boundary_section": "99",
+      "clean_boundary": true,
+      "tail_chars": "ith the intent that she shall be used for \nthe purpose of prostitution. \n\nExplanation 2.— “Illicit intercourse” has the same meaning as in section 98.",
+      "leaked_content": null,
+      "old_tail_chars": "anation 2.— “Illicit intercourse” has the same meaning as in section 98. \nCHAPTER VI \nOF OFFENCES AFFECTING THE HUMAN BODY \nOf offences affecting life",
+      "diff_note": "Legacy extraction leaked 'CHAPTER VI'. Fixed in v2."
+    },
+    {
+      "transition_index": 6,
+      "from_chapter": 6,
+      "to_chapter": 7,
+      "boundary_section": "146",
+      "clean_boundary": true,
+      "tail_chars": "e\nwill of that person, shall be punished with imprisonment of either description for a term which may \nextend to one year, or with fine, or with both.",
+      "leaked_content": null,
+      "old_tail_chars": "h imprisonment of either description for a term which may \nextend to one year, or with fine, or with both. \nCHAPTER VII \nOF OFFENCES AGAINST THE STATE",
+      "diff_note": "Legacy extraction leaked 'CHAPTER VII'. Fixed in v2."
+    },
+    {
+      "transition_index": 7,
+      "from_chapter": 7,
+      "to_chapter": 8,
+      "boundary_section": "158",
+      "clean_boundary": true,
+      "tail_chars": "parole \nwithin certain limits in India, is said to escape from lawful custody if he goes beyond the limits \nwithin which he is allowed to be at large.",
+      "leaked_content": null,
+      "old_tail_chars": "l custody if he goes beyond the limits \nwithin which he is allowed to be at large. \nCHAPTER VIII \nOF OFFENCES RELATING TO THE ARMY, NAVY AND AIR FORCE",
+      "diff_note": "Legacy extraction leaked 'CHAPTER VIII'. Fixed in v2."
+    },
+    {
+      "transition_index": 8,
+      "from_chapter": 8,
+      "to_chapter": 9,
+      "boundary_section": "168",
+      "clean_boundary": true,
+      "tail_chars": " imprisonment of \neither description for a term which may extend to three months, or with fine which may extend to two \nthousand rupees, or with both.",
+      "leaked_content": null,
+      "old_tail_chars": " which may extend to three months, or with fine which may extend to two \nthousand rupees, or with both. \nCHAPTER IX \nOF OFFENCES RELATING TO ELECTIONS",
+      "diff_note": "Legacy extraction leaked 'CHAPTER IX'. Fixed in v2."
+    },
+    {
+      "transition_index": 9,
+      "from_chapter": 9,
+      "to_chapter": 10,
+      "boundary_section": "177",
+      "clean_boundary": true,
+      "tail_chars": "nses incurred at or in connection with \nan election fails to keep such accounts shall be punished with fine which may extend to five thousand \nrupees.",
+      "leaked_content": null,
+      "old_tail_chars": "th fine which may extend to five thousand \nrupees. \n\n\n64 \n \nCHAPTER X \nOF OFFENCES RELATING TO COIN, CURRENCY-NOTES, BANK-NOTES, AND GOVERNMENT STAMPS",
+      "diff_note": "Legacy extraction leaked 'CHAPTER X'. Fixed in v2."
+    },
+    {
+      "transition_index": 10,
+      "from_chapter": 10,
+      "to_chapter": 11,
+      "boundary_section": "188",
+      "clean_boundary": true,
+      "tail_chars": " instrument, shall be punished with \nimprisonment of either description for a term which may extend to seven years, and shall also be liable to \nfine.",
+      "leaked_content": null,
+      "old_tail_chars": "er description for a term which may extend to seven years, and shall also be liable to \nfine. \nCHAPTER XI \nOF OFFENCES AGAINST THE PUBLIC TRANQUILLITY",
+      "diff_note": "Legacy extraction leaked 'CHAPTER XI'. Fixed in v2."
+    },
+    {
+      "transition_index": 11,
+      "from_chapter": 11,
+      "to_chapter": 12,
+      "boundary_section": "197",
+      "clean_boundary": true,
+      "tail_chars": "ce of religious worship or religious ceremonies, shall be punished \nwith imprisonment which may extend to five years and shall also be liable to fine.",
+      "leaked_content": null,
+      "old_tail_chars": "shed \nwith imprisonment which may extend to five years and shall also be liable to fine. \n \nCHAPTER XII \nOF OFFENCES BY OR RELATING TO PUBLIC SERVANTS",
+      "diff_note": "Legacy extraction leaked 'CHAPTER XII'. Fixed in v2."
+    },
+    {
+      "transition_index": 12,
+      "from_chapter": 12,
+      "to_chapter": 13,
+      "boundary_section": "205",
+      "clean_boundary": true,
+      "tail_chars": " imprisonment of either description for a term which may extend to three months, or with \nfine which may extend to five thousand rupees, or with both.",
+      "leaked_content": null,
+      "old_tail_chars": "e months, or with \nfine which may extend to five thousand rupees, or with both. \nCHAPTER XIII \nOF CONTEMPTS OF THE LAWFUL AUTHORITY OF PUBLIC SERVANTS",
+      "diff_note": "Legacy extraction leaked 'CHAPTER XIII'. Fixed in v2."
+    },
+    {
+      "transition_index": 13,
+      "from_chapter": 13,
+      "to_chapter": 14,
+      "boundary_section": "226",
+      "clean_boundary": true,
+      "tail_chars": "icial duty shall be punished with simple imprisonment for a term which may extend to one year, or \nwith fine, or with both, or with community service.",
+      "leaked_content": null,
+      "old_tail_chars": " may extend to one year, or \nwith fine, or with both, or with community service. \n \nCHAPTER XIV \nOF FALSE EVIDENCE AND OFFENCES AGAINST PUBLIC JUSTICE",
+      "diff_note": "Legacy extraction leaked 'CHAPTER XIV'. Fixed in v2."
+    },
+    {
+      "transition_index": 14,
+      "from_chapter": 14,
+      "to_chapter": 15,
+      "boundary_section": "269",
+      "clean_boundary": true,
+      "tail_chars": "n a conviction for the \noffence with which he has been charged; and \n\n(b) without prejudice to the power of the Court to order forfeiture of the bond.",
+      "leaked_content": null,
+      "old_tail_chars": "he power of the Court to order forfeiture of the bond. \n \nCHAPTER XV \nOF OFFENCES AFFECTING THE PUBLIC HEALTH, SAFETY, CONVENIENCE, DECENCY AND MORALS",
+      "diff_note": "Legacy extraction leaked 'CHAPTER XV'. Fixed in v2."
+    },
+    {
+      "transition_index": 15,
+      "from_chapter": 15,
+      "to_chapter": 16,
+      "boundary_section": "297",
+      "clean_boundary": true,
+      "tail_chars": "cable to the \ndrawing of any ticket, lot, number or figure in any such lottery, shall be punished with fine which may \nextend to five thousand rupees.",
+      "leaked_content": null,
+      "old_tail_chars": "r or figure in any such lottery, shall be punished with fine which may \nextend to five thousand rupees. \nCHAPTER XVI \nOF OFFENCES RELATING TO RELIGION",
+      "diff_note": "Legacy extraction leaked 'CHAPTER XVI'. Fixed in v2."
+    },
+    {
+      "transition_index": 16,
+      "from_chapter": 16,
+      "to_chapter": 17,
+      "boundary_section": "302",
+      "clean_boundary": true,
+      "tail_chars": " sight of that person, shall be punished with imprisonment of either description for \na term which may extend to one year, or with fine, or with both.",
+      "leaked_content": null,
+      "old_tail_chars": "either description for \na term which may extend to one year, or with fine, or with both. \n\n\n88 \n \nCHAPTER XVII \nOF OFFENCES AGAINST PROPERTY \nOf theft",
+      "diff_note": "Legacy extraction leaked 'CHAPTER XVII'. Fixed in v2."
+    },
+    {
+      "transition_index": 17,
+      "from_chapter": 17,
+      "to_chapter": 18,
+      "boundary_section": "334",
+      "clean_boundary": true,
+      "tail_chars": "ns that receptacle, shall be punished with imprisonment of either \ndescription for a term which may extend to three years, or with fine, or with both.",
+      "leaked_content": null,
+      "old_tail_chars": "tion for a term which may extend to three years, or with fine, or with both. \n \nCHAPTER XVIII \nOF OFFENCES RELATING TO DOCUMENTS AND TO PROPERTY MARKS",
+      "diff_note": "Legacy extraction leaked 'CHAPTER XVIII'. Fixed in v2."
+    },
+    {
+      "transition_index": 18,
+      "from_chapter": 18,
+      "to_chapter": 19,
+      "boundary_section": "350",
+      "clean_boundary": true,
+      "tail_chars": "-section (1) shall, \nunless he proves that he acted without intent to defraud, \n\nbe punished as if he had committed the offence under sub-section (1).",
+      "leaked_content": null,
+      "old_tail_chars": "ud, \nbe punished as if he had committed the offence under sub-section (1). \nCHAPTER XIX \nOF CRIMINAL INTIMIDATION, INSULT, ANNOYANCE, DEFAMATION, ETC.",
+      "diff_note": "Legacy extraction leaked 'CHAPTER XIX'. Fixed in v2."
+    },
+    {
+      "transition_index": 19,
+      "from_chapter": 19,
+      "to_chapter": 20,
+      "boundary_section": "357",
+      "clean_boundary": true,
+      "tail_chars": "\nimprisonment of either description for a term which may extend to three months, or with fine which may \nextend to five thousand rupees, or with both.",
+      "leaked_content": null,
+      "old_tail_chars": "ion for a term which may extend to three months, or with fine which may \nextend to five thousand rupees, or with both. \nCHAPTER XX \nREPEAL AND SAVINGS",
+      "diff_note": "Legacy extraction leaked 'CHAPTER XX'. Fixed in v2."
+    }
+  ],
+  "metrics": {
+    "total_characters_extracted": 346414,
+    "average_section_length": 967.6,
+    "shortest_section": 72,
+    "longest_section": 12965,
+    "chapter_transitions_audited": 19,
+    "clean_transitions_count": 19
+  }
+}

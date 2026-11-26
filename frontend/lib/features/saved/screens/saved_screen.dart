@@ -133,7 +133,7 @@ class _SavedScreenState extends State<SavedScreen> {
     }
   }
 
-  void _openSectionDetail(int sectionNumber) {
+  void _openSectionDetail(dynamic sectionNumber) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SectionDetailScreen(

@@ -3,13 +3,14 @@ import '../../../core/network/api_exceptions.dart';
 /// Summary representation of a Bharatiya Nyaya Sanhita (BNS) section,
 /// matching the records returned by `GET /sections/`.
 class BnsSectionSummary {
-  final int sectionNumber;
+  final dynamic sectionNumber;
   final String headingEn;
   final String textEn;
   final String headingTe;
   final String textTe;
   final String translationStatus;
   final String? source;
+  final String? actCode;
 
   const BnsSectionSummary({
     required this.sectionNumber,
@@ -19,6 +20,7 @@ class BnsSectionSummary {
     required this.textTe,
     required this.translationStatus,
     this.source,
+    this.actCode,
   });
 
   /// True if marked translated and actual Telugu content exists in both heading and text.
@@ -44,15 +46,18 @@ class BnsSectionSummary {
       );
     }
 
-    final int number;
+    final dynamic number;
     if (rawNumber is int) {
       number = rawNumber;
     } else {
-      number =
-          int.tryParse(rawNumber.toString()) ??
-          (throw MalformedResponseException(
-            'Invalid section_number format: $rawNumber',
-          ));
+      final str = rawNumber.toString().trim();
+      if (str.isEmpty || !RegExp(r'^\d+[a-zA-Z]*$').hasMatch(str)) {
+        throw MalformedResponseException(
+          'Invalid section_number format: $rawNumber',
+        );
+      }
+      final parsedInt = int.tryParse(str);
+      number = parsedInt ?? str;
     }
 
     return BnsSectionSummary(
@@ -64,6 +69,7 @@ class BnsSectionSummary {
       translationStatus:
           json['translation_status'] as String? ?? 'not_translated',
       source: json['source'] as String?,
+      actCode: json['act_code'] as String?,
     );
   }
 
@@ -76,6 +82,7 @@ class BnsSectionSummary {
       'text_te': textTe,
       'translation_status': translationStatus,
       if (source != null) 'source': source,
+      if (actCode != null) 'act_code': actCode,
     };
   }
 }
@@ -84,6 +91,10 @@ class BnsSectionSummary {
 /// Includes provenance source and updated_at timestamp.
 class BnsSectionDetail extends BnsSectionSummary {
   final String? updatedAt;
+  final dynamic chapterNumber;
+  final String? chapterHeadingEn;
+  final dynamic previousSectionNumber;
+  final dynamic nextSectionNumber;
 
   const BnsSectionDetail({
     required super.sectionNumber,
@@ -93,11 +104,46 @@ class BnsSectionDetail extends BnsSectionSummary {
     required super.textTe,
     required super.translationStatus,
     super.source,
+    super.actCode,
     this.updatedAt,
+    this.chapterNumber,
+    this.chapterHeadingEn,
+    this.previousSectionNumber,
+    this.nextSectionNumber,
   });
 
   factory BnsSectionDetail.fromJson(Map<String, dynamic> json) {
     final summary = BnsSectionSummary.fromJson(json);
+
+    final rawChapterNum = json['chapter_number'];
+    final dynamic chapterNum;
+    if (rawChapterNum == null) {
+      chapterNum = null;
+    } else if (rawChapterNum is int) {
+      chapterNum = rawChapterNum;
+    } else {
+      chapterNum = int.tryParse(rawChapterNum.toString()) ?? rawChapterNum.toString();
+    }
+
+    final rawPrev = json['previous_section_number'];
+    final dynamic prevNum;
+    if (rawPrev == null) {
+      prevNum = null;
+    } else if (rawPrev is int) {
+      prevNum = rawPrev;
+    } else {
+      prevNum = int.tryParse(rawPrev.toString()) ?? rawPrev.toString();
+    }
+
+    final rawNext = json['next_section_number'];
+    final dynamic nextNum;
+    if (rawNext == null) {
+      nextNum = null;
+    } else if (rawNext is int) {
+      nextNum = rawNext;
+    } else {
+      nextNum = int.tryParse(rawNext.toString()) ?? rawNext.toString();
+    }
 
     return BnsSectionDetail(
       sectionNumber: summary.sectionNumber,
@@ -107,7 +153,12 @@ class BnsSectionDetail extends BnsSectionSummary {
       textTe: summary.textTe,
       translationStatus: summary.translationStatus,
       source: json['source'] as String? ?? summary.source,
+      actCode: json['act_code'] as String? ?? summary.actCode,
       updatedAt: json['updated_at'] as String?,
+      chapterNumber: chapterNum,
+      chapterHeadingEn: json['chapter_heading_en'] as String?,
+      previousSectionNumber: prevNum,
+      nextSectionNumber: nextNum,
     );
   }
 
@@ -117,6 +168,18 @@ class BnsSectionDetail extends BnsSectionSummary {
     if (updatedAt != null) {
       map['updated_at'] = updatedAt;
     }
+    if (chapterNumber != null) {
+      map['chapter_number'] = chapterNumber;
+    }
+    if (chapterHeadingEn != null) {
+      map['chapter_heading_en'] = chapterHeadingEn;
+    }
+    if (previousSectionNumber != null) {
+      map['previous_section_number'] = previousSectionNumber;
+    }
+    if (nextSectionNumber != null) {
+      map['next_section_number'] = nextSectionNumber;
+    }
     return map;
   }
 }
@@ -124,7 +187,7 @@ class BnsSectionDetail extends BnsSectionSummary {
 /// Representation of a section viewed in a specific language ('en' or 'te'),
 /// matching `GET /sections/{section_number}/language/{language}`.
 class BnsLanguageSection {
-  final int sectionNumber;
+  final dynamic sectionNumber;
   final String language;
   final String heading;
   final String text;
@@ -159,12 +222,19 @@ class BnsLanguageSection {
       );
     }
 
-    final int number = rawNumber is int
-        ? rawNumber
-        : int.tryParse(rawNumber.toString()) ??
-              (throw MalformedResponseException(
-                'Invalid section_number: $rawNumber',
-              ));
+    final dynamic number;
+    if (rawNumber is int) {
+      number = rawNumber;
+    } else {
+      final str = rawNumber.toString().trim();
+      if (str.isEmpty || !RegExp(r'^\d+[a-zA-Z]*$').hasMatch(str)) {
+        throw MalformedResponseException(
+          'Invalid section_number: $rawNumber',
+        );
+      }
+      final parsedInt = int.tryParse(str);
+      number = parsedInt ?? str;
+    }
 
     return BnsLanguageSection(
       sectionNumber: number,

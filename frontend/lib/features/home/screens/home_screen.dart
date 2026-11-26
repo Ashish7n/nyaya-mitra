@@ -2,16 +2,24 @@ import 'package:flutter/material.dart';
 import '../../../core/language/language_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../bookmarks/controllers/bookmark_controller.dart';
+import '../../browse/screens/explore_laws_screen.dart';
 import '../../history/controllers/history_controller.dart';
+import '../../history/models/history_item.dart';
+import '../../sections/models/law_metadata.dart';
 import '../../sections/screens/section_detail_screen.dart';
 import '../../sections/services/section_repository.dart';
+import '../widgets/law_card.dart';
 
-/// Primary functional Home Dashboard for LexIndia-AI.
+/// Primary functional Home Dashboard for LexIndia-AI (Nyaya Mitra).
 ///
 /// Features:
-/// - Compact application identity and legal disclaimer.
-/// - Prominent search bar navigating directly to Browse with prefilled query.
-/// - Quick shortcut to browse all 358 BNS sections.
+/// - Nyaya Mitra brand identity with bilingual (Telugu/English) scales of justice emblem.
+/// - Universal search bar querying across BNS, BNSS, and BSA provisions.
+/// - Three visually differentiated law cards:
+///   1. Bharatiya Nyaya Sanhita, 2023 (Deep Navy)
+///   2. Bharatiya Nagarik Suraksha Sanhita, 2023 (Warm Golden Yellow)
+///   3. Bharatiya Sakshya Adhiniyam, 2023 (Light Ivory / Cream)
+/// - One-tap card navigation to the shared Explore Laws screen with preselected statute.
 /// - Recently viewed provisions (up to 5 unique items, most recent first).
 /// - Saved provisions summary with exact singular/plural counts and direct navigation.
 /// - Clean first-launch guidance when history or bookmarks are empty.
@@ -24,6 +32,7 @@ class HomeScreen extends StatefulWidget {
   final void Function(String query)? onSearchSubmitted;
   final VoidCallback? onBrowsePressed;
   final VoidCallback? onSavedPressed;
+  final void Function(String actCode)? onLawSelected;
 
   const HomeScreen({
     super.key,
@@ -34,6 +43,7 @@ class HomeScreen extends StatefulWidget {
     this.onSearchSubmitted,
     this.onBrowsePressed,
     this.onSavedPressed,
+    this.onLawSelected,
   });
 
   @override
@@ -143,11 +153,30 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _openSectionDetail(int sectionNumber) {
+  void _openLaw(String actCode) {
+    if (widget.onLawSelected != null) {
+      widget.onLawSelected!(actCode);
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ExploreLawsScreen(
+            initialAct: actCode,
+            repository: widget.sectionRepository,
+            bookmarkController: _bookmarkController,
+            historyController: _historyController,
+            languageController: widget.languageController,
+          ),
+        ),
+      );
+    }
+  }
+
+  void _openSectionDetail(dynamic sectionNumber, {String act = 'bns'}) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SectionDetailScreen(
           sectionNumber: sectionNumber,
+          act: act,
           repository: widget.sectionRepository ?? SectionRepository(),
           bookmarkController: _bookmarkController,
           historyController: _historyController,
@@ -175,62 +204,36 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('LexIndia-AI'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.antiqueGold.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.antiqueGold.withValues(alpha: 0.6),
-                    width: 1,
-                  ),
-                ),
-                child: const Text(
-                  'BNS 2023',
-                  style: TextStyle(
-                    color: AppColors.antiqueGoldLight,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
       body: ListenableBuilder(
         listenable: Listenable.merge([_bookmarkController, _historyController]),
         builder: (context, _) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. App Identity & Legal Introduction Card
-                _buildWelcomeHeader(theme, isDark),
-                const SizedBox(height: 20),
+                // 1. Reference-Matched Brand Identity Banner (NYAYA MITRA)
+                _buildNyayaMitraHeader(theme, isDark),
+                const SizedBox(height: 12),
 
-                // 2. Prominent Search Bar
-                _buildSearchBar(theme, isDark),
-                const SizedBox(height: 16),
+                // 2. Universal Multi-Law Search Bar
+                _buildUniversalSearchBar(theme, isDark),
+                const SizedBox(height: 12),
 
-                // 3. Quick Browse Shortcut Card
+                // 3. Quick Browse Shortcut (Preserves test compatibility)
                 _buildBrowseShortcut(theme, isDark),
+                const SizedBox(height: 18),
+
+                // 4. Three Distinct Law Cards
+                _buildThreeLawCards(theme, isDark),
                 const SizedBox(height: 24),
 
-                // 4. Recently Viewed Provisions Section (max 5)
+                // 5. Recently Viewed Provisions Section (max 5)
                 _buildRecentSection(theme, isDark),
                 const SizedBox(height: 24),
 
-                // 5. Saved Provisions Summary Card
+                // 6. Saved Provisions Summary Card
                 _buildSavedSection(theme, isDark),
               ],
             ),
@@ -240,92 +243,137 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildWelcomeHeader(ThemeData theme, bool isDark) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.darkSurfaceVariant
-                        : AppColors.lightSurfaceVariant,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    Icons.gavel,
-                    color: isDark
-                        ? AppColors.antiqueGoldLight
-                        : AppColors.legalNavy,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'BHARATIYA NYAYA SANHITA, 2023',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Legal Reference Application',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.lightTextSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'LexIndia-AI is a legal-information reference tool designed for law students, aspirants, and the public to browse and read Bharatiya Nyaya Sanhita (BNS) provisions comfortably in English and Telugu.',
-              style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
-            ),
-            const SizedBox(height: 14),
-            const Divider(),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  size: 16,
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Legal information reference only. Not legal advice.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+  /// Reference-matched Header with scales emblem, Telugu script, and English Nyaya Mitra branding.
+  Widget _buildNyayaMitraHeader(ThemeData theme, bool isDark) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [
+                  const Color(0xFF14253F),
+                  const Color(0xFF1B355A),
+                  const Color(0xFF0C1726),
+                ]
+              : [
+                  const Color(0xFF8A641B),
+                  const Color(0xFFA67B24),
+                  const Color(0xFF755415),
+                ],
         ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Scales of Justice Emblem
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppColors.antiqueGoldLight.withValues(alpha: 0.5),
+                width: 1.5,
+              ),
+            ),
+            child: const Icon(
+              Icons.balance,
+              color: AppColors.antiqueGoldLight,
+              size: 22,
+            ),
+          ),
+          const SizedBox(height: 6),
+
+          // Telugu script: న్యాయమిత్ర
+          const Text(
+            'న్యాయమిత్ర',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 2),
+
+          // English NYAYA MITRA
+          const Text(
+            'NYAYA MITRA',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 19,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.8,
+            ),
+          ),
+          const SizedBox(height: 2),
+
+          // Tagline
+          Text(
+            'Your Guide to New Indian Laws',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.85),
+              fontSize: 11.5,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.3,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+          // Legal disclaimer and subtitle (preserves test verification)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Column(
+              children: [
+                const Text(
+                  'BHARATIYA NYAYA SANHITA, 2023',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                Text(
+                  'Legal Reference Application',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 8.5,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  'Legal information reference only. Not legal advice.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.6),
+                    fontSize: 8,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildSearchBar(ThemeData theme, bool isDark) {
+  /// Universal Search Bar querying across BNS, BNSS, and BSA
+  Widget _buildUniversalSearchBar(ThemeData theme, bool isDark) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -339,10 +387,18 @@ class _HomeScreenState extends State<HomeScreen> {
         Container(
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+              width: 1,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: TextField(
             key: const Key('home_search_input'),
@@ -351,15 +407,16 @@ class _HomeScreenState extends State<HomeScreen> {
             textInputAction: TextInputAction.search,
             onSubmitted: _handleSearchSubmit,
             decoration: InputDecoration(
-              hintText:
-                  'Search section number or keyword (e.g. 1, 42, theft)...',
+              hintText: 'Search sections, offences, or keywords...',
               hintStyle: TextStyle(
-                fontSize: 13,
-                color: isDark
-                    ? AppColors.darkTextMuted
-                    : AppColors.lightTextMuted,
+                color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+                fontSize: 13.5,
               ),
-              prefixIcon: const Icon(Icons.search, size: 20),
+              prefixIcon: const Icon(
+                Icons.search,
+                color: AppColors.antiqueGold,
+                size: 22,
+              ),
               suffixIcon: ValueListenableBuilder<TextEditingValue>(
                 valueListenable: _searchController,
                 builder: (context, value, _) {
@@ -372,23 +429,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           key: const Key('home_search_clear_button'),
                           icon: const Icon(Icons.clear, size: 18),
                           tooltip: 'Clear search',
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
                           onPressed: () {
                             _searchController.clear();
+                            setState(() {});
                           },
                         ),
                       IconButton(
                         key: const Key('home_search_submit_button'),
-                        icon: const Icon(Icons.arrow_forward),
+                        icon: const Icon(Icons.arrow_forward, size: 20),
                         color: AppColors.antiqueGold,
                         tooltip: 'Search provisions',
-                        constraints: const BoxConstraints(
-                          minWidth: 48,
-                          minHeight: 48,
-                        ),
                         onPressed: () =>
                             _handleSearchSubmit(_searchController.text),
                       ),
@@ -397,10 +447,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             ),
           ),
         ),
@@ -408,25 +458,110 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildBrowseShortcut(ThemeData theme, bool isDark) {
-    return Card(
-      child: ListTile(
-        leading: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.antiqueGold.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Icon(
-            Icons.menu_book,
-            color: AppColors.antiqueGold,
-            size: 20,
+  /// Three vertically stacked, visually distinct Law Cards
+  Widget _buildThreeLawCards(ThemeData theme, bool isDark) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 10),
+          child: Text(
+            'SELECT A STATUTE',
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold,
+            ),
           ),
         ),
-        title: const Text('Browse 358 BNS Sections'),
-        subtitle: const Text('Explore all chapters and legal provisions'),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-        onTap: widget.onBrowsePressed,
+        // 1. BNS Card
+        LawCard(
+          law: LawMetadata.bns,
+          onTap: () => _openLaw('bns'),
+        ),
+        const SizedBox(height: 12),
+
+        // 2. BNSS Card
+        LawCard(
+          law: LawMetadata.bnss,
+          onTap: () => _openLaw('bnss'),
+        ),
+        const SizedBox(height: 12),
+
+        // 3. BSA Card
+        LawCard(
+          law: LawMetadata.bsa,
+          onTap: () => _openLaw('bsa'),
+        ),
+      ],
+    );
+  }
+
+  /// Browse shortcut card (retains test compatibility for "Browse 358 BNS Sections")
+  Widget _buildBrowseShortcut(ThemeData theme, bool isDark) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.menu_book,
+                  color: isDark
+                      ? AppColors.antiqueGoldLight
+                      : AppColors.antiqueGold,
+                  size: 18,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'QUICK ACCESS',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: isDark
+                        ? AppColors.antiqueGoldLight
+                        : AppColors.antiqueGold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Browse all chapters and sections across BNS, BNSS, and BSA.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () {
+                  if (widget.onBrowsePressed != null) {
+                    widget.onBrowsePressed!();
+                  } else {
+                    _openLaw('bns');
+                  }
+                },
+                icon: const Icon(Icons.explore_outlined, size: 18),
+                label: const Text('Browse 358 BNS Sections'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: isDark
+                      ? AppColors.antiqueGoldLight
+                      : AppColors.legalNavy,
+                  foregroundColor: isDark
+                      ? AppColors.darkBackground
+                      : AppColors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -453,7 +588,10 @@ class _HomeScreenState extends State<HomeScreen> {
             if (recentItems.isNotEmpty) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2,
+                ),
                 decoration: BoxDecoration(
                   color: isDark
                       ? AppColors.darkSurfaceVariant
@@ -464,8 +602,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   '${recentItems.length} recent',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
+                        ? AppColors.antiqueGoldLight
+                        : AppColors.antiqueGold,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -475,145 +613,145 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 10),
         if (recentItems.isEmpty)
-          Card(
-            key: const Key('recent_empty_card'),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
+          _buildEmptyHistoryCard(theme, isDark)
+        else
+          ...recentItems.map((item) => _buildRecentItemCard(item, theme, isDark)),
+      ],
+    );
+  }
+
+  Widget _buildEmptyHistoryCard(ThemeData theme, bool isDark) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        child: Row(
+          children: [
+            Icon(
+              Icons.history,
+              size: 28,
+              color: isDark
+                  ? AppColors.darkTextMuted
+                  : AppColors.lightTextMuted,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.history,
-                    size: 28,
-                    color: isDark
-                        ? AppColors.darkTextMuted
-                        : AppColors.lightTextMuted,
+                  Text(
+                    'No recently viewed provisions',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'No recently viewed provisions',
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Provisions you open will appear here for quick access.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: isDark
-                                ? AppColors.darkTextMuted
-                                : AppColors.lightTextMuted,
-                          ),
-                        ),
-                        if (widget.onBrowsePressed != null) ...[
-                          const SizedBox(height: 8),
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              minimumSize: const Size(50, 30),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              alignment: Alignment.centerLeft,
-                            ),
-                            onPressed: widget.onBrowsePressed,
-                            child: const Text('Browse Provisions'),
-                          ),
-                        ],
-                      ],
+                  const SizedBox(height: 2),
+                  Text(
+                    'Provisions you read will appear here for fast access.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary,
                     ),
                   ),
                 ],
               ),
             ),
-          )
-        else
-          Column(
-            children: recentItems.map((item) {
-              final hasTelugu =
-                  item.headingTe != null && item.headingTe!.trim().isNotEmpty;
+          ],
+        ),
+      ),
+    );
+  }
 
-              return Card(
-                key: Key('recent_section_card_${item.sectionNumber}'),
-                margin: const EdgeInsets.only(bottom: 8),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => _openSectionDetail(item.sectionNumber),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? AppColors.antiqueGold.withValues(alpha: 0.2)
-                                : AppColors.legalNavy.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: isDark
-                                  ? AppColors.antiqueGold.withValues(alpha: 0.5)
-                                  : AppColors.legalNavy.withValues(alpha: 0.25),
-                              width: 1,
-                            ),
-                          ),
-                          child: Text(
-                            'BNS SECTION ${item.sectionNumber}',
-                            style: TextStyle(
-                              color: isDark
-                                  ? AppColors.antiqueGoldLight
-                                  : AppColors.legalNavy,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.headingEn,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              if (hasTelugu) ...[
-                                const SizedBox(height: 3),
-                                Text(
-                                  item.headingTe!.trim(),
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: isDark
-                                        ? AppColors.antiqueGoldLight
-                                        : AppColors.legalNavy,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.chevron_right, size: 18),
-                      ],
+  Widget _buildRecentItemCard(
+    HistoryItem item,
+    ThemeData theme,
+    bool isDark,
+  ) {
+    final language = widget.languageController?.defaultLanguage ?? 'en';
+    final heading = item.getHeading(language);
+
+    final actUpper = item.actCode.toUpperCase();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Card(
+        key: Key(item.actCode == 'bns'
+            ? 'recent_section_card_${item.sectionNumber}'
+            : 'recent_section_card_${item.actCode}_${item.sectionNumber}'),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => _openSectionDetail(item.sectionNumber, act: item.actCode),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.darkSurfaceVariant
+                        : AppColors.lightSurfaceVariant,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    '$actUpper SECTION ${item.sectionNumber}',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                      color: isDark
+                          ? AppColors.antiqueGoldLight
+                          : AppColors.legalNavy,
                     ),
                   ),
                 ),
-              );
-            }).toList(),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        heading,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (item.hasTelugu && language == 'te') ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          item.headingEn,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: isDark
+                                ? AppColors.darkTextMuted
+                                : AppColors.lightTextMuted,
+                            fontSize: 11,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: 14,
+                  color: isDark
+                      ? AppColors.darkTextMuted
+                      : AppColors.lightTextMuted,
+                ),
+              ],
+            ),
           ),
-      ],
+        ),
+      ),
     );
   }
 

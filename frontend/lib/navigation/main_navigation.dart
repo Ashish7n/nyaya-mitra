@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/language/language_controller.dart';
 import '../core/theme/theme_controller.dart';
 import '../features/bookmarks/controllers/bookmark_controller.dart';
-import '../features/browse/screens/browse_screen.dart';
+import '../features/browse/screens/explore_laws_screen.dart';
 import '../features/history/controllers/history_controller.dart';
 import '../features/home/screens/home_screen.dart';
 import '../features/saved/screens/saved_screen.dart';
@@ -95,15 +95,25 @@ class _MainNavigationState extends State<MainNavigation> {
   }
 
   String? _browseQuery;
-  final GlobalKey<BrowseScreenState> _browseKey =
-      GlobalKey<BrowseScreenState>();
+  String _selectedBrowseLaw = 'bns';
+  final GlobalKey<ExploreLawsScreenState> _exploreKey =
+      GlobalKey<ExploreLawsScreenState>();
+
+  void _openBrowseForLaw(String actCode) {
+    final cleanAct = actCode.trim().toLowerCase();
+    setState(() {
+      _selectedBrowseLaw = cleanAct;
+      _currentIndex = 1;
+    });
+    _exploreKey.currentState?.selectLaw(cleanAct);
+  }
 
   void _openBrowseWithQuery(String query) {
     setState(() {
       _browseQuery = query;
       _currentIndex = 1;
     });
-    _browseKey.currentState?.setSearchQuery(query);
+    _exploreKey.currentState?.setSearchQuery(query);
   }
 
   void _onDestinationSelected(int index) {
@@ -123,15 +133,21 @@ class _MainNavigationState extends State<MainNavigation> {
         languageController: _languageController,
         onSearchSubmitted: _openBrowseWithQuery,
         onBrowsePressed: () => _onDestinationSelected(1),
+        onLawSelected: _openBrowseForLaw,
         onSavedPressed: () => _onDestinationSelected(2),
       ),
-      BrowseScreen(
-        key: _browseKey,
+      ExploreLawsScreen(
+        key: _exploreKey,
         repository: widget.sectionRepository,
         bookmarkController: _bookmarkController,
         historyController: _historyController,
         languageController: _languageController,
+        initialAct: _selectedBrowseLaw,
         initialQuery: _browseQuery,
+        onLawChanged: (act) {
+          _selectedBrowseLaw = act;
+        },
+        onBack: () => _onDestinationSelected(0),
       ),
       SavedScreen(
         bookmarkController: _bookmarkController,

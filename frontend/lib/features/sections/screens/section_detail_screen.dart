@@ -17,7 +17,7 @@ import '../../history/models/history_item.dart';
 /// translation verification status, source provenance, copy capabilities,
 /// and sequential Previous/Next BNS section navigation.
 class SectionDetailScreen extends StatefulWidget {
-  final int sectionNumber;
+  final dynamic sectionNumber;
   final SectionRepository? repository;
   final BookmarkController? bookmarkController;
   final HistoryController? historyController;
@@ -25,6 +25,7 @@ class SectionDetailScreen extends StatefulWidget {
   final String? initialLanguage;
   final int minSectionNumber;
   final int maxSectionNumber;
+  final String? act;
 
   const SectionDetailScreen({
     super.key,
@@ -36,6 +37,7 @@ class SectionDetailScreen extends StatefulWidget {
     this.initialLanguage,
     this.minSectionNumber = 1,
     this.maxSectionNumber = 358,
+    this.act,
   });
 
   @override
@@ -43,7 +45,7 @@ class SectionDetailScreen extends StatefulWidget {
 }
 
 class SectionDetailScreenState extends State<SectionDetailScreen> {
-  late final SectionRepository _repository;
+  late SectionRepository _repository;
   late final BookmarkController _bookmarkController;
   bool _ownsBookmarkController = false;
 
@@ -51,8 +53,8 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
   bool _ownsHistoryController = false;
   final ScrollController _scrollController = ScrollController();
 
-  late int _currentSectionNumber;
-  int? _pendingSectionNumber;
+  late dynamic _currentSectionNumber;
+  dynamic _pendingSectionNumber;
   late String _currentLanguage;
   bool _isLoading = true;
   String _loadingMessage = 'Loading section provision...';
@@ -73,7 +75,10 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
         widget.initialLanguage ??
         widget.languageController?.defaultLanguage ??
         'en';
-    _repository = widget.repository ?? SectionRepository();
+    final baseRepo = widget.repository ?? SectionRepository();
+    _repository = (widget.act != null && widget.act!.isNotEmpty)
+        ? baseRepo.withAct(widget.act!)
+        : baseRepo;
 
     if (widget.bookmarkController != null) {
       _bookmarkController = widget.bookmarkController!;
@@ -136,6 +141,13 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
         _historyController.initialize();
       }
     }
+    if (oldWidget.act != widget.act) {
+      final baseRepo = widget.repository ?? SectionRepository();
+      _repository = (widget.act != null && widget.act!.isNotEmpty)
+          ? baseRepo.withAct(widget.act!)
+          : baseRepo;
+      _loadInitialData();
+    }
     if (oldWidget.sectionNumber != widget.sectionNumber) {
       _currentSectionNumber = widget.sectionNumber;
       _loadInitialData();
@@ -161,7 +173,7 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
   }
 
   Future<void> _fetchSectionData(
-    int sectionNumber, {
+    dynamic sectionNumber, {
     bool isInitial = false,
   }) async {
     final requestId = ++_navigationRequestId;
@@ -234,16 +246,31 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
     }
   }
 
-  Future<void> _navigateToSection(int targetSection) async {
-    if (targetSection < widget.minSectionNumber ||
-        targetSection > widget.maxSectionNumber) {
+  int get _effectiveMaxSectionNumber {
+    final actClean = widget.act?.trim().toLowerCase();
+    if (actClean == 'bnss') {
+      return widget.maxSectionNumber == 358 ? 531 : widget.maxSectionNumber;
+    }
+    if (actClean == 'bsa') {
+      return widget.maxSectionNumber == 358 ? 170 : widget.maxSectionNumber;
+    }
+    return widget.maxSectionNumber;
+  }
+
+  Future<void> _navigateToSection(dynamic targetSection) async {
+    final int? numVal = targetSection is int
+        ? targetSection
+        : int.tryParse(targetSection.toString());
+    if (numVal != null &&
+        (numVal < widget.minSectionNumber ||
+            numVal > _effectiveMaxSectionNumber)) {
       return;
     }
     await _fetchSectionData(targetSection);
   }
 
   @visibleForTesting
-  Future<void> navigateToSectionForTesting(int targetSection) async {
+  Future<void> navigateToSectionForTesting(dynamic targetSection) async {
     await _navigateToSection(targetSection);
   }
 
@@ -400,7 +427,12 @@ $text
 
   Future<void> _recordHistoryVisit(BnsSectionDetail detail) async {
     try {
-      final historyItem = HistoryItem.fromDetail(detail);
+      final act = (detail.actCode != null && detail.actCode!.isNotEmpty
+              ? detail.actCode!
+              : widget.act ?? 'bns')
+          .trim()
+          .toLowerCase();
+      final historyItem = HistoryItem.fromDetail(detail, actCode: act);
       await _historyController.recordVisit(historyItem);
     } catch (_) {
       // Non-fatal: persistence failure should not disrupt legal provision reading
@@ -412,10 +444,15 @@ $text
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isSaved = _bookmarkController.isBookmarked(_currentSectionNumber);
+    final actPrefix = (widget.act?.trim().toUpperCase() == "BNSS")
+        ? "BNSS"
+        : (widget.act?.trim().toUpperCase() == "BSA")
+            ? "BSA"
+            : "BNS";
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('BNS § $_currentSectionNumber'),
+        title: Text('$actPrefix § $_currentSectionNumber'),
         actions: [
           IconButton(
             key: const Key('bookmark_action_button'),
@@ -507,6 +544,10 @@ $text
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Statutory Navigation Breadcrumb
+                _buildBreadcrumb(theme, isDark),
+                const SizedBox(height: 14),
+
                 // Untranslated Telugu Notice
                 if (isUntranslatedTelugu) ...[
                   _buildUntranslatedNotice(theme, isDark),
@@ -556,17 +597,80 @@ $text
     );
   }
 
+  Widget _buildBreadcrumb(ThemeData theme, bool isDark) {
+    final actName = (widget.act?.trim().toUpperCase() == 'BNSS')
+        ? 'BNSS'
+        : (widget.act?.trim().toUpperCase() == 'BSA')
+            ? 'BSA'
+            : 'BNS';
+    final chNum = _detail?.chapterNumber;
+    final chHeading = _detail?.chapterHeadingEn;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurfaceVariant : AppColors.lightSurfaceVariant,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.gavel,
+            size: 14,
+            color: isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              chNum != null
+                  ? '$actName / Chapter $chNum${chHeading != null && chHeading.isNotEmpty ? ": $chHeading" : ""} / Section $_currentSectionNumber'
+                  : '$actName / Section $_currentSectionNumber',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildBottomNavigation(ThemeData theme, bool isDark) {
-    final canGoPrevious =
-        !_isLoading &&
-        _detail != null &&
-        _currentSectionNumber > widget.minSectionNumber;
-    final canGoNext =
-        !_isLoading &&
-        _detail != null &&
-        _currentSectionNumber < widget.maxSectionNumber;
-    final prevSection = _currentSectionNumber - 1;
-    final nextSection = _currentSectionNumber + 1;
+    final int? currentNum = _currentSectionNumber is int
+        ? _currentSectionNumber as int
+        : int.tryParse(_currentSectionNumber.toString());
+
+    // Continuous section navigation resolution across chapter boundaries
+    dynamic prevSection = _detail?.previousSectionNumber;
+    dynamic nextSection = _detail?.nextSectionNumber;
+
+    if (prevSection == null && _detail == null && currentNum != null && currentNum > widget.minSectionNumber) {
+      prevSection = currentNum - 1;
+    } else if (prevSection == null && currentNum != null && currentNum > widget.minSectionNumber && _detail != null && _detail!.previousSectionNumber == null && _detail!.sectionNumber != 1) {
+      prevSection = currentNum - 1;
+    }
+
+    if (nextSection == null && _detail == null && currentNum != null && currentNum < _effectiveMaxSectionNumber) {
+      nextSection = currentNum + 1;
+    } else if (nextSection == null && currentNum != null && currentNum < _effectiveMaxSectionNumber && _detail != null && _detail!.nextSectionNumber == null && _detail!.sectionNumber != _effectiveMaxSectionNumber) {
+      nextSection = currentNum + 1;
+    }
+
+    final canGoPrevious = !_isLoading && _detail != null && prevSection != null;
+    final canGoNext = !_isLoading && _detail != null && nextSection != null;
+
+    final actLabel = (widget.act?.trim().toUpperCase() == 'BNSS')
+        ? 'BNSS'
+        : (widget.act?.trim().toUpperCase() == 'BSA')
+            ? 'BSA'
+            : 'BNS';
 
     return Container(
       decoration: BoxDecoration(
@@ -587,11 +691,11 @@ $text
               Expanded(
                 child: Tooltip(
                   message: canGoPrevious
-                      ? 'Go to previous section BNS § $prevSection'
+                      ? 'Go to previous section $actLabel § $prevSection'
                       : 'No previous section',
                   child: OutlinedButton.icon(
                     key: const Key('previous_section_button'),
-                    onPressed: canGoPrevious
+                    onPressed: canGoPrevious && prevSection != null
                         ? () => _navigateToSection(prevSection)
                         : null,
                     icon: const Icon(Icons.arrow_back, size: 16),
@@ -617,11 +721,11 @@ $text
               Expanded(
                 child: Tooltip(
                   message: canGoNext
-                      ? 'Go to next section BNS § $nextSection'
+                      ? 'Go to next section $actLabel § $nextSection'
                       : 'No next section',
                   child: OutlinedButton.icon(
                     key: const Key('next_section_button'),
-                    onPressed: canGoNext
+                    onPressed: canGoNext && nextSection != null
                         ? () => _navigateToSection(nextSection)
                         : null,
                     icon: const Icon(Icons.arrow_forward, size: 16),

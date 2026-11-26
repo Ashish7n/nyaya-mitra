@@ -216,7 +216,7 @@ class BrowseScreenState extends State<BrowseScreen> {
     _fetchSections(page: page, query: _currentQuery);
   }
 
-  void _openSectionDetail(int sectionNumber) {
+  void _openSectionDetail(dynamic sectionNumber) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SectionDetailScreen(

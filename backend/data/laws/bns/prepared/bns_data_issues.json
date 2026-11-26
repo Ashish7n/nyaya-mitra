@@ -1,0 +1,805 @@
+{
+  "metadata": {
+    "generated_at": "2026-11-18T14:49:59.302084",
+    "source_workbook": "DATA for BNS APP mainworkbook.xlsx",
+    "source_worksheet": "ORIGINAL DATA",
+    "total_records_processed": 358
+  },
+  "summary": {
+    "total_sections": 358,
+    "unique_sections": 358,
+    "total_chapters_in_workbook": 19,
+    "missing_chapters_count": 1,
+    "chapter_name_inconsistencies_count": 9,
+    "intentional_new_provisions_count": 15,
+    "blank_ipc_count": 1,
+    "complex_ipc_count": 78,
+    "missing_sections_count": 0,
+    "duplicate_sections_count": 0,
+    "unmatched_canonical_records_count": 0
+  },
+  "missing_chapters": [
+    {
+      "chapter_number": "16",
+      "description": "Chapter 16 ('అధ్యాయం-16') is not present in workbook. In canonical BNS, Chapter 16 spans sections 298-302 ('OF OFFENCES RELATING TO RELIGION'). In the workbook, sections 298-302 were assigned under Chapter 15 ('అధ్యాయం-15') named 'మతపరమైన నేరాలు', jumping directly to Chapter 17 ('అధ్యాయం-17')."
+    }
+  ],
+  "chapter_name_inconsistencies": [
+    {
+      "chapter_number": "3",
+      "chapter_number_supplied": "అధ్యాయం-3",
+      "distinct_names": [
+        "సాదారణ మినహాయింపులు",
+        "వ్యక్తిగత ఆత్మరక్షణ",
+        "వ్యక్తిగత ప్రైవేటు  రక్షణ"
+      ],
+      "section_count": 31,
+      "section_range": "14-44"
+    },
+    {
+      "chapter_number": "4",
+      "chapter_number_supplied": "అధ్యాయం-4",
+      "distinct_names": [
+        "దుష్ప్రేరణ",
+        "నేరపూరిత కుట్ర",
+        "నేర ప్రయత్నం"
+      ],
+      "section_count": 18,
+      "section_range": "45-62"
+    },
+    {
+      "chapter_number": "5",
+      "chapter_number_supplied": "అధ్యాయం-5",
+      "distinct_names": [
+        "మహిళలు మరియూ పిల్లల పై జరిగే నేరాలు",
+        "మహిళల పై నేరపూరిత బలప్రయోగం",
+        "వివాహ సంబంధిత నేరాలు",
+        "మహిళలు & పిల్లలు"
+      ],
+      "section_count": 37,
+      "section_range": "63-99"
+    },
+    {
+      "chapter_number": "6",
+      "chapter_number_supplied": "అధ్యాయం-6",
+      "distinct_names": [
+        "మానవ శరీరం",
+        "మానవ శరీరం పై ప్రబావం చూపే నేరాలు"
+      ],
+      "section_count": 26,
+      "section_range": "100-125"
+    },
+    {
+      "chapter_number": "7",
+      "chapter_number_supplied": "అధ్యాయం-7",
+      "distinct_names": [
+        "అక్రమ నిర్బంధం",
+        "చెడు ఉద్దేశంతో బలప్రయోగం",
+        "దేశంపై నేరాలు"
+      ],
+      "section_count": 33,
+      "section_range": "126-158"
+    },
+    {
+      "chapter_number": "13",
+      "chapter_number_supplied": "అధ్యాయం-13",
+      "distinct_names": [
+        "ప్రభుత్వ సేవకుల ధిక్కరణ",
+        "ప్రభుత్వ ఉద్యోగి చట్టం ప్రకారం చేయగల హక్కులు/పనులు",
+        "తప్పుడు సాక్ష్యం"
+      ],
+      "section_count": 64,
+      "section_range": "206-269"
+    },
+    {
+      "chapter_number": "17",
+      "chapter_number_supplied": "అధ్యాయం-17",
+      "distinct_names": [
+        "ఆస్తిపై నేరాలు",
+        "మోసపూరిత చర్యలు మరియు ఆస్తులపట్ల వ్యవహరించే విధానం",
+        "అరాచకాలు",
+        "అఘాయిత్యాలు"
+      ],
+      "section_count": 32,
+      "section_range": "303-334"
+    },
+    {
+      "chapter_number": "18",
+      "chapter_number_supplied": "అధ్యాయం-18",
+      "distinct_names": [
+        "పత్రాలు మరియు మార్కులపై నేరాలు",
+        "ఆస్తులకు   సంభందించిన గుర్తులు"
+      ],
+      "section_count": 16,
+      "section_range": "335-350"
+    },
+    {
+      "chapter_number": "19",
+      "chapter_number_supplied": "అధ్యాయం-19",
+      "distinct_names": [
+        "నేర పూరితమైన బెదిరింపు",
+        "పరువు నష్టం",
+        "నేరపూరిత బెదిరింపు"
+      ],
+      "section_count": 7,
+      "section_range": "351-357"
+    }
+  ],
+  "intentional_new_bns_provisions": [
+    {
+      "section_number": "48",
+      "raw_label": "క్రొత్తగా చేర్చబడింది",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "69",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "95",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "96",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "97",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "106",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "111",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "112",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "113",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "175",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "198",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "222",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "223",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "226",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    },
+    {
+      "section_number": "248",
+      "raw_label": "కొత్త సెక్షన్",
+      "meaning": "Newly introduced provision in BNS without IPC predecessor"
+    }
+  ],
+  "blank_ipc_references": [
+    {
+      "section_number": "358",
+      "heading_en": "Repeal and savings",
+      "reason": "Repeal and savings provision (BNS repeals IPC 1861)"
+    }
+  ],
+  "complex_and_nonstandard_ipc_references": [
+    {
+      "section_number": "2",
+      "raw_ipc": "2 నుండి 52",
+      "parsed_ipc": [
+        "2-52"
+      ]
+    },
+    {
+      "section_number": "3",
+      "raw_ipc": "6 నుండి 52",
+      "parsed_ipc": [
+        "6-52"
+      ]
+    },
+    {
+      "section_number": "5",
+      "raw_ipc": "54, 55",
+      "parsed_ipc": [
+        "54",
+        "55"
+      ]
+    },
+    {
+      "section_number": "47",
+      "raw_ipc": "108 A",
+      "parsed_ipc": [
+        "108 A"
+      ]
+    },
+    {
+      "section_number": "61",
+      "raw_ipc": "120A",
+      "parsed_ipc": [
+        "120A"
+      ]
+    },
+    {
+      "section_number": "65",
+      "raw_ipc": "376AB",
+      "parsed_ipc": [
+        "376AB"
+      ]
+    },
+    {
+      "section_number": "66",
+      "raw_ipc": "376A",
+      "parsed_ipc": [
+        "376A"
+      ]
+    },
+    {
+      "section_number": "67",
+      "raw_ipc": "376B",
+      "parsed_ipc": [
+        "376B"
+      ]
+    },
+    {
+      "section_number": "68",
+      "raw_ipc": "376C",
+      "parsed_ipc": [
+        "376C"
+      ]
+    },
+    {
+      "section_number": "70",
+      "raw_ipc": "376D",
+      "parsed_ipc": [
+        "376D"
+      ]
+    },
+    {
+      "section_number": "71",
+      "raw_ipc": "376E",
+      "parsed_ipc": [
+        "376E"
+      ]
+    },
+    {
+      "section_number": "72",
+      "raw_ipc": "228A",
+      "parsed_ipc": [
+        "228A"
+      ]
+    },
+    {
+      "section_number": "73",
+      "raw_ipc": "228A(3)",
+      "parsed_ipc": [
+        "228A(3)"
+      ]
+    },
+    {
+      "section_number": "75",
+      "raw_ipc": "354A",
+      "parsed_ipc": [
+        "354A"
+      ]
+    },
+    {
+      "section_number": "76",
+      "raw_ipc": "354B",
+      "parsed_ipc": [
+        "354B"
+      ]
+    },
+    {
+      "section_number": "77",
+      "raw_ipc": "354C",
+      "parsed_ipc": [
+        "354C"
+      ]
+    },
+    {
+      "section_number": "78",
+      "raw_ipc": "354D",
+      "parsed_ipc": [
+        "354D"
+      ]
+    },
+    {
+      "section_number": "80",
+      "raw_ipc": "304 B",
+      "parsed_ipc": [
+        "304 B"
+      ]
+    },
+    {
+      "section_number": "85",
+      "raw_ipc": "498 A",
+      "parsed_ipc": [
+        "498 A"
+      ]
+    },
+    {
+      "section_number": "86",
+      "raw_ipc": "498 A",
+      "parsed_ipc": [
+        "498 A"
+      ]
+    },
+    {
+      "section_number": "110",
+      "raw_ipc": "310, 311",
+      "parsed_ipc": [
+        "310",
+        "311"
+      ]
+    },
+    {
+      "section_number": "114",
+      "raw_ipc": "319, 323",
+      "parsed_ipc": [
+        "319",
+        "323"
+      ]
+    },
+    {
+      "section_number": "115",
+      "raw_ipc": "320, 325",
+      "parsed_ipc": [
+        "320",
+        "325"
+      ]
+    },
+    {
+      "section_number": "118",
+      "raw_ipc": "327, 329",
+      "parsed_ipc": [
+        "327",
+        "329"
+      ]
+    },
+    {
+      "section_number": "119",
+      "raw_ipc": "332, 333",
+      "parsed_ipc": [
+        "332",
+        "333"
+      ]
+    },
+    {
+      "section_number": "120",
+      "raw_ipc": "334, 335",
+      "parsed_ipc": [
+        "334",
+        "335"
+      ]
+    },
+    {
+      "section_number": "122",
+      "raw_ipc": "337, 338",
+      "parsed_ipc": [
+        "337",
+        "338"
+      ]
+    },
+    {
+      "section_number": "124",
+      "raw_ipc": "326A, 326B",
+      "parsed_ipc": [
+        "326A",
+        "326B"
+      ]
+    },
+    {
+      "section_number": "126",
+      "raw_ipc": "339, 341",
+      "parsed_ipc": [
+        "339",
+        "341"
+      ]
+    },
+    {
+      "section_number": "127",
+      "raw_ipc": "340, 342",
+      "parsed_ipc": [
+        "340",
+        "342"
+      ]
+    },
+    {
+      "section_number": "132",
+      "raw_ipc": "347, 348",
+      "parsed_ipc": [
+        "347",
+        "348"
+      ]
+    },
+    {
+      "section_number": "134",
+      "raw_ipc": "350, 352",
+      "parsed_ipc": [
+        "350",
+        "352"
+      ]
+    },
+    {
+      "section_number": "135",
+      "raw_ipc": "351, 352",
+      "parsed_ipc": [
+        "351",
+        "352"
+      ]
+    },
+    {
+      "section_number": "137",
+      "raw_ipc": "354B",
+      "parsed_ipc": [
+        "354B"
+      ]
+    },
+    {
+      "section_number": "139",
+      "raw_ipc": "359-363",
+      "parsed_ipc": [
+        "359-363"
+      ]
+    },
+    {
+      "section_number": "145",
+      "raw_ipc": "364A",
+      "parsed_ipc": [
+        "364A"
+      ]
+    },
+    {
+      "section_number": "146",
+      "raw_ipc": "370, 371",
+      "parsed_ipc": [
+        "370",
+        "371"
+      ]
+    },
+    {
+      "section_number": "147",
+      "raw_ipc": "124A",
+      "parsed_ipc": [
+        "124A"
+      ]
+    },
+    {
+      "section_number": "149",
+      "raw_ipc": "121A",
+      "parsed_ipc": [
+        "121A"
+      ]
+    },
+    {
+      "section_number": "152",
+      "raw_ipc": "124A",
+      "parsed_ipc": [
+        "124A"
+      ]
+    },
+    {
+      "section_number": "161",
+      "raw_ipc": "133, 134",
+      "parsed_ipc": [
+        "133",
+        "134"
+      ]
+    },
+    {
+      "section_number": "168",
+      "raw_ipc": "171A",
+      "parsed_ipc": [
+        "171A"
+      ]
+    },
+    {
+      "section_number": "169",
+      "raw_ipc": "171B, 171E",
+      "parsed_ipc": [
+        "171B",
+        "171E"
+      ]
+    },
+    {
+      "section_number": "170",
+      "raw_ipc": "171C, 171F",
+      "parsed_ipc": [
+        "171C",
+        "171F"
+      ]
+    },
+    {
+      "section_number": "171",
+      "raw_ipc": "171D, 171F",
+      "parsed_ipc": [
+        "171D",
+        "171F"
+      ]
+    },
+    {
+      "section_number": "172",
+      "raw_ipc": "171G",
+      "parsed_ipc": [
+        "171G"
+      ]
+    },
+    {
+      "section_number": "173",
+      "raw_ipc": "171H",
+      "parsed_ipc": [
+        "171H"
+      ]
+    },
+    {
+      "section_number": "174",
+      "raw_ipc": "171I",
+      "parsed_ipc": [
+        "171I"
+      ]
+    },
+    {
+      "section_number": "177",
+      "raw_ipc": "489A",
+      "parsed_ipc": [
+        "489A"
+      ]
+    },
+    {
+      "section_number": "178",
+      "raw_ipc": "489B",
+      "parsed_ipc": [
+        "489B"
+      ]
+    },
+    {
+      "section_number": "179",
+      "raw_ipc": "489C",
+      "parsed_ipc": [
+        "489C"
+      ]
+    },
+    {
+      "section_number": "180",
+      "raw_ipc": "489D",
+      "parsed_ipc": [
+        "489D"
+      ]
+    },
+    {
+      "section_number": "181",
+      "raw_ipc": "489E",
+      "parsed_ipc": [
+        "489E"
+      ]
+    },
+    {
+      "section_number": "188",
+      "raw_ipc": "261, 262, 263",
+      "parsed_ipc": [
+        "261",
+        "262",
+        "263"
+      ]
+    },
+    {
+      "section_number": "189",
+      "raw_ipc": "141, 143",
+      "parsed_ipc": [
+        "141",
+        "143"
+      ]
+    },
+    {
+      "section_number": "191",
+      "raw_ipc": "146, 147",
+      "parsed_ipc": [
+        "146",
+        "147"
+      ]
+    },
+    {
+      "section_number": "196",
+      "raw_ipc": "153A",
+      "parsed_ipc": [
+        "153A"
+      ]
+    },
+    {
+      "section_number": "197",
+      "raw_ipc": "153B",
+      "parsed_ipc": [
+        "153B"
+      ]
+    },
+    {
+      "section_number": "202",
+      "raw_ipc": "159, 160",
+      "parsed_ipc": [
+        "159",
+        "160"
+      ]
+    },
+    {
+      "section_number": "227",
+      "raw_ipc": "191, 193",
+      "parsed_ipc": [
+        "191",
+        "193"
+      ]
+    },
+    {
+      "section_number": "228",
+      "raw_ipc": "192, 193",
+      "parsed_ipc": [
+        "192",
+        "193"
+      ]
+    },
+    {
+      "section_number": "252",
+      "raw_ipc": "216A",
+      "parsed_ipc": [
+        "216A"
+      ]
+    },
+    {
+      "section_number": "255",
+      "raw_ipc": "225B",
+      "parsed_ipc": [
+        "225B"
+      ]
+    },
+    {
+      "section_number": "270",
+      "raw_ipc": "268, 290",
+      "parsed_ipc": [
+        "268",
+        "290"
+      ]
+    },
+    {
+      "section_number": "297",
+      "raw_ipc": "294A",
+      "parsed_ipc": [
+        "294A"
+      ]
+    },
+    {
+      "section_number": "303",
+      "raw_ipc": "378, 379",
+      "parsed_ipc": [
+        "378",
+        "379"
+      ]
+    },
+    {
+      "section_number": "307",
+      "raw_ipc": "383, 384",
+      "parsed_ipc": [
+        "383",
+        "384"
+      ]
+    },
+    {
+      "section_number": "308",
+      "raw_ipc": "390, 392",
+      "parsed_ipc": [
+        "390",
+        "392"
+      ]
+    },
+    {
+      "section_number": "309",
+      "raw_ipc": "391, 395",
+      "parsed_ipc": [
+        "391",
+        "395"
+      ]
+    },
+    {
+      "section_number": "311",
+      "raw_ipc": "393, 395",
+      "parsed_ipc": [
+        "393",
+        "395"
+      ]
+    },
+    {
+      "section_number": "314",
+      "raw_ipc": "405, 406",
+      "parsed_ipc": [
+        "405",
+        "406"
+      ]
+    },
+    {
+      "section_number": "316",
+      "raw_ipc": "415, 417, 420",
+      "parsed_ipc": [
+        "415",
+        "417",
+        "420"
+      ]
+    },
+    {
+      "section_number": "317",
+      "raw_ipc": "421-424",
+      "parsed_ipc": [
+        "421-424"
+      ]
+    },
+    {
+      "section_number": "318",
+      "raw_ipc": "425, 426",
+      "parsed_ipc": [
+        "425",
+        "426"
+      ]
+    },
+    {
+      "section_number": "319",
+      "raw_ipc": "435, 436",
+      "parsed_ipc": [
+        "435",
+        "436"
+      ]
+    },
+    {
+      "section_number": "324",
+      "raw_ipc": "425,426,427,440.",
+      "parsed_ipc": [
+        "425",
+        "426",
+        "427",
+        "440"
+      ]
+    },
+    {
+      "section_number": "334",
+      "raw_ipc": "461 TO 462",
+      "parsed_ipc": [
+        "461-462"
+      ]
+    },
+    {
+      "section_number": "356",
+      "raw_ipc": "499, 500",
+      "parsed_ipc": [
+        "499",
+        "500"
+      ]
+    }
+  ],
+  "missing_sections": [],
+  "duplicate_sections": [],
+  "unmatched_canonical_records": [],
+  "empty_text_or_heading": []
+}

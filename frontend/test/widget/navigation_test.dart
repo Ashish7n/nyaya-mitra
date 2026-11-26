@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexindia_frontend/app.dart';
 import 'package:lexindia_frontend/core/theme/theme_controller.dart';
 import 'package:lexindia_frontend/features/home/screens/home_screen.dart';
-import 'package:lexindia_frontend/features/browse/screens/browse_screen.dart';
+import 'package:lexindia_frontend/features/browse/screens/explore_laws_screen.dart';
 import 'package:lexindia_frontend/features/saved/screens/saved_screen.dart';
 import 'package:lexindia_frontend/features/settings/screens/settings_screen.dart';
 
@@ -51,8 +51,8 @@ void main() {
       // 2. Navigate to Browse
       await tester.tap(find.text('Browse'));
       await tester.pumpAndSettle();
-      expect(find.byType(BrowseScreen), findsOneWidget);
-      expect(find.text('Browse BNS'), findsOneWidget);
+      expect(find.byType(ExploreLawsScreen), findsOneWidget);
+      expect(find.text('Explore Laws'), findsOneWidget);
 
       // 3. Navigate to Saved
       await tester.tap(find.text('Saved'));
@@ -77,7 +77,7 @@ void main() {
       // Tap Browse shortcut button in HomeScreen
       await tester.tap(find.text('Browse 358 BNS Sections'));
       await tester.pumpAndSettle();
-      expect(find.byType(BrowseScreen), findsOneWidget);
+      expect(find.byType(ExploreLawsScreen), findsOneWidget);
     });
 
     testWidgets('ThemeController switches theme mode and rebuilds app', (

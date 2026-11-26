@@ -14,7 +14,7 @@ class ApiClient {
 
   ApiClient({http.Client? client, AppConfig? config})
     : _client = client ?? http.Client(),
-      config = config ?? AppConfig.development(),
+      config = config ?? AppConfig.fromEnvironment(),
       _isCustomClient = client != null;
 
   /// Executes an HTTP GET request to the given [endpoint].

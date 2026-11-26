@@ -2,9 +2,10 @@ fastapi
 uvicorn
 requests
 pymupdf
-indictrans2
-sentencepiece
-torch
 groq
 python-dotenv
-pymupdf
+
+# Optional offline IndicTrans2 dependencies (active translation engine uses Groq API)
+# indictrans2
+# sentencepiece
+# torch

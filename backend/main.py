@@ -1,10 +1,9 @@
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="LexIndia-AI API")
 
-# Allow requests from local development origins (Flutter web runs on localhost/127.0.0.1)
+# Allow requests from local development origins (Flutter web runs on localhost/192.168.29.180)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -14,8 +13,10 @@ app.add_middleware(
 )
 
 from section_routes import router as section_router
+from chapter_routes import router as chapter_router
 
 app.include_router(section_router)
+app.include_router(chapter_router)
 
 @app.get("/")
 def home():
