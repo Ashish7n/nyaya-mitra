@@ -110,17 +110,22 @@ def test_bns_import_into_unified_table(fresh_temp_db):
     assert len(sec1["heading_te"]) > 0
 
 
-def test_repeated_import_idempotence(isolated_db_copy):
+def test_repeated_import_idempotence(fresh_temp_db):
     """
     Requirement 10:
     Verifies that repeated import execution skips unchanged records and prevents duplicates.
     """
-    result = import_sections(isolated_db_copy)
+    create_tables(fresh_temp_db)
+    register_acts(fresh_temp_db)
+    first = import_sections(fresh_temp_db)
+    assert first["inserted"] == 358
+
+    result = import_sections(fresh_temp_db)
     assert result["inserted"] == 0
     assert result["updated"] == 0
     assert result["skipped"] == 358
 
-    total = isolated_db_copy.execute(
+    total = fresh_temp_db.execute(
         "SELECT COUNT(*) FROM sections WHERE act_code = 'bns'"
     ).fetchone()[0]
     assert total == 358

@@ -19,3 +19,29 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/indian_parliament.jpg
+    - assets/images/emblem_of_india.png
+  fonts:
+    - family: PlayfairDisplay
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay-400.ttf
+          weight: 400
+        - asset: assets/fonts/PlayfairDisplay-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlayfairDisplay-700.ttf
+          weight: 700
+    - family: Lora
+      fonts:
+        - asset: assets/fonts/Lora-400.ttf
+          weight: 400
+        - asset: assets/fonts/Lora-600.ttf
+          weight: 600
+        - asset: assets/fonts/Lora-700.ttf
+          weight: 700
+    - family: NotoSansTelugu
+      fonts:
+        - asset: assets/fonts/NotoSansTelugu-400.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansTelugu-700.ttf
+          weight: 700

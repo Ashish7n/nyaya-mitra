@@ -153,8 +153,8 @@ void main() {
         expect(historyController.history.length, 1);
         expect(historyController.history[0].sectionNumber, 42);
 
-        // Tap Next (§ 43)
-        await tester.tap(find.text('Next (§ 43)'));
+        // Tap Next (Section 43)
+        await tester.tap(find.text('Next (Section 43)'));
         await tester.pumpAndSettle();
 
         expect(historyController.history.length, 2);
@@ -183,13 +183,13 @@ void main() {
         expect(historyController.history[0].sectionNumber, 42);
 
         // Navigate to 43
-        await tester.tap(find.text('Next (§ 43)'));
+        await tester.tap(find.text('Next (Section 43)'));
         await tester.pumpAndSettle();
         expect(historyController.history[0].sectionNumber, 43);
         expect(historyController.history[1].sectionNumber, 42);
 
         // Navigate back to 42 using Previous button
-        await tester.tap(find.text('Previous (§ 42)'));
+        await tester.tap(find.text('Previous (Section 42)'));
         await tester.pumpAndSettle();
 
         // 42 must be promoted to the top, still total 2 items
@@ -287,7 +287,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Screen still renders legal text and heading without crashing
-        expect(find.text('BNS § 42'), findsOneWidget);
+        expect(find.text('BNS Section 42'), findsOneWidget);
         expect(
           find.text(
             'Acts done by several persons in furtherance of common intention',
@@ -330,7 +330,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         expect(bookmarkController.isBookmarked(42), isTrue);
-        expect(find.text('BNS § 42 saved to bookmarks'), findsOneWidget);
+        expect(find.text('BNS Section 42 saved to bookmarks'), findsOneWidget);
 
         // Let snackbar dismiss cleanly
         await tester.pump(const Duration(seconds: 4));

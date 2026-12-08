@@ -9,7 +9,7 @@ from pathlib import Path
 
 # Paths relative to backend root
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = BASE_DIR / "data" 
 LAWS_DIR = DATA_DIR / "laws"
 AUDITS_DIR = DATA_DIR / "audits"
 

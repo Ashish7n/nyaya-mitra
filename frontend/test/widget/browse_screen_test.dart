@@ -74,9 +74,9 @@ void main() {
 
       // Verify section cards
       expect(find.byType(SectionCard), findsNWidgets(2));
-      expect(find.text('BNS § 1'), findsOneWidget);
+      expect(find.text('BNS Section 1'), findsOneWidget);
       expect(find.text('Short title and commencement'), findsOneWidget);
-      expect(find.text('BNS § 2'), findsOneWidget);
+      expect(find.text('BNS Section 2'), findsOneWidget);
       expect(find.text('Definitions'), findsOneWidget);
 
       // Verify Telugu availability tag vs English Only tag
@@ -143,7 +143,7 @@ void main() {
       );
 
       await tester.pumpAndSettle();
-      expect(find.text('BNS § 1'), findsOneWidget);
+      expect(find.text('BNS Section 1'), findsOneWidget);
 
       // Enter search '42'
       await tester.enterText(find.byType(TextField), '42');
@@ -152,16 +152,16 @@ void main() {
       await tester.pumpAndSettle();
 
       // Expect exact match section 42
-      expect(find.text('BNS § 42'), findsOneWidget);
+      expect(find.text('BNS Section 42'), findsOneWidget);
       expect(find.text('Private defence'), findsOneWidget);
-      expect(find.text('BNS § 1'), findsNothing);
+      expect(find.text('BNS Section 1'), findsNothing);
 
       // Clear search via suffix button
       await tester.tap(find.byIcon(Icons.clear));
       await tester.pumpAndSettle();
 
       // Back to initial results
-      expect(find.text('BNS § 1'), findsOneWidget);
+      expect(find.text('BNS Section 1'), findsOneWidget);
     });
 
     testWidgets('shows EmptyState when no sections match search', (

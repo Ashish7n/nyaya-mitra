@@ -204,7 +204,7 @@ void main() {
         expect(bookmarkController.isBookmarked(42), isTrue);
 
         // Verify success snackbar message while visible
-        expect(find.text('BNS § 42 saved to bookmarks'), findsOneWidget);
+        expect(find.text('BNS Section 42 saved to bookmarks'), findsOneWidget);
 
         // Let snackbar dismiss cleanly
         await tester.pump(const Duration(seconds: 4));
@@ -269,7 +269,10 @@ void main() {
         expect(bookmarkController.isBookmarked(42), isFalse);
 
         // Verify removal snackbar message
-        expect(find.text('BNS § 42 removed from bookmarks'), findsOneWidget);
+        expect(
+          find.text('BNS Section 42 removed from bookmarks'),
+          findsOneWidget,
+        );
 
         await tester.pump(const Duration(seconds: 4));
       },
@@ -352,7 +355,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // At Section 42: Not bookmarked (outline)
-        expect(find.text('BNS § 42'), findsOneWidget);
+        expect(find.text('BNS Section 42'), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(AppBar),
@@ -375,7 +378,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // At Section 43: Already bookmarked (filled gold)
-        expect(find.text('BNS § 43'), findsOneWidget);
+        expect(find.text('BNS Section 43'), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(AppBar),
@@ -400,7 +403,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Back at Section 42: Still not bookmarked (outline)
-        expect(find.text('BNS § 42'), findsOneWidget);
+        expect(find.text('BNS Section 42'), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(AppBar),

@@ -428,7 +428,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SectionDetailScreen), findsOneWidget);
-      expect(find.text('BNS § 42'), findsWidgets);
+      expect(find.text('BNS Section 42'), findsWidgets);
     });
 
     testWidgets('MainNavigation integration: Search from Home opens Browse', (
@@ -509,9 +509,9 @@ void main() {
         await tester.tap(find.byKey(const Key('home_open_saved_button')));
         await tester.pumpAndSettle();
 
-        // Should now be on SavedScreen
+        // Should now be on SavedScreen (My Bookmarks)
         expect(find.byType(SavedScreen), findsOneWidget);
-        expect(find.text('Saved Sections'), findsOneWidget);
+        expect(find.text('My Bookmarks'), findsOneWidget);
       },
     );
 
@@ -593,8 +593,71 @@ void main() {
 
         expect(find.text('BNS SECTION 34'), findsOneWidget);
         expect(find.text('BNS SECTION 33'), findsOneWidget);
-        expect(find.textContaining('§ 34'), findsNothing);
-        expect(find.textContaining('§ 33'), findsNothing);
+        expect(find.textContaining('Section 34'), findsNothing);
+        expect(find.textContaining('Section 33'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Saved preview chips handle matching section numbers across BNS, BNSS, and BSA without duplicate key errors',
+      (tester) async {
+        await tester.runAsync(() async {
+          await historyController.initialize();
+          await bookmarkController.initialize();
+
+          await bookmarkController.addBookmark(
+            BookmarkedSection(
+              actCode: 'bns',
+              sectionNumber: 1,
+              headingEn: 'Short title (BNS)',
+              bookmarkedAt: DateTime.now(),
+            ),
+          );
+          await bookmarkController.addBookmark(
+            BookmarkedSection(
+              actCode: 'bnss',
+              sectionNumber: 1,
+              headingEn: 'Short title (BNSS)',
+              bookmarkedAt: DateTime.now(),
+            ),
+          );
+          await bookmarkController.addBookmark(
+            BookmarkedSection(
+              actCode: 'bsa',
+              sectionNumber: 1,
+              headingEn: 'Short title (BSA)',
+              bookmarkedAt: DateTime.now(),
+            ),
+          );
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: HomeScreen(
+              bookmarkController: bookmarkController,
+              historyController: historyController,
+              sectionRepository: repository,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(
+          find.byKey(const Key('saved_preview_chip_bns_1')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('saved_preview_chip_bnss_1')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('saved_preview_chip_bsa_1')),
+          findsOneWidget,
+        );
+        expect(find.text('BNS Section 1'), findsOneWidget);
+        expect(find.text('BNSS Section 1'), findsOneWidget);
+        expect(find.text('BSA Section 1'), findsOneWidget);
       },
     );
   });

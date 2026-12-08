@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lexindia_frontend/core/theme/theme_controller.dart';
 import 'package:lexindia_frontend/features/browse/screens/browse_screen.dart';
 import 'package:lexindia_frontend/features/home/screens/home_screen.dart';
@@ -138,7 +139,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(SectionDetailScreen), findsOneWidget);
-        expect(find.text('BNS § 103'), findsOneWidget);
+        expect(find.text('BNS Section 103'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -241,6 +242,7 @@ void main() {
     testWidgets('SavedScreen renders at 320px width without overflow', (
       tester,
     ) async {
+      SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -252,8 +254,8 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Saved Sections'), findsOneWidget);
-      expect(find.text('No Bookmarks Yet'), findsOneWidget);
+      expect(find.text('My Bookmarks'), findsOneWidget);
+      expect(find.text('No bookmarks yet!'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -306,7 +308,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SectionDetailScreen), findsOneWidget);
-      expect(find.text('BNS § 103'), findsOneWidget);
+      expect(find.text('BNS Section 103'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

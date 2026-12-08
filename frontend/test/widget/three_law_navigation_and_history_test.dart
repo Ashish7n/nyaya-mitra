@@ -185,13 +185,25 @@ void main() {
 
         // ExploreLawsScreen should be active with BNSS selected
         expect(find.byType(ExploreLawsScreen), findsOneWidget);
-        expect(find.text('Search within BNSS...'), findsOneWidget);
-        expect(find.text('Replaces: Code of Criminal Procedure, 1973'), findsOneWidget);
+        expect(
+          find.text('Search sections, provisions or topics...'),
+          findsOneWidget,
+        );
+        expect(find.text('Scope: BNSS'), findsOneWidget);
+        expect(
+          find.text('Replaces: Code of Criminal Procedure, 1973'),
+          findsOneWidget,
+        );
 
         // 3. Switch back to Home tab via bottom bar
         await tester.tap(find.text('Home'));
         await tester.pumpAndSettle();
-        expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 0);
+        expect(
+          tester
+              .widget<NavigationBar>(find.byType(NavigationBar))
+              .selectedIndex,
+          0,
+        );
 
         // 4. Tap BSA law card on Home
         await tester.ensureVisible(find.byKey(const Key('law_card_bsa')));
@@ -199,11 +211,19 @@ void main() {
         await tester.tap(find.byKey(const Key('law_card_bsa')));
         await tester.pumpAndSettle();
 
-        // IndexedStack switches to Browse tab, still no pushed route
+        // IndexedStack switches to Explore tab, still no pushed route
         expect(nav.canPop(), isFalse);
-        expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 1);
-        expect(find.text('Search within BSA...'), findsOneWidget);
-        expect(find.text('Replaces: Indian Evidence Act, 1872'), findsOneWidget);
+        expect(
+          tester
+              .widget<NavigationBar>(find.byType(NavigationBar))
+              .selectedIndex,
+          1,
+        );
+        expect(find.text('Scope: BSA'), findsOneWidget);
+        expect(
+          find.text('Replaces: Indian Evidence Act, 1872'),
+          findsOneWidget,
+        );
       },
     );
 
@@ -222,27 +242,27 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // 1. Open Browse tab via footer
-        await tester.tap(find.text('Browse'));
+        // 1. Open Explore tab via footer
+        await tester.tap(find.text('Explore'));
         await tester.pumpAndSettle();
-        expect(find.text('Search within BNS...'), findsOneWidget);
+        expect(find.text('Scope: BNS'), findsOneWidget);
 
         // 2. Select BNSS tab inside ExploreLawsScreen
         await tester.tap(find.byKey(const Key('explore_tab_bnss')));
         await tester.pumpAndSettle();
-        expect(find.text('Search within BNSS...'), findsOneWidget);
+        expect(find.text('Scope: BNSS'), findsOneWidget);
 
-        // 3. Switch to Saved tab
-        await tester.tap(find.text('Saved'));
+        // 3. Switch to Bookmarks tab
+        await tester.tap(find.text('Bookmarks'));
         await tester.pumpAndSettle();
-        expect(find.text('Saved Sections'), findsOneWidget);
+        expect(find.text('My Bookmarks'), findsOneWidget);
 
-        // 4. Switch back to Browse tab
-        await tester.tap(find.text('Browse'));
+        // 4. Switch back to Explore tab
+        await tester.tap(find.text('Explore'));
         await tester.pumpAndSettle();
 
         // BNSS selection must be preserved
-        expect(find.text('Search within BNSS...'), findsOneWidget);
+        expect(find.text('Scope: BNSS'), findsOneWidget);
       },
     );
 
@@ -302,37 +322,40 @@ void main() {
       expect(lookupBnss?.headingEn, 'BNSS Short title');
     });
 
-    test('HistoryItem JSON serialization preserves act_code and handles legacy records', () {
-      // 1. Serialization with act_code
-      final item = HistoryItem(
-        actCode: 'bnss',
-        sectionNumber: '42',
-        chapterNumber: 3,
-        headingEn: 'Arrest of persons',
-        lastViewedAt: DateTime.parse('2026-11-08T12:00:00Z'),
-      );
-      final json = item.toJson();
-      expect(json['act_code'], 'bnss');
-      expect(json['section_number'], '42');
-      expect(json['chapter_number'], 3);
+    test(
+      'HistoryItem JSON serialization preserves act_code and handles legacy records',
+      () {
+        // 1. Serialization with act_code
+        final item = HistoryItem(
+          actCode: 'bnss',
+          sectionNumber: '42',
+          chapterNumber: 3,
+          headingEn: 'Arrest of persons',
+          lastViewedAt: DateTime.parse('2026-11-08T12:00:00Z'),
+        );
+        final json = item.toJson();
+        expect(json['act_code'], 'bnss');
+        expect(json['section_number'], '42');
+        expect(json['chapter_number'], 3);
 
-      // Deserialization
-      final restored = HistoryItem.fromJson(json);
-      expect(restored.actCode, 'bnss');
-      expect(restored.sectionNumber, 42);
-      expect(restored.chapterNumber, 3);
+        // Deserialization
+        final restored = HistoryItem.fromJson(json);
+        expect(restored.actCode, 'bnss');
+        expect(restored.sectionNumber, 42);
+        expect(restored.chapterNumber, 3);
 
-      // 2. Legacy record without act_code defaults to 'bns'
-      final legacyJson = {
-        'section_number': 10,
-        'heading_en': 'Punishments',
-        'last_viewed_at': '2026-11-08T10:00:00Z',
-      };
-      final legacyRestored = HistoryItem.fromJson(legacyJson);
-      expect(legacyRestored.actCode, 'bns');
-      expect(legacyRestored.sectionNumber, 10);
-      expect(legacyRestored.headingEn, 'Punishments');
-    });
+        // 2. Legacy record without act_code defaults to 'bns'
+        final legacyJson = {
+          'section_number': 10,
+          'heading_en': 'Punishments',
+          'last_viewed_at': '2026-11-08T10:00:00Z',
+        };
+        final legacyRestored = HistoryItem.fromJson(legacyJson);
+        expect(legacyRestored.actCode, 'bns');
+        expect(legacyRestored.sectionNumber, 10);
+        expect(legacyRestored.headingEn, 'Punishments');
+      },
+    );
 
     testWidgets(
       'Home dashboard renders multi-law history badges and opens SectionDetailScreen with correct act',
@@ -374,8 +397,11 @@ void main() {
 
         // Should open SectionDetailScreen for BNSS Section 1
         expect(find.byType(SectionDetailScreen), findsOneWidget);
-        expect(find.text('BNSS § 1'), findsOneWidget);
-        expect(find.text('BNSS / Chapter 1: PRELIMINARY / Section 1'), findsOneWidget);
+        expect(find.text('BNSS Section 1'), findsOneWidget);
+        expect(
+          find.text('BNSS / Chapter 1: PRELIMINARY / Section 1'),
+          findsOneWidget,
+        );
       },
     );
   });

@@ -5,20 +5,22 @@ import '../../../core/storage/local_storage_service.dart';
 import '../../../core/storage/storage_keys.dart';
 import '../models/bookmarked_section.dart';
 
-/// Controller responsible for managing persisted BNS section bookmarks.
+/// Controller responsible for managing persisted statutory section bookmarks
+/// across BNS, BNSS, and BSA.
 ///
 /// Features:
 /// - Reactive state management via [ChangeNotifier]
 /// - Safe local persistence backed by [LocalStorageService]
 /// - Defends against malformed JSON and corrupted records
-/// - Prevents duplicate entries by section number
+/// - Prevents duplicate entries per (actCode, sectionNumber)
+/// - Grouped BNS -> BNSS -> BSA projection with ascending numeric section order
 /// - Serialized write queue to prevent race conditions during rapid user taps
 /// - Reverts in-memory state on persistence failures and reports errors
 class BookmarkController extends ChangeNotifier {
   final LocalStorageService _storageService;
 
   List<BookmarkedSection> _bookmarks = [];
-  Set<dynamic> _bookmarkedSectionNumbers = {};
+  Set<String> _bookmarkedKeys = {};
 
   bool _isInitialized = false;
   bool _isLoading = false;
@@ -30,8 +32,40 @@ class BookmarkController extends ChangeNotifier {
   BookmarkController({LocalStorageService? storageService})
     : _storageService = storageService ?? LocalStorageService();
 
+  static String _bookmarkKey(String actCode, dynamic sectionNumber) {
+    final normalizedAct =
+        actCode.trim().isNotEmpty ? actCode.trim().toLowerCase() : 'bns';
+    final normalizedSec = sectionNumber.toString().trim().toUpperCase();
+    return '$normalizedAct::$normalizedSec';
+  }
+
   /// Unmodifiable view of currently loaded bookmarks, ordered by recency.
   List<BookmarkedSection> get bookmarks => List.unmodifiable(_bookmarks);
+
+  /// Groups and sorts [items] strictly BNS -> BNSS -> BSA with ascending
+  /// numeric ordering inside every non-empty law group.
+  static Map<String, List<BookmarkedSection>> groupBookmarks(
+    List<BookmarkedSection> items,
+  ) {
+    final result = <String, List<BookmarkedSection>>{};
+    for (final act in kStatuteGroupOrder) {
+      final matching = items
+          .where((b) => b.actCode.trim().toLowerCase() == act)
+          .toList()
+        ..sort(
+          (a, b) => compareSectionIdentifiers(a.sectionNumber, b.sectionNumber),
+        );
+      if (matching.isNotEmpty) {
+        result[act] = List<BookmarkedSection>.unmodifiable(matching);
+      }
+    }
+    return Map<String, List<BookmarkedSection>>.unmodifiable(result);
+  }
+
+  /// Non-empty bookmark groups ordered strictly BNS -> BNSS -> BSA,
+  /// with each group's sections sorted numerically in ascending order.
+  Map<String, List<BookmarkedSection>> get groupedBookmarks =>
+      groupBookmarks(_bookmarks);
 
   /// True once local storage has been read.
   bool get isInitialized => _isInitialized;
@@ -42,26 +76,30 @@ class BookmarkController extends ChangeNotifier {
   /// Message describing the last error that occurred, or null.
   String? get errorMessage => _errorMessage;
 
-  /// Checks whether [sectionNumber] is currently bookmarked in O(1) time.
+  /// Checks whether BNS [sectionNumber] is currently bookmarked in O(1) time.
   bool isBookmarked(covariant dynamic sectionNumber) {
-    if (_bookmarkedSectionNumbers.contains(sectionNumber)) return true;
-    final secStr = sectionNumber.toString();
-    if (_bookmarkedSectionNumbers.contains(secStr)) return true;
-    final secInt = int.tryParse(secStr);
-    if (secInt != null && _bookmarkedSectionNumbers.contains(secInt)) return true;
-    return false;
+    return isBookmarkedForAct(sectionNumber, 'bns');
   }
 
-  /// Returns the [BookmarkedSection] for [sectionNumber], or null if absent.
+  /// Checks whether ([actCode], [sectionNumber]) is currently bookmarked in O(1) time.
+  bool isBookmarkedForAct(covariant dynamic sectionNumber, String actCode) {
+    return _bookmarkedKeys.contains(_bookmarkKey(actCode, sectionNumber));
+  }
+
+  /// Returns the BNS [BookmarkedSection] for [sectionNumber], or null if absent.
   BookmarkedSection? getBookmark(covariant dynamic sectionNumber) {
-    try {
-      final secStr = sectionNumber.toString();
-      return _bookmarks.firstWhere(
-        (b) => b.sectionNumber == sectionNumber || b.sectionNumber.toString() == secStr,
-      );
-    } catch (_) {
-      return null;
+    return getBookmarkForAct(sectionNumber, 'bns');
+  }
+
+  /// Returns the [BookmarkedSection] for ([actCode], [sectionNumber]), or null if absent.
+  BookmarkedSection? getBookmarkForAct(
+    covariant dynamic sectionNumber,
+    String actCode,
+  ) {
+    for (final item in _bookmarks) {
+      if (item.matches(actCode, sectionNumber)) return item;
     }
+    return null;
   }
 
   /// Explicitly initializes and loads stored bookmarks from local storage.
@@ -77,19 +115,18 @@ class BookmarkController extends ChangeNotifier {
       final rawJson = await _storageService.getString(StorageKeys.bookmarks);
       if (rawJson == null || rawJson.trim().isEmpty) {
         _bookmarks = [];
-        _bookmarkedSectionNumbers = {};
+        _bookmarkedKeys = {};
       } else {
         final decoded = jsonDecode(rawJson);
         if (decoded is List) {
           final List<BookmarkedSection> validItems = [];
+          final Set<String> seenKeys = {};
           for (final item in decoded) {
             if (item is Map<String, dynamic>) {
               try {
                 final bookmark = BookmarkedSection.fromJson(item);
-                // Prevent duplicate section numbers in stored payload
-                if (!validItems.any(
-                  (b) => b.sectionNumber == bookmark.sectionNumber,
-                )) {
+                final key = _bookmarkKey(bookmark.actCode, bookmark.sectionNumber);
+                if (seenKeys.add(key)) {
                   validItems.add(bookmark);
                 }
               } catch (_) {
@@ -98,13 +135,11 @@ class BookmarkController extends ChangeNotifier {
             }
           }
           _bookmarks = validItems;
-          _bookmarkedSectionNumbers = validItems
-              .map((b) => b.sectionNumber)
-              .toSet();
+          _bookmarkedKeys = seenKeys;
         } else {
           // If stored value is not a list, reset to empty
           _bookmarks = [];
-          _bookmarkedSectionNumbers = {};
+          _bookmarkedKeys = {};
         }
       }
       _isInitialized = true;
@@ -113,7 +148,7 @@ class BookmarkController extends ChangeNotifier {
     } catch (e) {
       // Catch any unexpected parse or storage read exception
       _bookmarks = [];
-      _bookmarkedSectionNumbers = {};
+      _bookmarkedKeys = {};
       _isInitialized = true;
       _isLoading = false;
       _errorMessage = 'Failed to load bookmarks: $e';
@@ -138,23 +173,24 @@ class BookmarkController extends ChangeNotifier {
 
   /// Adds a new [bookmark] to storage.
   ///
-  /// Prevents duplicates. If persistence fails, rolls back in-memory state,
-  /// sets [errorMessage], notifies listeners, and throws [StorageException].
+  /// Prevents duplicates per (actCode, sectionNumber). If persistence fails,
+  /// rolls back in-memory state, sets [errorMessage], notifies listeners,
+  /// and throws [StorageException].
   Future<void> addBookmark(BookmarkedSection bookmark) async {
     if (!_isInitialized) {
       await initialize();
     }
 
-    if (isBookmarked(bookmark.sectionNumber)) {
+    if (isBookmarkedForAct(bookmark.sectionNumber, bookmark.actCode)) {
       return; // Already bookmarked, avoid duplicate
     }
 
     final previousBookmarks = List<BookmarkedSection>.from(_bookmarks);
-    final previousNumbers = Set<dynamic>.from(_bookmarkedSectionNumbers);
+    final previousKeys = Set<String>.from(_bookmarkedKeys);
 
     // Optimistically update in-memory state for immediate UI reaction
     _bookmarks.insert(0, bookmark);
-    _bookmarkedSectionNumbers.add(bookmark.sectionNumber);
+    _bookmarkedKeys.add(_bookmarkKey(bookmark.actCode, bookmark.sectionNumber));
     _errorMessage = null;
     notifyListeners();
 
@@ -164,7 +200,7 @@ class BookmarkController extends ChangeNotifier {
       } catch (e) {
         // Rollback on failure
         _bookmarks = previousBookmarks;
-        _bookmarkedSectionNumbers = previousNumbers;
+        _bookmarkedKeys = previousKeys;
         _errorMessage = 'Failed to save bookmark: $e';
         notifyListeners();
         rethrow;
@@ -172,30 +208,34 @@ class BookmarkController extends ChangeNotifier {
     });
   }
 
-  /// Removes the bookmark for [sectionNumber] from storage.
+  /// Removes the BNS bookmark for [sectionNumber] from storage.
+  Future<void> removeBookmark(covariant dynamic sectionNumber) {
+    return removeBookmarkForAct(sectionNumber, 'bns');
+  }
+
+  /// Removes the bookmark for ([actCode], [sectionNumber]) from storage.
   ///
   /// If persistence fails, rolls back in-memory state, sets [errorMessage],
   /// notifies listeners, and throws [StorageException].
-  Future<void> removeBookmark(covariant dynamic sectionNumber) async {
+  Future<void> removeBookmarkForAct(
+    covariant dynamic sectionNumber,
+    String actCode,
+  ) async {
     if (!_isInitialized) {
       await initialize();
     }
 
-    if (!isBookmarked(sectionNumber)) {
+    if (!isBookmarkedForAct(sectionNumber, actCode)) {
       return; // Not bookmarked
     }
 
     final previousBookmarks = List<BookmarkedSection>.from(_bookmarks);
-    final previousNumbers = Set<dynamic>.from(_bookmarkedSectionNumbers);
+    final previousKeys = Set<String>.from(_bookmarkedKeys);
 
-    final secStr = sectionNumber.toString();
+    final targetKey = _bookmarkKey(actCode, sectionNumber);
     // Optimistically update in-memory state for immediate UI reaction
-    _bookmarks.removeWhere(
-      (b) => b.sectionNumber == sectionNumber || b.sectionNumber.toString() == secStr,
-    );
-    _bookmarkedSectionNumbers.removeWhere(
-      (n) => n == sectionNumber || n.toString() == secStr,
-    );
+    _bookmarks.removeWhere((b) => b.matches(actCode, sectionNumber));
+    _bookmarkedKeys.remove(targetKey);
     _errorMessage = null;
     notifyListeners();
 
@@ -205,7 +245,7 @@ class BookmarkController extends ChangeNotifier {
       } catch (e) {
         // Rollback on failure
         _bookmarks = previousBookmarks;
-        _bookmarkedSectionNumbers = previousNumbers;
+        _bookmarkedKeys = previousKeys;
         _errorMessage = 'Failed to remove bookmark: $e';
         notifyListeners();
         rethrow;
@@ -218,8 +258,8 @@ class BookmarkController extends ChangeNotifier {
   /// Returns `true` if the section is now bookmarked, or `false` if removed.
   /// Throws [StorageException] if local persistence fails.
   Future<bool> toggleBookmark(BookmarkedSection bookmark) async {
-    if (isBookmarked(bookmark.sectionNumber)) {
-      await removeBookmark(bookmark.sectionNumber);
+    if (isBookmarkedForAct(bookmark.sectionNumber, bookmark.actCode)) {
+      await removeBookmarkForAct(bookmark.sectionNumber, bookmark.actCode);
       return false;
     } else {
       await addBookmark(bookmark);

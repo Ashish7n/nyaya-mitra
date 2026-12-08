@@ -507,9 +507,12 @@ void main() {
       // Now on ExploreLawsScreen with BNSS selected
       expect(find.byType(ExploreLawsScreen), findsOneWidget);
       expect(find.text('Replaces: Code of Criminal Procedure, 1973'), findsOneWidget);
-      expect(find.text('Search within BNSS...'), findsOneWidget);
-      expect(find.text('Chapter 1: PRELIMINARY'), findsOneWidget);
-      expect(find.text('Chapter 2: CONSTITUTION OF CRIMINAL COURTS'), findsOneWidget);
+      expect(find.text('Search sections, provisions or topics...'), findsOneWidget);
+      expect(find.text('Scope: BNSS'), findsOneWidget);
+      expect(find.byKey(const Key('chapter_number_badge_1')), findsOneWidget);
+      expect(find.text('PRELIMINARY'), findsOneWidget);
+      expect(find.byKey(const Key('chapter_number_badge_2')), findsOneWidget);
+      expect(find.text('CONSTITUTION OF CRIMINAL COURTS'), findsOneWidget);
     });
 
     testWidgets('ExploreLawsScreen allows switching tabs between BNS, BNSS, and BSA', (
@@ -526,18 +529,22 @@ void main() {
       await tester.pumpAndSettle();
 
       // BNS selected
-      expect(find.text('Search within BNS...'), findsOneWidget);
-      expect(find.text('Chapter 1: PRELIMINARY'), findsOneWidget);
-      expect(find.text('Chapter 2: OF PUNISHMENTS'), findsOneWidget);
+      expect(find.text('Search sections, provisions or topics...'), findsOneWidget);
+      expect(find.text('Scope: BNS'), findsOneWidget);
+      expect(find.text('PRELIMINARY'), findsOneWidget);
+      expect(find.text('OF PUNISHMENTS'), findsOneWidget);
 
       // Switch to BSA tab
       await tester.tap(find.byKey(const Key('explore_tab_bsa')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Search within BSA...'), findsOneWidget);
+      expect(find.text('Search sections, provisions or topics...'), findsOneWidget);
+      expect(find.text('Scope: BSA'), findsOneWidget);
       expect(find.text('Replaces: Indian Evidence Act, 1872'), findsOneWidget);
-      expect(find.text('12 Chapters'), findsOneWidget);
-      expect(find.text('170 Sections'), findsOneWidget);
+      expect(find.text('12'), findsOneWidget);
+      expect(find.text('Chapters'), findsOneWidget);
+      expect(find.text('170'), findsOneWidget);
+      expect(find.text('Sections'), findsOneWidget);
     });
 
     testWidgets('ExploreLawsScreen accordion expands one chapter and collapses previous', (
@@ -557,6 +564,8 @@ void main() {
       expect(find.text('General explanations and expressions'), findsNothing);
 
       // Tap Chapter 1
+      await tester.ensureVisible(find.byKey(const Key('chapter_card_1')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('chapter_card_1')));
       await tester.pumpAndSettle();
 

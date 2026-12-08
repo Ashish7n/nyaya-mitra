@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/language/language_controller.dart';
+import '../core/theme/app_colors.dart';
 import '../core/theme/theme_controller.dart';
 import '../features/bookmarks/controllers/bookmark_controller.dart';
 import '../features/browse/screens/explore_laws_screen.dart';
@@ -9,10 +10,10 @@ import '../features/saved/screens/saved_screen.dart';
 import '../features/sections/services/section_repository.dart';
 import '../features/settings/screens/settings_screen.dart';
 
-/// Primary four-destination navigation shell for LexIndia-AI:
+/// Primary four-destination navigation shell for Nyaya Mitra:
 /// 1. Home
-/// 2. Browse
-/// 3. Saved
+/// 2. Explore
+/// 3. Bookmarks
 /// 4. Settings
 class MainNavigation extends StatefulWidget {
   final ThemeController themeController;
@@ -162,37 +163,59 @@ class _MainNavigationState extends State<MainNavigation> {
       ),
     ];
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: screens),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: _onDestinationSelected,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.account_balance_outlined),
-            selectedIcon: Icon(Icons.account_balance),
-            label: 'Home',
-            tooltip: 'Home dashboard',
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurface : AppColors.editorialCream,
+          border: Border(
+            top: BorderSide(
+              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+              width: 1,
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
-            label: 'Browse',
-            tooltip: 'Browse BNS sections',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bookmark_outline),
-            selectedIcon: Icon(Icons.bookmark),
-            label: 'Saved',
-            tooltip: 'Saved provisions',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
-            tooltip: 'Settings and preferences',
-          ),
-        ],
+          boxShadow: [
+            BoxShadow(
+              color: isDark
+                  ? AppColors.softShadowDark
+                  : AppColors.softShadowLight,
+              blurRadius: 10,
+              offset: const Offset(0, -3),
+            ),
+          ],
+        ),
+        child: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: _onDestinationSelected,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Home',
+              tooltip: 'Home dashboard',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.menu_book_outlined),
+              selectedIcon: Icon(Icons.menu_book_rounded),
+              label: 'Explore',
+              tooltip: 'Explore BNS, BNSS, and BSA laws',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.bookmark_outline_rounded),
+              selectedIcon: Icon(Icons.bookmark_rounded),
+              label: 'Bookmarks',
+              tooltip: 'Bookmarked provisions',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings_rounded),
+              label: 'Settings',
+              tooltip: 'Settings and preferences',
+            ),
+          ],
+        ),
       ),
     );
   }

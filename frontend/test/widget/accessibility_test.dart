@@ -82,6 +82,16 @@ class FakeA11yBookmarkController extends Fake implements BookmarkController {
   ];
 
   @override
+  bool get isLoading => false;
+
+  @override
+  String? get errorMessage => null;
+
+  @override
+  Map<String, List<BookmarkedSection>> get groupedBookmarks =>
+      BookmarkController.groupBookmarks(bookmarks);
+
+  @override
   bool isBookmarked(int sectionNumber) => sectionNumber == 21;
 
   @override
@@ -189,14 +199,14 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        final removeFinder = find.byKey(const Key('remove_bookmark_21'));
+        final removeFinder = find.byKey(const Key('remove_bookmark_bns_21'));
         expect(removeFinder, findsOneWidget);
         final removeSize = tester.getSize(removeFinder);
         expect(removeSize.width, greaterThanOrEqualTo(48.0));
         expect(removeSize.height, greaterThanOrEqualTo(48.0));
 
         final removeButton = tester.widget<IconButton>(removeFinder);
-        expect(removeButton.tooltip, contains('Remove Section 21'));
+        expect(removeButton.tooltip, contains('Remove BNS Section 21'));
       },
     );
 
@@ -282,8 +292,8 @@ void main() {
         final destinations = navBar.destinations.cast<NavigationDestination>();
 
         expect(destinations[0].tooltip, 'Home dashboard');
-        expect(destinations[1].tooltip, 'Browse BNS sections');
-        expect(destinations[2].tooltip, 'Saved provisions');
+        expect(destinations[1].tooltip, 'Explore BNS, BNSS, and BSA laws');
+        expect(destinations[2].tooltip, 'Bookmarked provisions');
         expect(destinations[3].tooltip, 'Settings and preferences');
       },
     );

@@ -204,5 +204,5 @@ class HistoryItem {
 
   @override
   String toString() =>
-      'HistoryItem($actCode §$sectionNumber, ch: $chapterNumber, headingEn: "$headingEn", headingTe: "$headingTe", lastViewedAt: $lastViewedAt)';
+      'HistoryItem($actCode Section$sectionNumber, ch: $chapterNumber, headingEn: "$headingEn", headingTe: "$headingTe", lastViewedAt: $lastViewedAt)';
 }

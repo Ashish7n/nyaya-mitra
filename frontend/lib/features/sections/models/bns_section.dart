@@ -1,6 +1,33 @@
 import '../../../core/network/api_exceptions.dart';
 
-/// Summary representation of a Bharatiya Nyaya Sanhita (BNS) section,
+dynamic _parseSectionIdentifier(dynamic rawValue) {
+  if (rawValue == null) return null;
+  if (rawValue is int) return rawValue;
+  final str = rawValue.toString().trim();
+  if (str.isEmpty) return null;
+  return int.tryParse(str) ?? str;
+}
+
+List<String> _parseStringList(dynamic rawValue) {
+  if (rawValue is! List) return const [];
+  return rawValue
+      .where((item) => item != null)
+      .map((item) => item.toString())
+      .where((item) => item.isNotEmpty)
+      .toList(growable: false);
+}
+
+bool _parseBool(dynamic rawValue) {
+  if (rawValue is bool) return rawValue;
+  if (rawValue is num) return rawValue != 0;
+  if (rawValue is String) {
+    final normalized = rawValue.trim().toLowerCase();
+    return normalized == 'true' || normalized == '1' || normalized == 'yes';
+  }
+  return false;
+}
+
+/// Summary representation of a statutory section across BNS, BNSS, and BSA,
 /// matching the records returned by `GET /sections/`.
 class BnsSectionSummary {
   final dynamic sectionNumber;
@@ -11,6 +38,14 @@ class BnsSectionSummary {
   final String translationStatus;
   final String? source;
   final String? actCode;
+  final dynamic chapterNumber;
+  final String chapterNameTe;
+  final String? chapterHeadingEn;
+  final String? chapterHeadingTe;
+  final List<String> keywords;
+  final List<String> relatedIpcSections;
+  final String? ipcOriginal;
+  final bool isNewProvision;
 
   const BnsSectionSummary({
     required this.sectionNumber,
@@ -21,6 +56,14 @@ class BnsSectionSummary {
     required this.translationStatus,
     this.source,
     this.actCode,
+    this.chapterNumber,
+    this.chapterNameTe = '',
+    this.chapterHeadingEn,
+    this.chapterHeadingTe,
+    this.keywords = const [],
+    this.relatedIpcSections = const [],
+    this.ipcOriginal,
+    this.isNewProvision = false,
   });
 
   /// True if marked translated and actual Telugu content exists in both heading and text.
@@ -28,6 +71,46 @@ class BnsSectionSummary {
       translationStatus == 'translated' &&
       headingTe.trim().isNotEmpty &&
       textTe.trim().isNotEmpty;
+
+  /// True if a genuinely non-empty Telugu heading is available.
+  bool get hasTeluguHeading => headingTe.trim().isNotEmpty;
+
+  /// True if supplied Telugu statutory text is non-empty.
+  bool get hasTeluguText => textTe.trim().isNotEmpty;
+
+  /// True if structured related IPC section numbers are available.
+  bool get hasRelatedIpc =>
+      relatedIpcSections.any((ref) => ref.trim().isNotEmpty);
+
+  /// Comma-separated list of structured related IPC section numbers (e.g. "428, 429").
+  String get formattedIpcReferences => relatedIpcSections
+      .map((ref) => ref.trim())
+      .where((ref) => ref.isNotEmpty)
+      .join(', ');
+
+  /// Formatted English chapter title when provided on search/list records.
+  String get displayChapterTitle => chapterHeadingEn?.trim() ?? '';
+
+  BnsSectionSummary copyWith({String? actCode}) {
+    return BnsSectionSummary(
+      sectionNumber: sectionNumber,
+      headingEn: headingEn,
+      textEn: textEn,
+      headingTe: headingTe,
+      textTe: textTe,
+      translationStatus: translationStatus,
+      source: source,
+      actCode: actCode ?? this.actCode,
+      chapterNumber: chapterNumber,
+      chapterNameTe: chapterNameTe,
+      chapterHeadingEn: chapterHeadingEn,
+      chapterHeadingTe: chapterHeadingTe,
+      keywords: keywords,
+      relatedIpcSections: relatedIpcSections,
+      ipcOriginal: ipcOriginal,
+      isNewProvision: isNewProvision,
+    );
+  }
 
   /// Returns the appropriate heading based on the language requested ('te' or 'en').
   /// Falls back to English if Telugu content is unavailable.
@@ -70,6 +153,14 @@ class BnsSectionSummary {
           json['translation_status'] as String? ?? 'not_translated',
       source: json['source'] as String?,
       actCode: json['act_code'] as String?,
+      chapterNumber: _parseSectionIdentifier(json['chapter_number']),
+      chapterNameTe: json['chapter_name_te'] as String? ?? '',
+      chapterHeadingEn: json['chapter_heading_en'] as String?,
+      chapterHeadingTe: json['chapter_heading_te'] as String?,
+      keywords: _parseStringList(json['keywords']),
+      relatedIpcSections: _parseStringList(json['related_ipc_sections']),
+      ipcOriginal: json['ipc_original'] as String?,
+      isNewProvision: _parseBool(json['is_new_provision']),
     );
   }
 
@@ -83,16 +174,21 @@ class BnsSectionSummary {
       'translation_status': translationStatus,
       if (source != null) 'source': source,
       if (actCode != null) 'act_code': actCode,
+      if (chapterNumber != null) 'chapter_number': chapterNumber,
+      if (chapterNameTe.isNotEmpty) 'chapter_name_te': chapterNameTe,
+      if (keywords.isNotEmpty) 'keywords': keywords,
+      if (relatedIpcSections.isNotEmpty)
+        'related_ipc_sections': relatedIpcSections,
+      if (ipcOriginal != null) 'ipc_original': ipcOriginal,
+      if (isNewProvision) 'is_new_provision': isNewProvision,
     };
   }
 }
 
-/// Detailed BNS section representation matching `GET /sections/{section_number}`.
-/// Includes provenance source and updated_at timestamp.
+/// Detailed section representation matching `GET /sections/{section_number}`.
+/// Includes provenance source, chapter metadata, IPC references, keywords, and navigation links.
 class BnsSectionDetail extends BnsSectionSummary {
   final String? updatedAt;
-  final dynamic chapterNumber;
-  final String? chapterHeadingEn;
   final dynamic previousSectionNumber;
   final dynamic nextSectionNumber;
 
@@ -105,45 +201,27 @@ class BnsSectionDetail extends BnsSectionSummary {
     required super.translationStatus,
     super.source,
     super.actCode,
+    super.chapterNumber,
+    super.chapterNameTe = '',
+    super.chapterHeadingEn,
+    super.chapterHeadingTe,
+    super.keywords = const [],
+    super.relatedIpcSections = const [],
+    super.ipcOriginal,
+    super.isNewProvision = false,
     this.updatedAt,
-    this.chapterNumber,
-    this.chapterHeadingEn,
     this.previousSectionNumber,
     this.nextSectionNumber,
   });
 
+  dynamic get previousSection => previousSectionNumber;
+  dynamic get nextSection => nextSectionNumber;
+
+  String get resolvedChapterNameTe =>
+      chapterNameTe.trim().isNotEmpty ? chapterNameTe : (chapterHeadingTe ?? '');
+
   factory BnsSectionDetail.fromJson(Map<String, dynamic> json) {
     final summary = BnsSectionSummary.fromJson(json);
-
-    final rawChapterNum = json['chapter_number'];
-    final dynamic chapterNum;
-    if (rawChapterNum == null) {
-      chapterNum = null;
-    } else if (rawChapterNum is int) {
-      chapterNum = rawChapterNum;
-    } else {
-      chapterNum = int.tryParse(rawChapterNum.toString()) ?? rawChapterNum.toString();
-    }
-
-    final rawPrev = json['previous_section_number'];
-    final dynamic prevNum;
-    if (rawPrev == null) {
-      prevNum = null;
-    } else if (rawPrev is int) {
-      prevNum = rawPrev;
-    } else {
-      prevNum = int.tryParse(rawPrev.toString()) ?? rawPrev.toString();
-    }
-
-    final rawNext = json['next_section_number'];
-    final dynamic nextNum;
-    if (rawNext == null) {
-      nextNum = null;
-    } else if (rawNext is int) {
-      nextNum = rawNext;
-    } else {
-      nextNum = int.tryParse(rawNext.toString()) ?? rawNext.toString();
-    }
 
     return BnsSectionDetail(
       sectionNumber: summary.sectionNumber,
@@ -154,11 +232,21 @@ class BnsSectionDetail extends BnsSectionSummary {
       translationStatus: summary.translationStatus,
       source: json['source'] as String? ?? summary.source,
       actCode: json['act_code'] as String? ?? summary.actCode,
+      chapterNumber: summary.chapterNumber,
+      chapterNameTe: summary.chapterNameTe,
+      keywords: summary.keywords,
+      relatedIpcSections: summary.relatedIpcSections,
+      ipcOriginal: summary.ipcOriginal,
+      isNewProvision: summary.isNewProvision,
       updatedAt: json['updated_at'] as String?,
-      chapterNumber: chapterNum,
       chapterHeadingEn: json['chapter_heading_en'] as String?,
-      previousSectionNumber: prevNum,
-      nextSectionNumber: nextNum,
+      chapterHeadingTe: json['chapter_heading_te'] as String?,
+      previousSectionNumber: _parseSectionIdentifier(
+        json['previous_section_number'] ?? json['previous_section'],
+      ),
+      nextSectionNumber: _parseSectionIdentifier(
+        json['next_section_number'] ?? json['next_section'],
+      ),
     );
   }
 
@@ -168,11 +256,11 @@ class BnsSectionDetail extends BnsSectionSummary {
     if (updatedAt != null) {
       map['updated_at'] = updatedAt;
     }
-    if (chapterNumber != null) {
-      map['chapter_number'] = chapterNumber;
-    }
     if (chapterHeadingEn != null) {
       map['chapter_heading_en'] = chapterHeadingEn;
+    }
+    if (chapterHeadingTe != null) {
+      map['chapter_heading_te'] = chapterHeadingTe;
     }
     if (previousSectionNumber != null) {
       map['previous_section_number'] = previousSectionNumber;

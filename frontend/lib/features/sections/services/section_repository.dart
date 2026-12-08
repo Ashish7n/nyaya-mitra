@@ -1,6 +1,63 @@
 import '../../../core/network/api_client.dart';
+import '../../bookmarks/models/bookmarked_section.dart';
 import '../models/bns_section.dart';
 import '../models/chapter.dart';
+
+/// Enforces law isolation, deduplication, and ranked Priority 1 (exact section) ->
+/// Priority 2 (numeric suffix ascending) -> Priority 3 (text/chapter/keyword match)
+/// ordering on statutory search results.
+List<BnsSectionSummary> rankAndFilterSections(
+  List<BnsSectionSummary> sections,
+  String query, {
+  required String actCode,
+}) {
+  final cleanQuery = query.trim();
+  if (cleanQuery.isEmpty) return sections;
+
+  final normalizedAct = actCode.trim().toLowerCase();
+  final qUpper = cleanQuery.toUpperCase();
+  final numericQuery = RegExp(r'^\d+[a-zA-Z]*$').hasMatch(cleanQuery);
+  final normalizedNumeric = RegExp(r'^\d+$').hasMatch(cleanQuery)
+      ? int.parse(cleanQuery).toString()
+      : qUpper;
+
+  final seen = <String>{};
+  final exactMatches = <BnsSectionSummary>[];
+  final suffixMatches = <BnsSectionSummary>[];
+  final otherMatches = <BnsSectionSummary>[];
+
+  for (final sec in sections) {
+    final secAct = sec.actCode?.trim().toLowerCase();
+    if (secAct != null && secAct.isNotEmpty && secAct != normalizedAct) {
+      continue;
+    }
+
+    final secId = sec.sectionNumber.toString().trim().toUpperCase();
+    if (!seen.add(secId)) continue;
+
+    if (numericQuery) {
+      if (secId == normalizedNumeric) {
+        exactMatches.add(sec);
+      } else if (secId.endsWith(normalizedNumeric)) {
+        suffixMatches.add(sec);
+      } else {
+        otherMatches.add(sec);
+      }
+    } else {
+      otherMatches.add(sec);
+    }
+  }
+
+  suffixMatches.sort(
+    (a, b) => compareSectionIdentifiers(a.sectionNumber, b.sectionNumber),
+  );
+
+  return List<BnsSectionSummary>.unmodifiable([
+    ...exactMatches,
+    ...suffixMatches,
+    ...otherMatches,
+  ]);
+}
 
 /// Repository isolating all FastAPI legal section network calls from the UI layer.
 /// Supports multi-act legislation querying and alphanumeric section identifiers.
@@ -24,6 +81,35 @@ class SectionRepository {
     int pageSize = 20,
     String? search,
   }) async {
+    return _fetchSections(
+      page: page,
+      pageSize: pageSize,
+      search: search,
+      includeSuffix: false,
+    );
+  }
+
+  /// Searches provisions strictly within [act] with Priority 1 (exact section) ->
+  /// Priority 2 (numeric suffix ascending) -> Priority 3 (text/chapter/keyword) ranking.
+  Future<PaginatedSectionsResponse> searchRankedSections({
+    int page = 1,
+    int pageSize = 100,
+    required String search,
+  }) async {
+    return _fetchSections(
+      page: page,
+      pageSize: pageSize,
+      search: search,
+      includeSuffix: true,
+    );
+  }
+
+  Future<PaginatedSectionsResponse> _fetchSections({
+    required int page,
+    required int pageSize,
+    String? search,
+    required bool includeSuffix,
+  }) async {
     if (page < 1) {
       throw ArgumentError.value(page, 'page', 'Page must be 1 or greater');
     }
@@ -39,6 +125,9 @@ class SectionRepository {
 
     if (search != null && search.trim().isNotEmpty) {
       queryParams['search'] = search.trim();
+      if (includeSuffix) {
+        queryParams['include_suffix'] = 'true';
+      }
     }
     if (act.trim().isNotEmpty && act.trim().toLowerCase() != 'bns') {
       queryParams['act'] = act.trim();
@@ -192,42 +281,15 @@ class SectionRepository {
     final results = await Future.wait([
       withAct('bns')
           .getSections(page: 1, pageSize: 20, search: cleanQuery)
-          .then((r) => r.sections.map((s) => BnsSectionSummary(
-                sectionNumber: s.sectionNumber,
-                headingEn: s.headingEn,
-                textEn: s.textEn,
-                headingTe: s.headingTe,
-                textTe: s.textTe,
-                translationStatus: s.translationStatus,
-                source: s.source,
-                actCode: 'bns',
-              )).toList())
+          .then((r) => r.sections.map((s) => s.copyWith(actCode: 'bns')).toList())
           .catchError((_) => <BnsSectionSummary>[]),
       withAct('bnss')
           .getSections(page: 1, pageSize: 20, search: cleanQuery)
-          .then((r) => r.sections.map((s) => BnsSectionSummary(
-                sectionNumber: s.sectionNumber,
-                headingEn: s.headingEn,
-                textEn: s.textEn,
-                headingTe: s.headingTe,
-                textTe: s.textTe,
-                translationStatus: s.translationStatus,
-                source: s.source,
-                actCode: 'bnss',
-              )).toList())
+          .then((r) => r.sections.map((s) => s.copyWith(actCode: 'bnss')).toList())
           .catchError((_) => <BnsSectionSummary>[]),
       withAct('bsa')
           .getSections(page: 1, pageSize: 20, search: cleanQuery)
-          .then((r) => r.sections.map((s) => BnsSectionSummary(
-                sectionNumber: s.sectionNumber,
-                headingEn: s.headingEn,
-                textEn: s.textEn,
-                headingTe: s.headingTe,
-                textTe: s.textTe,
-                translationStatus: s.translationStatus,
-                source: s.source,
-                actCode: 'bsa',
-              )).toList())
+          .then((r) => r.sections.map((s) => s.copyWith(actCode: 'bsa')).toList())
           .catchError((_) => <BnsSectionSummary>[]),
     ]);
 

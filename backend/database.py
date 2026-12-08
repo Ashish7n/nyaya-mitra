@@ -205,7 +205,7 @@ def update_section_translation(section_number, act="bns", heading_te="", text_te
         sec_num_str = str(section_number).strip()
 
         row = conn.execute("""
-            SELECT section_number, section_number_int, translation_status
+            SELECT section_number, translation_status
             FROM sections
             WHERE act_code = ? AND (section_number = ? OR UPPER(section_number) = UPPER(?))
         """, (act_code, sec_num_str, sec_num_str)).fetchone()
@@ -213,8 +213,8 @@ def update_section_translation(section_number, act="bns", heading_te="", text_te
         if not row:
             raise ValueError(f"Section {sec_num_str} not found for act '{act_code}'.")
 
-        exact_num_str = row["section_number"]
-        sec_num_int = row["section_number_int"]
+        exact_num_str = row[0]
+        sec_num_int = int(exact_num_str) if str(exact_num_str).isdigit() else None
 
         conn.execute("""
             UPDATE sections
@@ -1053,65 +1053,6 @@ def get_section(section_number, act="bns", connection=None):
         return _get(connection)
 
 
-def update_section_translation(section_number, act="bns", heading_te="", text_te="", status="translated", connection=None):
-    """
-    Safely updates Telugu translation for a section in the authoritative unified 'sections' table.
-    Preserves all English text, chapter associations, and metadata.
-    If act is 'bns' and numeric, also updates legacy bns_sections table if it exists.
-    """
-    if hasattr(act, "execute"):
-        connection = act
-        act = "bns"
-
-    def _update(conn):
-        act_code = (act or "bns").strip().lower()
-        sec_num_str = str(section_number).strip()
-
-        row = conn.execute("""
-            SELECT section_number, section_number_int, translation_status
-            FROM sections
-            WHERE act_code = ? AND (section_number = ? OR UPPER(section_number) = UPPER(?))
-        """, (act_code, sec_num_str, sec_num_str)).fetchone()
-
-        if not row:
-            raise ValueError(f"Section {sec_num_str} not found for act '{act_code}'.")
-
-        exact_num_str = row["section_number"]
-        sec_num_int = row["section_number_int"]
-
-        conn.execute("""
-            UPDATE sections
-            SET heading_te = ?,
-                text_te = ?,
-                translation_status = ?,
-                updated_at = CURRENT_TIMESTAMP
-            WHERE act_code = ? AND section_number = ?
-        """, (heading_te, text_te, status, act_code, exact_num_str))
-
-        legacy_exists = conn.execute(
-            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'bns_sections'"
-        ).fetchone() is not None
-
-        if legacy_exists and act_code == "bns" and sec_num_int is not None:
-            conn.execute("""
-                UPDATE bns_sections
-                SET heading_te = ?,
-                    text_te = ?,
-                    translation_status = ?,
-                    updated_at = CURRENT_TIMESTAMP
-                WHERE section_number = ?
-            """, (heading_te, text_te, status, sec_num_int))
-
-        return True
-
-    if connection is not None:
-        return _update(connection)
-    with get_connection() as connection:
-        res = _update(connection)
-        connection.commit()
-        return res
-
-
 def get_translation_progress(act="bns", connection=None):
     """Computes translation progress for the specified act from the authoritative unified 'sections' table."""
     if hasattr(act, "execute"):
@@ -1141,65 +1082,6 @@ def get_translation_progress(act="bns", connection=None):
         return _get(connection)
     with get_connection() as connection:
         return _get(connection)
-
-
-def update_section_translation(section_number, act="bns", heading_te="", text_te="", status="translated", connection=None):
-    """
-    Safely updates Telugu translation for a section in the authoritative unified 'sections' table.
-    Preserves all English text, chapter associations, and metadata.
-    If act is 'bns' and numeric, also updates legacy bns_sections table if it exists.
-    """
-    if hasattr(act, "execute"):
-        connection = act
-        act = "bns"
-
-    def _update(conn):
-        act_code = (act or "bns").strip().lower()
-        sec_num_str = str(section_number).strip()
-
-        row = conn.execute("""
-            SELECT section_number, section_number_int, translation_status
-            FROM sections
-            WHERE act_code = ? AND (section_number = ? OR UPPER(section_number) = UPPER(?))
-        """, (act_code, sec_num_str, sec_num_str)).fetchone()
-
-        if not row:
-            raise ValueError(f"Section {sec_num_str} not found for act '{act_code}'.")
-
-        exact_num_str = row["section_number"]
-        sec_num_int = row["section_number_int"]
-
-        conn.execute("""
-            UPDATE sections
-            SET heading_te = ?,
-                text_te = ?,
-                translation_status = ?,
-                updated_at = CURRENT_TIMESTAMP
-            WHERE act_code = ? AND section_number = ?
-        """, (heading_te, text_te, status, act_code, exact_num_str))
-
-        legacy_exists = conn.execute(
-            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'bns_sections'"
-        ).fetchone() is not None
-
-        if legacy_exists and act_code == "bns" and sec_num_int is not None:
-            conn.execute("""
-                UPDATE bns_sections
-                SET heading_te = ?,
-                    text_te = ?,
-                    translation_status = ?,
-                    updated_at = CURRENT_TIMESTAMP
-                WHERE section_number = ?
-            """, (heading_te, text_te, status, sec_num_int))
-
-        return True
-
-    if connection is not None:
-        return _update(connection)
-    with get_connection() as connection:
-        res = _update(connection)
-        connection.commit()
-        return res
 
 
 def initialize_database(connection=None):

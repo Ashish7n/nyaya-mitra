@@ -276,6 +276,80 @@ void main() {
         expect(controller.isBookmarked(3), isTrue);
       },
     );
+
+    test(
+      'supports distinct same-numbered sections across BNS, BNSS, and BSA with strict grouping & numeric sorting',
+      () async {
+        await controller.initialize();
+
+        await controller.addBookmark(
+          BookmarkedSection(
+            actCode: 'bsa',
+            sectionNumber: 1,
+            headingEn: 'BSA Sec 1',
+            bookmarkedAt: DateTime.now(),
+          ),
+        );
+        await controller.addBookmark(
+          BookmarkedSection(
+            actCode: 'bns',
+            sectionNumber: 325,
+            headingEn: 'BNS Sec 325',
+            bookmarkedAt: DateTime.now(),
+          ),
+        );
+        await controller.addBookmark(
+          BookmarkedSection(
+            actCode: 'bns',
+            sectionNumber: 5,
+            headingEn: 'BNS Sec 5',
+            bookmarkedAt: DateTime.now(),
+          ),
+        );
+        await controller.addBookmark(
+          BookmarkedSection(
+            actCode: 'bnss',
+            sectionNumber: 1,
+            headingEn: 'BNSS Sec 1',
+            bookmarkedAt: DateTime.now(),
+          ),
+        );
+        await controller.addBookmark(
+          BookmarkedSection(
+            actCode: 'bns',
+            sectionNumber: 15,
+            headingEn: 'BNS Sec 15',
+            bookmarkedAt: DateTime.now(),
+          ),
+        );
+        await controller.addBookmark(
+          BookmarkedSection(
+            actCode: 'bns',
+            sectionNumber: 1,
+            headingEn: 'BNS Sec 1',
+            bookmarkedAt: DateTime.now(),
+          ),
+        );
+
+        expect(controller.isBookmarkedForAct(1, 'bns'), isTrue);
+        expect(controller.isBookmarkedForAct(1, 'bnss'), isTrue);
+        expect(controller.isBookmarkedForAct(1, 'bsa'), isTrue);
+        expect(controller.bookmarks.length, 6);
+
+        final grouped = controller.groupedBookmarks;
+        expect(grouped.keys.toList(), ['bns', 'bnss', 'bsa']);
+        expect(
+          grouped['bns']!.map((b) => b.sectionNumber).toList(),
+          [1, 5, 15, 325],
+        );
+
+        // Removing BNSS hides empty BNSS group while keeping BNS -> BSA
+        await controller.removeBookmarkForAct(1, 'bnss');
+        expect(controller.isBookmarkedForAct(1, 'bnss'), isFalse);
+        expect(controller.isBookmarkedForAct(1, 'bns'), isTrue);
+        expect(controller.groupedBookmarks.keys.toList(), ['bns', 'bsa']);
+      },
+    );
   });
 }
 

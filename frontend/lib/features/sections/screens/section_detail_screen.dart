@@ -89,7 +89,11 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
     }
     _bookmarkController.addListener(_onBookmarkChanged);
     if (!_bookmarkController.isInitialized) {
-      _bookmarkController.initialize();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_bookmarkController.isInitialized) {
+          _bookmarkController.initialize();
+        }
+      });
     }
 
     if (widget.historyController != null) {
@@ -100,7 +104,11 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
       _ownsHistoryController = true;
     }
     if (!_historyController.isInitialized) {
-      _historyController.initialize();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_historyController.isInitialized) {
+          _historyController.initialize();
+        }
+      });
     }
 
     _loadInitialData();
@@ -354,7 +362,7 @@ $text
               size: 18,
             ),
             const SizedBox(width: 8),
-            Text('BNS § $_currentSectionNumber copied to clipboard'),
+            Text('BNS Section $_currentSectionNumber copied to clipboard'),
           ],
         ),
         backgroundColor: AppColors.legalNavy,
@@ -364,11 +372,23 @@ $text
     );
   }
 
+  String get _resolvedActCode {
+    final fromDetail = _detail?.actCode?.trim().toLowerCase();
+    if (fromDetail != null && fromDetail.isNotEmpty) return fromDetail;
+    final fromWidget = widget.act?.trim().toLowerCase();
+    if (fromWidget != null && fromWidget.isNotEmpty) return fromWidget;
+    return 'bns';
+  }
+
+  String get _resolvedActPrefix => _resolvedActCode.toUpperCase();
+
   Future<void> _toggleBookmark() async {
     final detail = _detail;
     if (detail == null) return;
 
-    final bookmark = BookmarkedSection.fromDetail(detail);
+    final actCode = _resolvedActCode;
+    final actPrefix = _resolvedActPrefix;
+    final bookmark = BookmarkedSection.fromDetail(detail, actCode: actCode);
 
     try {
       final isNowSaved = await _bookmarkController.toggleBookmark(bookmark);
@@ -388,8 +408,8 @@ $text
               Expanded(
                 child: Text(
                   isNowSaved
-                      ? 'BNS § ${detail.sectionNumber} saved to bookmarks'
-                      : 'BNS § ${detail.sectionNumber} removed from bookmarks',
+                      ? '$actPrefix Section ${detail.sectionNumber} saved to bookmarks'
+                      : '$actPrefix Section ${detail.sectionNumber} removed from bookmarks',
                 ),
               ),
             ],
@@ -427,11 +447,12 @@ $text
 
   Future<void> _recordHistoryVisit(BnsSectionDetail detail) async {
     try {
-      final act = (detail.actCode != null && detail.actCode!.isNotEmpty
-              ? detail.actCode!
-              : widget.act ?? 'bns')
-          .trim()
-          .toLowerCase();
+      final act =
+          (detail.actCode != null && detail.actCode!.isNotEmpty
+                  ? detail.actCode!
+                  : widget.act ?? 'bns')
+              .trim()
+              .toLowerCase();
       final historyItem = HistoryItem.fromDetail(detail, actCode: act);
       await _historyController.recordVisit(historyItem);
     } catch (_) {
@@ -443,16 +464,21 @@ $text
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final isSaved = _bookmarkController.isBookmarked(_currentSectionNumber);
+    final isSaved = _resolvedActCode == 'bns'
+        ? _bookmarkController.isBookmarked(_currentSectionNumber)
+        : _bookmarkController.isBookmarkedForAct(
+            _currentSectionNumber,
+            _resolvedActCode,
+          );
     final actPrefix = (widget.act?.trim().toUpperCase() == "BNSS")
         ? "BNSS"
         : (widget.act?.trim().toUpperCase() == "BSA")
-            ? "BSA"
-            : "BNS";
+        ? "BSA"
+        : "BNS";
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('$actPrefix § $_currentSectionNumber'),
+        title: Text('$actPrefix Section $_currentSectionNumber'),
         actions: [
           IconButton(
             key: const Key('bookmark_action_button'),
@@ -553,27 +579,42 @@ $text
                   _buildUntranslatedNotice(theme, isDark),
                   const SizedBox(height: 20),
                 ] else if (_currentLanguage == 'te') ...[
-                  // Translated Telugu Disclaimer Notice
+                  // Translated Telugu Notice & Label
                   _buildTranslationDisclaimerTag(theme, isDark),
+                  const SizedBox(height: 10),
+                  Text(
+                    'TELUGU TEXT / TRANSLATION',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.7,
+                      color: isDark
+                          ? AppColors.antiqueGoldLight
+                          : AppColors.antiqueGold,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                ],
+
+                // Primary Provision Heading (render heading_te only when genuinely non-empty)
+                if (_currentLanguage != 'te' ||
+                    isUntranslatedTelugu ||
+                    _hasGenuineTeluguHeading()) ...[
+                  Text(
+                    _getDisplayHeading(),
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.legalNavy,
+                      fontWeight: FontWeight.w700,
+                      height: 1.35,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Divider(),
                   const SizedBox(height: 16),
                 ],
 
-                // Provision Heading
-                Text(
-                  _getDisplayHeading(),
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.legalNavy,
-                    fontWeight: FontWeight.w700,
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                const Divider(),
-                const SizedBox(height: 16),
-
-                // Full Legal Text
+                // Full Legal Text in Active Language
                 if (!isUntranslatedTelugu)
                   SelectableText(
                     _getDisplayText(),
@@ -583,7 +624,34 @@ $text
                     ),
                   ),
 
-                const SizedBox(height: 28),
+                // Supplied Telugu statutory text block when viewing in English mode
+                if (_currentLanguage == 'en' &&
+                    _detail != null &&
+                    _detail!.hasTeluguText) ...[
+                  const SizedBox(height: 22),
+                  _buildSuppliedTeluguCard(theme, isDark, _detail!),
+                ],
+
+                // English statutory reference block when viewing translated Telugu mode
+                if (_currentLanguage == 'te' &&
+                    !isUntranslatedTelugu &&
+                    _detail != null &&
+                    (_detail!.headingEn.trim().isNotEmpty ||
+                        _detail!.textEn.trim().isNotEmpty)) ...[
+                  const SizedBox(height: 22),
+                  _buildEnglishStatutoryCard(theme, isDark, _detail!),
+                ],
+
+                // Structured IPC references, New Provision badge, and Keywords
+                if (_detail != null &&
+                    (_detail!.hasRelatedIpc ||
+                        _detail!.isNewProvision ||
+                        _detail!.keywords.isNotEmpty)) ...[
+                  const SizedBox(height: 22),
+                  _buildStatutoryMetadataSection(theme, isDark, _detail!),
+                ],
+
+                const SizedBox(height: 24),
                 const Divider(),
                 const SizedBox(height: 16),
 
@@ -601,40 +669,70 @@ $text
     final actName = (widget.act?.trim().toUpperCase() == 'BNSS')
         ? 'BNSS'
         : (widget.act?.trim().toUpperCase() == 'BSA')
-            ? 'BSA'
-            : 'BNS';
+        ? 'BSA'
+        : 'BNS';
     final chNum = _detail?.chapterNumber;
     final chHeading = _detail?.chapterHeadingEn;
+    final chNameTe = _detail?.resolvedChapterNameTe.trim() ?? '';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceVariant : AppColors.lightSurfaceVariant,
+        color: isDark
+            ? AppColors.darkSurfaceVariant
+            : AppColors.lightSurfaceVariant,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
         ),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.gavel,
-            size: 14,
-            color: isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold,
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(
+              Icons.gavel,
+              size: 14,
+              color: isDark
+                  ? AppColors.antiqueGoldLight
+                  : AppColors.antiqueGold,
+            ),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              chNum != null
-                  ? '$actName / Chapter $chNum${chHeading != null && chHeading.isNotEmpty ? ": $chHeading" : ""} / Section $_currentSectionNumber'
-                  : '$actName / Section $_currentSectionNumber',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  chNum != null
+                      ? '$actName / Chapter $chNum${chHeading != null && chHeading.isNotEmpty ? ": $chHeading" : ""} / Section $_currentSectionNumber'
+                      : '$actName / Section $_currentSectionNumber',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (chNameTe.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    chNameTe,
+                    key: const Key('section_detail_chapter_name_te'),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? AppColors.antiqueGoldLight
+                          : AppColors.legalNavy,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
@@ -651,15 +749,31 @@ $text
     dynamic prevSection = _detail?.previousSectionNumber;
     dynamic nextSection = _detail?.nextSectionNumber;
 
-    if (prevSection == null && _detail == null && currentNum != null && currentNum > widget.minSectionNumber) {
+    if (prevSection == null &&
+        _detail == null &&
+        currentNum != null &&
+        currentNum > widget.minSectionNumber) {
       prevSection = currentNum - 1;
-    } else if (prevSection == null && currentNum != null && currentNum > widget.minSectionNumber && _detail != null && _detail!.previousSectionNumber == null && _detail!.sectionNumber != 1) {
+    } else if (prevSection == null &&
+        currentNum != null &&
+        currentNum > widget.minSectionNumber &&
+        _detail != null &&
+        _detail!.previousSectionNumber == null &&
+        _detail!.sectionNumber != 1) {
       prevSection = currentNum - 1;
     }
 
-    if (nextSection == null && _detail == null && currentNum != null && currentNum < _effectiveMaxSectionNumber) {
+    if (nextSection == null &&
+        _detail == null &&
+        currentNum != null &&
+        currentNum < _effectiveMaxSectionNumber) {
       nextSection = currentNum + 1;
-    } else if (nextSection == null && currentNum != null && currentNum < _effectiveMaxSectionNumber && _detail != null && _detail!.nextSectionNumber == null && _detail!.sectionNumber != _effectiveMaxSectionNumber) {
+    } else if (nextSection == null &&
+        currentNum != null &&
+        currentNum < _effectiveMaxSectionNumber &&
+        _detail != null &&
+        _detail!.nextSectionNumber == null &&
+        _detail!.sectionNumber != _effectiveMaxSectionNumber) {
       nextSection = currentNum + 1;
     }
 
@@ -669,8 +783,8 @@ $text
     final actLabel = (widget.act?.trim().toUpperCase() == 'BNSS')
         ? 'BNSS'
         : (widget.act?.trim().toUpperCase() == 'BSA')
-            ? 'BSA'
-            : 'BNS';
+        ? 'BSA'
+        : 'BNS';
 
     return Container(
       decoration: BoxDecoration(
@@ -691,7 +805,7 @@ $text
               Expanded(
                 child: Tooltip(
                   message: canGoPrevious
-                      ? 'Go to previous section $actLabel § $prevSection'
+                      ? 'Go to previous section $actLabel Section $prevSection'
                       : 'No previous section',
                   child: OutlinedButton.icon(
                     key: const Key('previous_section_button'),
@@ -700,7 +814,9 @@ $text
                         : null,
                     icon: const Icon(Icons.arrow_back, size: 16),
                     label: Text(
-                      canGoPrevious ? 'Previous (§ $prevSection)' : 'Previous',
+                      canGoPrevious
+                          ? 'Previous (Section $prevSection)'
+                          : 'Previous',
                       overflow: TextOverflow.ellipsis,
                     ),
                     style: OutlinedButton.styleFrom(
@@ -721,7 +837,7 @@ $text
               Expanded(
                 child: Tooltip(
                   message: canGoNext
-                      ? 'Go to next section $actLabel § $nextSection'
+                      ? 'Go to next section $actLabel Section $nextSection'
                       : 'No next section',
                   child: OutlinedButton.icon(
                     key: const Key('next_section_button'),
@@ -730,7 +846,7 @@ $text
                         : null,
                     icon: const Icon(Icons.arrow_forward, size: 16),
                     label: Text(
-                      canGoNext ? 'Next (§ $nextSection)' : 'Next',
+                      canGoNext ? 'Next (Section $nextSection)' : 'Next',
                       overflow: TextOverflow.ellipsis,
                     ),
                     style: OutlinedButton.styleFrom(
@@ -753,22 +869,313 @@ $text
     );
   }
 
+  bool _hasGenuineTeluguHeading() {
+    final langHead = _languageSection?.heading.trim() ?? '';
+    if (langHead.isNotEmpty) return true;
+    return _detail?.hasTeluguHeading ?? false;
+  }
+
   String _getDisplayHeading() {
-    if (_currentLanguage == 'te' &&
-        _languageSection != null &&
-        _languageSection!.heading.trim().isNotEmpty) {
-      return _languageSection!.heading.trim();
+    if (_currentLanguage == 'te') {
+      final langHead = _languageSection?.heading.trim() ?? '';
+      if (langHead.isNotEmpty) return langHead;
+      if (_detail != null &&
+          _detail!.hasTeluguHeading &&
+          _detail!.hasValidTelugu) {
+        return _detail!.headingTe.trim();
+      }
     }
     return _detail?.headingEn.trim() ?? 'Section $_currentSectionNumber';
   }
 
   String _getDisplayText() {
-    if (_currentLanguage == 'te' &&
-        _languageSection != null &&
-        _languageSection!.text.trim().isNotEmpty) {
-      return _languageSection!.text.trim();
+    if (_currentLanguage == 'te') {
+      final langText = _languageSection?.text.trim() ?? '';
+      if (langText.isNotEmpty) return langText;
+      if (_detail != null && _detail!.hasTeluguText) {
+        return _detail!.textTe.trim();
+      }
     }
     return _detail?.textEn.trim() ?? '';
+  }
+
+  Widget _buildSuppliedTeluguCard(
+    ThemeData theme,
+    bool isDark,
+    BnsSectionDetail detail,
+  ) {
+    return Container(
+      key: const Key('section_telugu_translation_card'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDark
+            ? AppColors.darkSurfaceVariant
+            : AppColors.lightSurfaceVariant,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.antiqueGold.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.translate,
+                size: 16,
+                color: AppColors.antiqueGold,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'TELUGU TEXT / TRANSLATION',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.7,
+                    color: AppColors.antiqueGold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (detail.hasTeluguHeading) ...[
+            const SizedBox(height: 10),
+            Text(
+              detail.headingTe.trim(),
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: isDark ? AppColors.darkTextPrimary : AppColors.legalNavy,
+                height: 1.35,
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          SelectableText(
+            detail.textTe.trim(),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              height: 1.65,
+              color: isDark ? AppColors.darkTextPrimary : AppColors.bodyText,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEnglishStatutoryCard(
+    ThemeData theme,
+    bool isDark,
+    BnsSectionDetail detail,
+  ) {
+    return Container(
+      key: const Key('section_english_statutory_card'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDark
+            ? AppColors.darkSurfaceVariant
+            : AppColors.lightSurfaceVariant,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.article_outlined,
+                size: 16,
+                color: isDark
+                    ? AppColors.antiqueGoldLight
+                    : AppColors.legalNavy,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'ENGLISH STATUTORY TEXT',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.7,
+                    color: isDark
+                        ? AppColors.antiqueGoldLight
+                        : AppColors.legalNavy,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (detail.headingEn.trim().isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              detail.headingEn.trim(),
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: isDark ? AppColors.darkTextPrimary : AppColors.legalNavy,
+                height: 1.35,
+              ),
+            ),
+          ],
+          if (detail.textEn.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            SelectableText(
+              detail.textEn.trim(),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                height: 1.65,
+                color: isDark ? AppColors.darkTextPrimary : AppColors.bodyText,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatutoryMetadataSection(
+    ThemeData theme,
+    bool isDark,
+    BnsSectionDetail detail,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (detail.hasRelatedIpc)
+          Container(
+            key: const Key('section_related_ipc_card'),
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+              ),
+            ),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  'Related IPC Sections:',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
+                  ),
+                ),
+                Text(
+                  detail.formattedIpcReferences,
+                  key: const Key('section_related_ipc_value'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: isDark
+                        ? AppColors.antiqueGoldLight
+                        : AppColors.legalNavy,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else if (detail.isNewProvision)
+          Container(
+            key: const Key('section_new_provision_badge'),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.antiqueGold.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: AppColors.antiqueGold.withValues(alpha: 0.4),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.fiber_new_outlined,
+                  size: 16,
+                  color: AppColors.antiqueGold,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'New Provision in BNS (No IPC Equivalent)',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? AppColors.antiqueGoldLight
+                          : AppColors.legalNavy,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (detail.keywords.isNotEmpty) ...[
+          if (detail.hasRelatedIpc || detail.isNewProvision)
+            const SizedBox(height: 12),
+          Container(
+            key: const Key('section_keywords_section'),
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'KEYWORDS',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: detail.keywords.map((kw) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.darkSurfaceVariant
+                            : AppColors.lightSurfaceVariant,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        kw,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 11.5,
+                          color: isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.bodyText,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
   }
 
   Widget _buildUntranslatedNotice(ThemeData theme, bool isDark) {

@@ -14,6 +14,10 @@ class SectionCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final hasTelugu = section.hasValidTelugu;
+    final actPrefix =
+        (section.actCode != null && section.actCode!.trim().isNotEmpty)
+        ? section.actCode!.trim().toUpperCase()
+        : 'BNS';
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -51,7 +55,7 @@ class SectionCard extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      'BNS § ${section.sectionNumber}',
+                      '$actPrefix Section ${section.sectionNumber}',
                       style: TextStyle(
                         color: isDark
                             ? AppColors.antiqueGoldLight
@@ -107,7 +111,7 @@ class SectionCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              // English Heading
+              // English Heading (Section cards display English headings only)
               Text(
                 section.headingEn.trim().isNotEmpty
                     ? section.headingEn.trim()
@@ -117,21 +121,6 @@ class SectionCard extends StatelessWidget {
                   height: 1.35,
                 ),
               ),
-
-              // Telugu Heading (rendered only when actual Telugu content exists)
-              if (hasTelugu && section.headingTe.trim().isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(
-                  section.headingTe.trim(),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: isDark
-                        ? AppColors.antiqueGoldLight
-                        : AppColors.legalNavy,
-                    fontWeight: FontWeight.w500,
-                    height: 1.4,
-                  ),
-                ),
-              ],
             ],
           ),
         ),

@@ -87,7 +87,7 @@ void main() {
           find.byType(SectionDetailScreen),
         );
         expect(state.currentLanguageForTesting, 'en');
-        expect(find.text('BNS § 42'), findsOneWidget);
+        expect(find.text('BNS Section 42'), findsOneWidget);
         expect(find.text('Acts done by several persons'), findsWidgets);
       },
     );

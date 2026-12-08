@@ -202,9 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('LexIndia-AI'),
-      ),
+      appBar: AppBar(title: const Text('LexIndia-AI')),
       body: ListenableBuilder(
         listenable: Listenable.merge([_bookmarkController, _historyController]),
         builder: (context, _) {
@@ -409,7 +407,9 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: InputDecoration(
               hintText: 'Search sections, offences, or keywords...',
               hintStyle: TextStyle(
-                color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+                color: isDark
+                    ? AppColors.darkTextMuted
+                    : AppColors.lightTextMuted,
                 fontSize: 13.5,
               ),
               prefixIcon: const Icon(
@@ -449,8 +449,10 @@ class _HomeScreenState extends State<HomeScreen> {
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
             ),
           ),
         ),
@@ -471,29 +473,22 @@ class _HomeScreenState extends State<HomeScreen> {
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.8,
-              color: isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold,
+              color: isDark
+                  ? AppColors.antiqueGoldLight
+                  : AppColors.antiqueGold,
             ),
           ),
         ),
         // 1. BNS Card
-        LawCard(
-          law: LawMetadata.bns,
-          onTap: () => _openLaw('bns'),
-        ),
+        LawCard(law: LawMetadata.bns, onTap: () => _openLaw('bns')),
         const SizedBox(height: 12),
 
         // 2. BNSS Card
-        LawCard(
-          law: LawMetadata.bnss,
-          onTap: () => _openLaw('bnss'),
-        ),
+        LawCard(law: LawMetadata.bnss, onTap: () => _openLaw('bnss')),
         const SizedBox(height: 12),
 
         // 3. BSA Card
-        LawCard(
-          law: LawMetadata.bsa,
-          onTap: () => _openLaw('bsa'),
-        ),
+        LawCard(law: LawMetadata.bsa, onTap: () => _openLaw('bsa')),
       ],
     );
   }
@@ -588,10 +583,7 @@ class _HomeScreenState extends State<HomeScreen> {
             if (recentItems.isNotEmpty) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 2,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: isDark
                       ? AppColors.darkSurfaceVariant
@@ -615,7 +607,9 @@ class _HomeScreenState extends State<HomeScreen> {
         if (recentItems.isEmpty)
           _buildEmptyHistoryCard(theme, isDark)
         else
-          ...recentItems.map((item) => _buildRecentItemCard(item, theme, isDark)),
+          ...recentItems.map(
+            (item) => _buildRecentItemCard(item, theme, isDark),
+          ),
       ],
     );
   }
@@ -662,11 +656,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildRecentItemCard(
-    HistoryItem item,
-    ThemeData theme,
-    bool isDark,
-  ) {
+  Widget _buildRecentItemCard(HistoryItem item, ThemeData theme, bool isDark) {
     final language = widget.languageController?.defaultLanguage ?? 'en';
     final heading = item.getHeading(language);
 
@@ -675,12 +665,15 @@ class _HomeScreenState extends State<HomeScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Card(
-        key: Key(item.actCode == 'bns'
-            ? 'recent_section_card_${item.sectionNumber}'
-            : 'recent_section_card_${item.actCode}_${item.sectionNumber}'),
+        key: Key(
+          item.actCode == 'bns'
+              ? 'recent_section_card_${item.sectionNumber}'
+              : 'recent_section_card_${item.actCode}_${item.sectionNumber}',
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
-          onTap: () => _openSectionDetail(item.sectionNumber, act: item.actCode),
+          onTap: () =>
+              _openSectionDetail(item.sectionNumber, act: item.actCode),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -884,21 +877,27 @@ class _HomeScreenState extends State<HomeScreen> {
                           spacing: 8,
                           runSpacing: 4,
                           children: bookmarks.take(4).map((b) {
+                            final actCode = b.actCode.trim().toLowerCase();
+                            final actPrefix = actCode.toUpperCase();
                             return ActionChip(
-                              key: Key('saved_preview_chip_${b.sectionNumber}'),
+                              key: Key(
+                                'saved_preview_chip_${actCode}_${b.sectionNumber}',
+                              ),
                               avatar: const Icon(
                                 Icons.bookmark,
                                 size: 13,
                                 color: AppColors.antiqueGold,
                               ),
                               label: Text(
-                                '§ ${b.sectionNumber}',
+                                '$actPrefix Section ${b.sectionNumber}',
                                 style: const TextStyle(fontSize: 12),
                               ),
                               tooltip:
-                                  'Open Section ${b.sectionNumber}: ${b.headingEn}',
-                              onPressed: () =>
-                                  _openSectionDetail(b.sectionNumber),
+                                  'Open $actPrefix Section ${b.sectionNumber}: ${b.headingEn}',
+                              onPressed: () => _openSectionDetail(
+                                b.sectionNumber,
+                                act: actCode,
+                              ),
                             );
                           }).toList(),
                         ),

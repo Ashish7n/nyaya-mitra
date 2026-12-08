@@ -44,30 +44,39 @@ abstract class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.lightSurface,
-        indicatorColor: const Color(0x2EB58B3B), // Restrained gold accent tint
-        elevation: 1,
-        shadowColor: AppColors.lightBorder,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: const Color(0x14C5964C),
+        indicatorShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        elevation: 0,
+        height: 68,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const TextStyle(
+              fontFamily: AppTypography.bodySerifFamily,
               fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: AppColors.legalNavy,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.15,
+              color: AppColors.champagneGoldText,
             );
           }
-          return const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: AppColors.lightTextSecondary,
+          return TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: AppColors.legalNavy.withValues(alpha: 0.85),
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: AppColors.legalNavy, size: 24);
+            return const IconThemeData(
+              color: AppColors.champagneGoldSolid,
+              size: 24,
+            );
           }
-          return const IconThemeData(
-            color: AppColors.lightTextSecondary,
-            size: 24,
+          return IconThemeData(
+            color: AppColors.legalNavy.withValues(alpha: 0.85),
+            size: 23,
           );
         }),
       ),
@@ -150,14 +159,16 @@ abstract class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.darkSurface,
-        indicatorColor: const Color(0x40D4AF37), // Restrained dark gold tint
-        elevation: 1,
-        shadowColor: Colors.black26,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: const Color(0x38D4AF37), // Restrained dark gold tint
+        elevation: 0,
+        height: 68,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.1,
               color: AppColors.antiqueGoldLight,
             );
           }
@@ -176,7 +187,7 @@ abstract class AppTheme {
           }
           return const IconThemeData(
             color: AppColors.darkTextSecondary,
-            size: 24,
+            size: 23,
           );
         }),
       ),

@@ -214,7 +214,7 @@ def test_bsa_translation_progress():
 
 
 def test_list_chapters_endpoint():
-    # BNS chapters (explicit and default)
+    # BNS chapters (explicit and default: all 20 canonical chapters 1-20)
     response = client.get("/chapters/?act=bns")
     assert response.status_code == 200
     data = response.json()
@@ -225,6 +225,8 @@ def test_list_chapters_endpoint():
     assert data["chapters"][0]["chapter_number"] == 1
     assert data["chapters"][1]["heading_en"] == "OF PUNISHMENTS"
     assert data["chapters"][1]["chapter_number"] == 2
+    assert data["chapters"][15]["heading_en"] == "OF OFFENCES RELATING TO RELIGION"
+    assert data["chapters"][15]["chapter_number"] == 16
     assert data["chapters"][19]["heading_en"] == "REPEAL AND SAVINGS"
     assert data["chapters"][19]["chapter_number"] == 20
 
@@ -258,6 +260,8 @@ def test_list_chapters_endpoint():
     bnss_numbers = [c["chapter_number"] for c in client.get("/chapters/?act=bnss").json()["chapters"]]
     bsa_numbers = [c["chapter_number"] for c in client.get("/chapters/?act=bsa").json()["chapters"]]
     assert len(bns_numbers) == 20
+    assert 16 in bns_numbers
+    assert bns_numbers == list(range(1, 21))
     assert len(bnss_numbers) == 39
     assert len(bsa_numbers) == 12
 
@@ -276,6 +280,15 @@ def test_get_chapter_detail_endpoint():
     assert data["heading_en"] == "PRELIMINARY"
     assert data["total_sections"] == 3
     assert [s["section_number"] for s in data["sections"]] == [1, 2, 3]
+
+    # BNS Chapter 16 (Offences Relating to Religion)
+    response = client.get("/chapters/16?act=bns")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["chapter_number"] == 16
+    assert data["heading_en"] == "OF OFFENCES RELATING TO RELIGION"
+    assert data["total_sections"] == 5
+    assert [s["section_number"] for s in data["sections"]] == [298, 299, 300, 301, 302]
 
     # BNS Chapter 20 (Repeal and Savings)
     response = client.get("/chapters/20?act=bns")

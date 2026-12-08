@@ -1,103 +1,90 @@
-# BNS Data Import Mapping Specification
+# BNS Data Import Mapping Specification (Workbook-First Chapter Policy)
 
-**Document Version:** 1.0  
-**Generated:** 2026-11-18  
+**Document Version:** 2.0 (Task 1.3 Revised)  
+**Updated:** 2026-12-01  
 **Project:** Nyaya Mitra  
-**Scope:** Workbook to JSON to SQLite & API Mapping Specification  
+**Scope:** Workbook & Canonical English JSON to Prepared Dataset to SQLite & API Mapping Specification  
 
 ---
 
-## 1. Primary Field Mapping Matrix
+## 1. Authoritative Source-of-Truth Policy (Workbook-First)
 
-| Original Workbook Column | Logical Meaning | Prepared Dataset Field (`bns_prepared.json`) | Canonical JSON Field (`sections.json`) | Existing SQLite DB Table & Column (`sections`) | Legacy DB Table & Column (`bns_sections`) | Current API Response Model (`GET /sections/{num}`) | Future Schema / Migration Requirement |
-|---|---|---|---|---|---|---|---|
-| `చట్టం పేరు` | Act Name | `act_name_te` / `act_name` | `act_code` (`"bns"`) | `sections.act_code` (`'bns'`) | N/A (implicit BNS) | `act_code` | Handled via foreign key to `acts.act_code`. |
-| `అధ్యాయం_సంఖ్య` | Chapter Number | `chapter_number` (`"1"`..`"20"`) & `chapter_number_supplied` (`"అధ్యాయం-1"`) | `chapter_number` (int) | `sections.chapter_number` (TEXT) | N/A | `chapter_number` | Compatible with `sections.chapter_number`. |
-| `అధ్యాయం_పేరు` | Chapter Name | `chapter_name` | `chapter_title` | `chapters.heading_te` | N/A | `chapter_heading_te` | Populated into `chapters` table. |
-| `సెక్షన్_సంఖ్య` | Section Number | `section_number` (string) | `section_number` (string) | `sections.section_number` (TEXT) | `bns_sections.section_number` (INTEGER) | `section_number` | Fully compatible. Preserved as string. |
-| `సెక్షన్_పేరు` | Section Heading (Telugu) | `heading_te` | `heading_te` (empty in canonical) | `sections.heading_te` (TEXT) | `bns_sections.heading_te` (TEXT) | `heading_te` | Replaces legacy machine translation with authoritative workbook heading. |
-| *(Canonical Source)* | Section Heading (English) | `heading_en` | `heading_en` | `sections.heading_en` (TEXT) | `bns_sections.heading_en` (TEXT) | `heading_en` | Fully compatible. Sourced from canonical `sections.json`. |
-| *(Canonical Source)* | Statutory Text (English) | `text_en` | `text_en` | `sections.text_en` (TEXT) | `bns_sections.text_en` (TEXT) | `text_en` | Fully compatible. Complete statutory text preserved. |
-| `వివరణ ` | Statutory Text (Telugu) | `text_te` | `text_te` (empty in canonical) | `sections.text_te` (TEXT) | `bns_sections.text_te` (TEXT) | `text_te` | **CRITICAL:** Replaces legacy machine translation with authoritative workbook Telugu statutory text. |
-| `కీవర్డ్స్ (Search Terms)` | Search Keywords | `keywords` (array of strings) & `keywords_raw` (string) | N/A | *Not currently in schema* | *Not currently in schema* | *Not currently exposed* | **Requires schema change in future task** (add column or search index). |
-| `పాత IPC సెక్షన్` | Related IPC Section | `related_ipc_sections` (array) & `ipc_original` (raw string) | N/A | *Not currently in schema* | *Not currently in schema* | *Not currently exposed* | **Requires schema change in future task** (add column or mapping table). |
-| *(Derived)* | New Provision Flag | `is_new_provision` (boolean) | N/A | *Not currently in schema* | *Not currently in schema* | *Not currently exposed* | **Requires schema change in future task** (add boolean column). |
-| *(Derived)* | Translation Status | `translation_status` (`"supplied"`) | `translation_status` | `sections.translation_status` (TEXT) | `bns_sections.translation_status` (TEXT) | `translation_status` | Status value updated to `"supplied"` or `"translated"`. |
+Per Task 1.3, the original Excel workbook (`backend/data/laws/bns/DATA for BNS APP mainworkbook.xlsx`, worksheet `ORIGINAL DATA`) is the **single authoritative source of truth** for all chapter metadata, Telugu content, search keywords, and IPC cross-references displayed in the application.
+
+| Application Information | Authoritative Source |
+|---|---|
+| **Chapter number** | Workbook (`అధ్యాయం_సంఖ్య` -> `"1"`–`"15"`, `"17"`–`"20"`) |
+| **Chapter name** | Workbook (`అధ్యాయం_పేరు` — primary name = first encountered) |
+| **Chapter aliases** | Workbook (`అధ్యాయం_పేరు` — all other distinct supplied names) |
+| **Section-to-chapter relationship** | Workbook (`సెక్షన్_సంఖ్య` <-> `అధ్యాయం_సంఖ్య`) |
+| **Section heading (Telugu)** | Workbook (`సెక్షన్_పేరు`) |
+| **Telugu section text** | Workbook (`వివరణ `) |
+| **Keywords** | Workbook (`కీవర్డ్స్ (Search Terms)`) |
+| **Related IPC references** | Workbook (`పాత IPC సెక్షన్`) |
+| **English statutory heading & text** | Existing canonical English JSON (`backend/data/laws/bns/sections.json`) |
+
+### Strict Non-Substitution Rule
+- **Explicit Prohibition:** Official BNS statutory chapter titles and official BNS chapter numbering (from `source.pdf` / `chapters.json`) **MUST NOT** be substituted for workbook-supplied chapter numbers, chapter names, or section-to-chapter assignments in application display or navigation.
+- Specifically, Sections `298–302` remain assigned to workbook **Chapter 15** (`అధ్యాయం-15`, `"మతపరమైన నేరాలు"`), and **no user-facing Chapter 16** is created (reflecting the workbook's 19 supplied chapter identifiers).
+- Official BNS chapter metadata (`official_chapter_number_ref`, `official_chapter_name_ref`, `official_chapter_references`, `official_chapter_reference_source`) is retained **strictly as internal-only legal reference metadata** and must never override workbook chapter data.
 
 ---
 
-## 2. Semantic Analysis of Telugu Content
+## 2. Primary Section Field Mapping Matrix (`bns_prepared.json`)
 
-### Strict Legal Text Interpretation
+| Original Workbook / Canonical Column | Logical Meaning | Prepared Dataset Field (`bns_prepared.json`) | Existing SQLite DB Table & Column (`sections`) | Legacy DB Table & Column (`bns_sections`) | Current API Response Model (`GET /sections/{num}`) | Future Schema / Migration Requirement |
+|---|---|---|---|---|---|---|
+| `చట్టం పేరు` | Act Name | `act_name_te` / `act_name` | `sections.act_code` (`'bns'`) | N/A (implicit BNS) | `act_code` | Handled via foreign key to `acts.act_code`. |
+| `అధ్యాయం_సంఖ్య` | Workbook Chapter Number | `chapter_number` (`"1"`–`"15"`, `"17"`–`"20"`) & `chapter_number_supplied` (`"అధ్యాయం-1"`) | `sections.chapter_number` (TEXT) | N/A | `chapter_number` | Must match workbook chapter assignments (`298–302` -> `"15"`). |
+| `అధ్యాయం_పేరు` | Workbook Chapter Name | `chapter_name` | `chapters.heading_te` (primary) | N/A | `chapter_heading_te` | Section-level workbook name preserved verbatim. |
+| `సెక్షన్_సంఖ్య` | Section Number | `section_number` (string `"1"`–`"358"`) | `sections.section_number` (TEXT) | `bns_sections.section_number` (INTEGER) | `section_number` | Preserved as string. |
+| `సెక్షన్_పేరు` | Section Heading (Telugu) | `heading_te` | `sections.heading_te` (TEXT) | `bns_sections.heading_te` (TEXT) | `heading_te` | Replaces legacy machine translation with authoritative workbook heading. |
+| *(Canonical `sections.json`)* | Section Heading (English) | `heading_en` | `sections.heading_en` (TEXT) | `bns_sections.heading_en` (TEXT) | `heading_en` | Preserved from canonical `sections.json`. |
+| *(Canonical `sections.json`)* | Statutory Text (English) | `text_en` | `sections.text_en` (TEXT) | `bns_sections.text_en` (TEXT) | `text_en` | Complete English statutory text preserved. |
+| `వివరణ ` | Statutory Text (Telugu) | `text_te` | `sections.text_te` (TEXT) | `bns_sections.text_te` (TEXT) | `text_te` | **CRITICAL:** Full Telugu statutory section text; NOT a summary or commentary. |
+| `కీవర్డ్స్ (Search Terms)` | Search Keywords | `keywords` (array) & `keywords_raw` (string) | *Not currently in schema* | *Not currently in schema* | *Not currently exposed* | **Requires schema change in future task** (column or FTS5 index). |
+| `పాత IPC సెక్షన్` | Related IPC Section | `related_ipc_sections` (array) & `ipc_original` (raw string) | *Not currently in schema* | *Not currently in schema* | *Not currently exposed* | **Requires schema change in future task** (column or cross-ref table). |
+| *(Derived from IPC)* | New Provision Flag | `is_new_provision` (boolean) | *Not currently in schema* | *Not currently in schema* | *Not currently exposed* | **Requires schema change in future task** (boolean column). |
+| *(Derived)* | Translation Status | `translation_status` (`"supplied"`) | `sections.translation_status` (TEXT) | `bns_sections.translation_status` (TEXT) | `translation_status` | Authoritative workbook text supplied. |
+| *(Internal Reference Only)* | Official BNS Chapter Ref | `official_chapter_number_ref`, `official_chapter_name_ref`, `official_chapter_reference_source` | *Internal reference only* | N/A | *Do not override display* | Never used to override `chapter_number` or `chapter_name`. |
+
+---
+
+## 3. Semantic Analysis of Telugu Content
+
 The workbook column `వివరణ ` contains the complete Telugu translation/text provided for each BNS section.
-- **Rule 1:** It is **NOT** a summary.
-- **Rule 2:** It is **NOT** a simplified explanation.
-- **Rule 3:** It is **NOT** additional commentary.
-- **Rule 4:** It must be mapped directly to `text_te` across all database and API layers.
-- **Rule 5:** The text must be preserved verbatim without paraphrase, re-translation, or truncation.
+- It is **NOT** a summary, simplified explanation, or commentary.
+- It must map directly to `text_te` across all database and API layers without paraphrasing, re-translation, or truncation.
 
 ---
 
-## 3. Chapter Dataset Mapping (`bns_chapters_prepared.json`)
+## 4. Chapter Dataset Mapping (`bns_chapters_prepared.json`)
 
-| Field | Source | Meaning | DB Destination |
+The prepared chapter dataset contains **19 chapter records** corresponding strictly to the workbook's 19 supplied chapter identifiers (`"1"`–`"15"`, `"17"`–`"20"`). Chapter 16 is **not** created as an application chapter.
+
+| Field | Source / Rule | Meaning | Application / DB Usage |
 |---|---|---|---|
 | `act_code` | Literal `"bns"` | Law code identifier | `chapters.act_code` |
-| `chapter_number` | Normalized digit from `అధ్యాయం_సంఖ్య` | Numeric chapter identifier (`"1"` to `"20"`) | `chapters.chapter_number` |
-| `chapter_number_supplied` | Workbook `అధ్యాయం_సంఖ్య` | Verbatim workbook chapter string | Auxiliary metadata |
-| `chapter_name` | Primary workbook `అధ్యాయం_పేరు` | Authoritative Telugu chapter heading | `chapters.heading_te` |
-| `supplied_chapter_names` | Unique set of names in chapter | All topical subheadings in chapter | Documentation & search |
-| `has_multiple_names` | Boolean evaluation | Flag indicating multiple subheadings | Metadata |
-| `section_start` | First section in chapter | Start of section range | `chapters.chapter_order` / metadata |
-| `section_end` | Last section in chapter | End of section range | Metadata |
-| `section_count` | Count of sections | Number of sections belonging to chapter | Metadata |
-| `sections` | List of section numbers | Complete list of section identifiers | Section linking |
+| `chapter_number` | Digits from workbook `అధ్యాయం_సంఖ్య` | Workbook chapter number (`"1"`–`"15"`, `"17"`–`"20"`) | `chapters.chapter_number` |
+| `chapter_number_supplied` | Workbook `అధ్యాయం_సంఖ్య` | Verbatim workbook chapter label (`"అధ్యాయం-1"`, etc.) | Display / reference metadata |
+| `chapter_name` | First encountered non-empty `అధ్యాయం_పేరు` | Primary workbook-selected chapter name | `chapters.heading_te` (primary display name) |
+| `chapter_name_aliases` | All other distinct `అధ్యాయం_పేరు` values | Alternative workbook-supplied chapter names (`[]` if single name) | Future alias/search column or table |
+| `all_supplied_chapter_names` | `[chapter_name] + chapter_name_aliases` | Complete deduplicated set of workbook names for this chapter | Search & audit completeness |
+| `primary_name_selection_rule` | `"first_encountered_workbook_chapter_name"` | Documents deterministic primary name selection rule | Audit metadata |
+| `has_multiple_names` | `len(all_supplied_chapter_names) > 1` | Flag indicating whether multiple names were supplied | Metadata |
+| `section_start` | First section assigned in workbook | Starting section in workbook chapter | Ordering / display metadata |
+| `section_end` | Last section assigned in workbook | Ending section in workbook chapter | Display metadata |
+| `section_count` | Count of workbook-assigned sections | Number of sections in chapter | Chapter summary count |
+| `sections` | Ordered list of workbook-assigned section strings | Sections belonging to chapter per workbook | `sections.chapter_number` linking |
+| `official_chapter_*` *(optional ref)* | `source.pdf` & `chapters.json` | Internal-only official BNS chapter reference metadata | **Reference only — must never override workbook display** |
 
 ---
 
-## 4. Schema Gap Analysis & Future Integration Strategy
+## 5. Schema Gap Analysis & Future Integration Notes
 
-### Fields Currently Accommodated by SQLite Schema:
-1. `sections.act_code` -> `"bns"`
-2. `sections.section_number` -> `"1"` .. `"358"`
-3. `sections.heading_en` -> Canonical English heading
-4. `sections.text_en` -> Canonical English statutory text
-5. `sections.heading_te` -> Workbook `సెక్షన్_పేరు`
-6. `sections.text_te` -> Workbook `వివరణ `
-7. `sections.chapter_number` -> Normalized chapter number
-8. `sections.translation_status` -> `"supplied"` / `"translated"`
-9. `chapters.act_code`, `chapters.chapter_number`, `chapters.heading_te`
+> **Task 1.3 Scope Restriction:** No modifications were made to `backend/data/lexindia.db`, database schemas, FastAPI routes, or Flutter frontend code during this preparation task.
 
-### New Fields Requiring Future Database Migration (Task 2 / Future Task):
-The following valuable data points supplied in the workbook do not exist in the current SQLite schema:
-
-1. **Search Keywords (`keywords`):**
-   - *Option A (Lightweight column):* Add `keywords TEXT` column to `sections` storing JSON string array or comma-separated terms.
-   - *Option B (Dedicated search index / FTS):* Create an SQLite FTS5 virtual table indexing `keywords`, `heading_te`, `text_te`, and `text_en`.
-2. **Related IPC Sections (`related_ipc_sections` & `ipc_original`):**
-   - *Option A (Direct columns):* Add `related_ipc_sections TEXT` (JSON array) and `ipc_original TEXT` to `sections` table.
-   - *Option B (Relational mapping table):*
-     ```sql
-     CREATE TABLE IF NOT EXISTS section_cross_references (
-         source_act TEXT NOT NULL,
-         source_section TEXT NOT NULL,
-         target_act TEXT NOT NULL, -- e.g. 'ipc'
-         target_section TEXT NOT NULL,
-         is_new_provision INTEGER DEFAULT 0,
-         original_reference TEXT,
-         PRIMARY KEY (source_act, source_section, target_act, target_section)
-     );
-     ```
-3. **Intentional New Provision Indicator (`is_new_provision`):**
-   - Add `is_new_provision INTEGER DEFAULT 0` to `sections`.
-
-> **Note on Task 1 Scope:** As instructed in Section 13 of the project guidelines, **no database alterations, migrations, or table additions were executed during Task 1**. The prepared JSON dataset (`bns_prepared.json`) preserves all these structured fields in a lossless format, ready for immediate ingestion once the migration strategy is approved.
-
----
-
-## 5. Alphanumeric & Identifier Conventions
-
-- **Section Numbers:** Standardized as strings throughout (`"1"`, `"2"`, ... `"358"`). Never serialized as integers in the prepared dataset.
-- **Related IPC Numbers:** Stored as arrays of strings (e.g., `["54", "55"]`, `["376AB"]`, `["2-52"]`).
-- **New Provisions:** Stored with `related_ipc_sections: []`, `is_new_provision: true`, preserving raw label in `ipc_original`.
-- **Blank Provision:** Section 358 stored with `related_ipc_sections: []`, `ipc_original: null`, `is_new_provision: false`.
+When database integration is approved in a subsequent task:
+1. Existing `chapters` (`bns`) and `sections.chapter_number` (`bns`) in `lexindia.db` currently reflect canonical `chapters.json` (`1`–`20`); under the workbook-first policy, BNS chapters in SQLite will need to be synchronized to the 19 workbook chapters (with `chapters.heading_te` populated from `chapter_name`, and `chapter_name_aliases` stored via a schema extension if exposed/searchable).
+2. `sections` table will require future migration/extensions for `keywords`, `related_ipc_sections`, `ipc_original`, and `is_new_provision` (and optionally `chapter_name` per section if section-level workbook subheadings are surfaced separately).
+3. Section identifiers remain strings (`"1"`–`"358"`), and IPC references remain preserved as both parsed string arrays (`related_ipc_sections`) and verbatim raw strings (`ipc_original`).

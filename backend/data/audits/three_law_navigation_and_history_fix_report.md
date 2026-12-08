@@ -116,8 +116,8 @@
 ## 7. Verification that BNS 1, BNSS 1, and BSA 1 Coexist
 
 - Verified by unit/widget test in `test/widget/three_law_navigation_and_history_test.dart`:
-  - When `recordVisit` is called for `BNS § 1`, `BNSS § 1`, and `BSA § 1`, `historyController.count` is exactly `3`.
-  - Re-visiting `BNS § 1` moves `BNS § 1` to the top of the history queue without overwriting or deleting `BNSS § 1` or `BSA § 1`.
+  - When `recordVisit` is called for `BNS Section 1`, `BNSS Section 1`, and `BSA Section 1`, `historyController.count` is exactly `3`.
+  - Re-visiting `BNS Section 1` moves `BNS Section 1` to the top of the history queue without overwriting or deleting `BNSS Section 1` or `BSA Section 1`.
   - `getHistoryItem('1', actCode: 'bnss')` retrieves the BNSS provision, while `getHistoryItem('1', actCode: 'bns')` retrieves the BNS provision.
 
 ---
@@ -131,7 +131,7 @@
   - Passes `act: item.actCode` directly into `SectionDetailScreen`.
 - In `SectionDetailScreen`:
   - Displays the statutory breadcrumb: `${actName} / Chapter ${chNum} / Section ${secNum}`.
-  - Sets the AppBar title: `${actName} § ${secNum}`.
+  - Sets the AppBar title: `${actName} Section ${secNum}`.
   - Loads data from the repository scoped to that statute.
 
 ---

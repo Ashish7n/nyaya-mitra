@@ -12,11 +12,11 @@ import 'package:lexindia_frontend/features/bookmarks/models/bookmarked_section.d
 import 'package:lexindia_frontend/features/saved/screens/saved_screen.dart';
 import 'package:lexindia_frontend/features/sections/screens/section_detail_screen.dart';
 import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
-import 'package:lexindia_frontend/shared/widgets/empty_state.dart';
+import 'package:lexindia_frontend/shared/widgets/editorial_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  group('SavedScreen Widget Tests', () {
+  group('Bookmarks (SavedScreen) Widget Tests', () {
     const testConfig = AppConfig(baseUrl: 'http://testserver:8000');
 
     http.Response utf8Response(String body, int statusCode) {
@@ -37,9 +37,11 @@ void main() {
       bookmarkController = BookmarkController(storageService: storageService);
 
       final mockClient = MockClient((request) async {
+        final act = request.url.queryParameters['act'] ?? 'bns';
         if (request.url.path == '/sections/42') {
           return utf8Response('''
           {
+            "act_code": "$act",
             "section_number": 42,
             "heading_en": "Acts done by several persons in furtherance of common intention",
             "text_en": "When a criminal act is done by several persons...",
@@ -84,12 +86,13 @@ void main() {
     }
 
     testWidgets(
-      'renders heading and correct count for single saved provision',
+      'renders editorial header, count, law label, section number, and English heading only',
       (tester) async {
         await tester.runAsync(() async {
           await bookmarkController.initialize();
           await bookmarkController.addBookmark(
             BookmarkedSection(
+              actCode: 'bns',
               sectionNumber: 42,
               headingEn: 'Acts done in furtherance of common intention',
               headingTe: 'ఉమ్మడి ఉద్దేశంతో చేసిన చర్యలు',
@@ -98,93 +101,231 @@ void main() {
           );
         });
 
+        tester.view.physicalSize = const Size(480, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
         await tester.pumpWidget(createTestApp());
         await tester.pumpAndSettle();
 
-        expect(find.text('Saved Sections'), findsOneWidget);
-        expect(find.text('1 provision saved'), findsWidgets);
-        expect(find.text('BNS § 42'), findsOneWidget);
+        expect(find.text('Nyaya Mitra'), findsOneWidget);
+        expect(find.text('My Bookmarks'), findsOneWidget);
+        expect(find.text('Your saved legal provisions'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('saved_count_label')),
+            matching: find.text('1'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('1 saved'), findsOneWidget);
+        expect(find.text('Section 42'), findsOneWidget);
         expect(
           find.text('Acts done in furtherance of common intention'),
           findsOneWidget,
         );
-        expect(find.text('ఉమ్మడి ఉద్దేశంతో చేసిన చర్యలు'), findsOneWidget);
+        // Telugu headings & metadata must NOT clutter compact bookmark cards
+        expect(find.text('ఉమ్మడి ఉద్దేశంతో చేసిన చర్యలు'), findsNothing);
       },
     );
 
     testWidgets(
-      'renders multiple bookmarks with correct plural count and recency ordering',
+      'groups bookmarks strictly BNS -> BNSS -> BSA and sorts numerically ascending within each group',
       (tester) async {
         await tester.runAsync(() async {
           await bookmarkController.initialize();
+          // Intentionally add out of order across acts and section numbers
           await bookmarkController.addBookmark(
             BookmarkedSection(
-              sectionNumber: 41,
-              headingEn: 'Act done by a person by reason of mistake of fact',
+              actCode: 'bsa',
+              sectionNumber: 25,
+              headingEn: 'BSA section twenty-five',
+              bookmarkedAt: DateTime.parse('2026-10-21T08:00:00Z'),
+            ),
+          );
+          await bookmarkController.addBookmark(
+            BookmarkedSection(
+              actCode: 'bns',
+              sectionNumber: 325,
+              headingEn: 'Mischief by killing animal',
               bookmarkedAt: DateTime.parse('2026-10-21T09:00:00Z'),
             ),
           );
           await bookmarkController.addBookmark(
             BookmarkedSection(
-              sectionNumber: 42,
-              headingEn: 'Acts done in furtherance of common intention',
+              actCode: 'bnss',
+              sectionNumber: 173,
+              headingEn: 'BNSS section one hundred seventy-three',
+              bookmarkedAt: DateTime.parse('2026-10-21T09:30:00Z'),
+            ),
+          );
+          await bookmarkController.addBookmark(
+            BookmarkedSection(
+              actCode: 'bns',
+              sectionNumber: 5,
+              headingEn: 'Commutation of sentence',
               bookmarkedAt: DateTime.parse('2026-10-21T10:00:00Z'),
             ),
           );
           await bookmarkController.addBookmark(
             BookmarkedSection(
-              sectionNumber: 43,
-              headingEn:
-                  'When such an act is criminal by reason of its being done',
+              actCode: 'bns',
+              sectionNumber: 15,
+              headingEn: 'Act of a Judge when acting judicially',
+              bookmarkedAt: DateTime.parse('2026-10-21T10:15:00Z'),
+            ),
+          );
+          await bookmarkController.addBookmark(
+            BookmarkedSection(
+              actCode: 'bns',
+              sectionNumber: 103,
+              headingEn: 'Punishment for murder',
+              bookmarkedAt: DateTime.parse('2026-10-21T10:30:00Z'),
+            ),
+          );
+          await bookmarkController.addBookmark(
+            BookmarkedSection(
+              actCode: 'bnss',
+              sectionNumber: 5,
+              headingEn: 'BNSS saving',
               bookmarkedAt: DateTime.parse('2026-10-21T11:00:00Z'),
             ),
           );
         });
 
+        tester.view.physicalSize = const Size(480, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
         await tester.pumpWidget(createTestApp());
         await tester.pumpAndSettle();
 
-        expect(find.text('3 provisions saved'), findsWidgets);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('saved_count_label')),
+            matching: find.text('7'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('4 saved'), findsOneWidget);
+        expect(find.text('2 saved'), findsOneWidget);
+        expect(find.text('1 saved'), findsOneWidget);
 
-        // Section 43 was added last, so it appears first in the list
-        final cards = find.byType(Card);
-        expect(cards, findsNWidgets(3));
+        // Mandatory group vertical order: BNS -> BNSS -> BSA
+        final bnsGroupTop = tester
+            .getTopLeft(find.byKey(const Key('bookmarks_group_bns')))
+            .dy;
+        final bnssGroupTop = tester
+            .getTopLeft(find.byKey(const Key('bookmarks_group_bnss')))
+            .dy;
+        final bsaGroupTop = tester
+            .getTopLeft(find.byKey(const Key('bookmarks_group_bsa')))
+            .dy;
+        expect(bnsGroupTop, lessThan(bnssGroupTop));
+        expect(bnssGroupTop, lessThan(bsaGroupTop));
 
-        expect(
-          find.descendant(of: cards.at(0), matching: find.text('BNS § 43')),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(of: cards.at(1), matching: find.text('BNS § 42')),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(of: cards.at(2), matching: find.text('BNS § 41')),
-          findsOneWidget,
-        );
+        // Numeric ascending order inside BNS (5 -> 15 -> 103 -> 325)
+        final bns5Y = tester
+            .getTopLeft(find.byKey(const Key('saved_card_bns_5')))
+            .dy;
+        final bns15Y = tester
+            .getTopLeft(find.byKey(const Key('saved_card_bns_15')))
+            .dy;
+        final bns103Y = tester
+            .getTopLeft(find.byKey(const Key('saved_card_bns_103')))
+            .dy;
+        final bns325Y = tester
+            .getTopLeft(find.byKey(const Key('saved_card_bns_325')))
+            .dy;
+        expect(bns5Y, lessThan(bns15Y));
+        expect(bns15Y, lessThan(bns103Y));
+        expect(bns103Y, lessThan(bns325Y));
+
+        // Numeric ascending order inside BNSS (5 -> 173)
+        final bnss5Y = tester
+            .getTopLeft(find.byKey(const Key('saved_card_bnss_5')))
+            .dy;
+        final bnss173Y = tester
+            .getTopLeft(find.byKey(const Key('saved_card_bnss_173')))
+            .dy;
+        expect(bnss5Y, lessThan(bnss173Y));
       },
     );
 
     testWidgets(
-      'missing Telugu heading falls back cleanly to English without error',
+      'removing the last bookmark from a law group removes its group heading while keeping remaining groups in order',
       (tester) async {
         await tester.runAsync(() async {
           await bookmarkController.initialize();
           await bookmarkController.addBookmark(
             BookmarkedSection(
-              sectionNumber: 15,
-              headingEn: 'Definition of India',
-              headingTe: null, // Untranslated
-              bookmarkedAt: DateTime.parse('2026-10-21T10:00:00Z'),
+              actCode: 'bns',
+              sectionNumber: 42,
+              headingEn: 'BNS common intention',
+              bookmarkedAt: DateTime.now(),
+            ),
+          );
+          await bookmarkController.addBookmark(
+            BookmarkedSection(
+              actCode: 'bnss',
+              sectionNumber: 42,
+              headingEn: 'BNSS armed forces protection',
+              bookmarkedAt: DateTime.now(),
+            ),
+          );
+          await bookmarkController.addBookmark(
+            BookmarkedSection(
+              actCode: 'bsa',
+              sectionNumber: 1,
+              headingEn: 'BSA short title',
+              bookmarkedAt: DateTime.now(),
             ),
           );
         });
 
+        tester.view.physicalSize = const Size(480, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
         await tester.pumpWidget(createTestApp());
         await tester.pumpAndSettle();
 
-        expect(find.text('BNS § 15'), findsOneWidget);
-        expect(find.text('Definition of India'), findsOneWidget);
+        expect(find.byKey(const Key('bookmarks_group_bns')), findsOneWidget);
+        expect(find.byKey(const Key('bookmarks_group_bnss')), findsOneWidget);
+        expect(find.byKey(const Key('bookmarks_group_bsa')), findsOneWidget);
+
+        // Remove only BNS Section 42
+        await tester.tap(find.byKey(const Key('remove_bookmark_bns_42')));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+
+        // BNS group disappears automatically; BNSS & BSA stay in exact order
+        expect(find.byKey(const Key('bookmarks_group_bns')), findsNothing);
+        expect(find.byKey(const Key('bookmarks_group_bnss')), findsOneWidget);
+        expect(find.byKey(const Key('bookmarks_group_bsa')), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('saved_count_label')),
+            matching: find.text('2'),
+          ),
+          findsOneWidget,
+        );
+
+        // Collapsing & re-expanding BNSS group header works smoothly
+        await tester.tap(find.byKey(const Key('bookmarks_group_header_bnss')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('saved_card_bnss_42')), findsNothing);
+        await tester.tap(find.byKey(const Key('bookmarks_group_header_bnss')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('saved_card_bnss_42')), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 4));
       },
     );
 
@@ -199,45 +340,59 @@ void main() {
           await bookmarkController.initialize();
           await bookmarkController.addBookmark(
             BookmarkedSection(
+              actCode: 'bns',
               sectionNumber: 100,
               headingEn:
                   'An extremely long legal section heading describing comprehensive offenses '
                   'against public tranquility, lawful assembly, riots, affrays, and related '
                   'statutory liabilities under the new code with multifaceted statutory criteria.',
-              headingTe:
-                  'చాలా పొడవైన చట్టపరమైన శీర్షిక ప్రజా ప్రశాంతత మరియు చట్టబద్ధమైన సభలకు వ్యతిరేకంగా నేరాలను వివరిస్తుంది',
               bookmarkedAt: DateTime.now(),
             ),
           );
         });
 
+        tester.view.physicalSize = const Size(480, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
         await tester.pumpWidget(createTestApp());
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('BNS § 100'), findsOneWidget);
+        expect(find.text('Section 100'), findsOneWidget);
       },
     );
 
-    testWidgets('empty bookmark collection displays the EmptyState', (
-      tester,
-    ) async {
-      await tester.runAsync(() async {
-        await bookmarkController.initialize();
-      });
+    testWidgets(
+      'empty bookmark collection displays the EmptyState with Explore Laws action',
+      (tester) async {
+        await tester.runAsync(() async {
+          await bookmarkController.initialize();
+        });
 
-      await tester.pumpWidget(createTestApp());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createTestApp());
+        await tester.pumpAndSettle();
 
-      expect(find.byType(EmptyState), findsOneWidget);
-      expect(find.text('No Bookmarks Yet'), findsOneWidget);
-      expect(find.textContaining('No saved sections yet'), findsOneWidget);
-      expect(find.text('Browse BNS Sections'), findsOneWidget);
-      expect(find.byType(Card), findsNothing);
-    });
+        expect(find.text('No bookmarks yet!'), findsOneWidget);
+        expect(
+          find.text(
+            'Explore laws and save important sections for quick access.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('bookmarks_explore_laws_cta')),
+          findsOneWidget,
+        );
+        expect(find.text('Explore Laws'), findsOneWidget);
+        expect(find.byType(EditorialCard), findsOneWidget);
+        expect(find.byKey(const Key('bookmarks_group_bns')), findsNothing);
+      },
+    );
 
     testWidgets(
-      'browse button in EmptyState triggers onBrowsePressed callback',
+      'Explore Laws button in EmptyState triggers onBrowsePressed callback',
       (tester) async {
         await tester.runAsync(() async {
           await bookmarkController.initialize();
@@ -249,7 +404,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final browseButton = find.text('Browse BNS Sections');
+        final browseButton = find.text('Explore Laws');
         expect(browseButton, findsOneWidget);
         await tester.tap(browseButton);
         await tester.pump();
@@ -265,6 +420,7 @@ void main() {
           await bookmarkController.initialize();
           await bookmarkController.addBookmark(
             BookmarkedSection(
+              actCode: 'bns',
               sectionNumber: 42,
               headingEn: 'Common intention',
               bookmarkedAt: DateTime.now(),
@@ -272,14 +428,18 @@ void main() {
           );
         });
 
+        tester.view.physicalSize = const Size(480, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
         await tester.pumpWidget(createTestApp());
         await tester.pumpAndSettle();
 
-        expect(find.text('BNS § 42'), findsOneWidget);
-        expect(find.byType(EmptyState), findsNothing);
+        expect(find.text('Section 42'), findsOneWidget);
+        expect(find.text('No bookmarks yet!'), findsNothing);
 
-        // Tap remove button
-        final removeButton = find.byKey(const Key('remove_bookmark_42'));
+        final removeButton = find.byKey(const Key('remove_bookmark_bns_42'));
         expect(removeButton, findsOneWidget);
         await tester.tap(removeButton);
         await tester.pump();
@@ -288,59 +448,16 @@ void main() {
         );
         await tester.pump();
 
-        // Verify EmptyState is now visible
-        expect(find.byType(EmptyState), findsOneWidget);
-        expect(find.text('No Bookmarks Yet'), findsOneWidget);
-        expect(find.text('BNS § 42'), findsNothing);
-
-        // Verify removal confirmation SnackBar
-        expect(find.text('BNS § 42 removed from saved'), findsOneWidget);
-
-        // Allow snackbar to dismiss cleanly
-        await tester.pump(const Duration(seconds: 4));
-      },
-    );
-
-    testWidgets(
-      'removing a bookmark calls controller and updates list and count',
-      (tester) async {
-        await tester.runAsync(() async {
-          await bookmarkController.initialize();
-          await bookmarkController.addBookmark(
-            BookmarkedSection(
-              sectionNumber: 41,
-              headingEn: 'Mistake of fact',
-              bookmarkedAt: DateTime.now(),
-            ),
-          );
-          await bookmarkController.addBookmark(
-            BookmarkedSection(
-              sectionNumber: 42,
-              headingEn: 'Common intention',
-              bookmarkedAt: DateTime.now(),
-            ),
-          );
-        });
-
-        await tester.pumpWidget(createTestApp());
-        await tester.pumpAndSettle();
-
-        expect(find.text('2 provisions saved'), findsWidgets);
-        expect(find.text('BNS § 42'), findsOneWidget);
-        expect(find.text('BNS § 41'), findsOneWidget);
-
-        // Remove section 42
-        await tester.tap(find.byKey(const Key('remove_bookmark_42')));
-        await tester.pump();
-        await tester.runAsync(
-          () => Future.delayed(const Duration(milliseconds: 100)),
+        expect(find.text('No bookmarks yet!'), findsOneWidget);
+        expect(
+          find.byKey(const Key('bookmarks_explore_laws_cta')),
+          findsOneWidget,
         );
-        await tester.pump();
-
-        expect(find.text('BNS § 42'), findsNothing);
-        expect(find.text('BNS § 41'), findsOneWidget);
-        expect(find.text('1 provision saved'), findsWidgets);
-        expect(find.text('BNS § 42 removed from saved'), findsOneWidget);
+        expect(find.text('Section 42'), findsNothing);
+        expect(
+          find.text('BNS Section 42 removed from bookmarks'),
+          findsOneWidget,
+        );
 
         await tester.pump(const Duration(seconds: 4));
       },
@@ -354,31 +471,29 @@ void main() {
           storageService: failingStorage,
         );
 
-        // Pre-populate directly in memory
         await tester.runAsync(() async {
           await errorController.initialize();
         });
 
-        // Add to in-memory directly for testing rollback upon removal
         failingStorage.allowNext = true;
         await tester.runAsync(() async {
           await errorController.addBookmark(
             BookmarkedSection(
+              actCode: 'bns',
               sectionNumber: 42,
               headingEn: 'Common intention',
               bookmarkedAt: DateTime.now(),
             ),
           );
         });
-        failingStorage.allowNext = false; // Next write will fail
+        failingStorage.allowNext = false;
 
         await tester.pumpWidget(createTestApp(controller: errorController));
         await tester.pumpAndSettle();
 
-        expect(find.text('BNS § 42'), findsOneWidget);
+        expect(find.text('Section 42'), findsOneWidget);
 
-        // Attempt removal which fails
-        await tester.tap(find.byKey(const Key('remove_bookmark_42')));
+        await tester.tap(find.byKey(const Key('remove_bookmark_bns_42')));
         await tester.pump();
         await tester.runAsync(
           () => Future.delayed(const Duration(milliseconds: 100)),
@@ -386,18 +501,16 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
 
-        // Must NOT show success message
-        expect(find.text('BNS § 42 removed from saved'), findsNothing);
-
-        // Must show error message with Retry action
+        expect(
+          find.text('BNS Section 42 removed from bookmarks'),
+          findsNothing,
+        );
         expect(
           find.textContaining('Failed to remove bookmark'),
           findsOneWidget,
         );
         expect(find.text('Retry'), findsOneWidget);
-
-        // State must be preserved (rolled back)
-        expect(find.text('BNS § 42'), findsOneWidget);
+        expect(find.text('Section 42'), findsOneWidget);
         expect(errorController.isBookmarked(42), isTrue);
 
         await tester.pump(const Duration(seconds: 4));
@@ -405,30 +518,33 @@ void main() {
     );
 
     testWidgets(
-      'tapping a bookmark card opens SectionDetailScreen for the correct section',
+      'tapping a BNSS bookmark card opens SectionDetailScreen for BNSS',
       (tester) async {
         await tester.runAsync(() async {
           await bookmarkController.initialize();
           await bookmarkController.addBookmark(
             BookmarkedSection(
+              actCode: 'bnss',
               sectionNumber: 42,
-              headingEn: 'Common intention',
+              headingEn: 'Protection of armed forces members',
               bookmarkedAt: DateTime.now(),
             ),
           );
         });
 
+        tester.view.physicalSize = const Size(480, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
         await tester.pumpWidget(createTestApp());
         await tester.pumpAndSettle();
 
-        // Tap on Section 42 card (not the remove icon)
-        await tester.tap(find.text('Common intention'));
+        await tester.tap(find.text('Protection of armed forces members'));
         await tester.pumpAndSettle();
 
-        // Verify SectionDetailScreen opened
         expect(find.byType(SectionDetailScreen), findsOneWidget);
-        expect(find.text('BNS § 42'), findsWidgets);
-        // Section is bookmarked, so filled icon should be present
+        expect(find.text('BNSS Section 42'), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(AppBar),
@@ -440,19 +556,24 @@ void main() {
     );
 
     testWidgets(
-      'bookmark changes made externally update Saved screen reactively',
+      'bookmark changes made externally update Bookmarks screen reactively',
       (tester) async {
         await bookmarkController.initialize();
+
+        tester.view.physicalSize = const Size(480, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
         await tester.pumpWidget(createTestApp());
         await tester.pumpAndSettle();
 
-        expect(find.byType(EmptyState), findsOneWidget);
+        expect(find.text('No bookmarks yet!'), findsOneWidget);
 
-        // Add a bookmark externally
         await tester.runAsync(() async {
           await bookmarkController.addBookmark(
             BookmarkedSection(
+              actCode: 'bns',
               sectionNumber: 99,
               headingEn: 'External section',
               bookmarkedAt: DateTime.now(),
@@ -462,11 +583,16 @@ void main() {
 
         await tester.pump();
 
-        // SavedScreen should reactively rebuild
-        expect(find.byType(EmptyState), findsNothing);
-        expect(find.text('BNS § 99'), findsOneWidget);
+        expect(find.text('No bookmarks yet!'), findsNothing);
+        expect(find.text('Section 99'), findsOneWidget);
         expect(find.text('External section'), findsOneWidget);
-        expect(find.text('1 provision saved'), findsWidgets);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('saved_count_label')),
+            matching: find.text('1'),
+          ),
+          findsOneWidget,
+        );
       },
     );
 
@@ -484,30 +610,26 @@ void main() {
           await bookmarkController.initialize();
           await bookmarkController.addBookmark(
             BookmarkedSection(
+              actCode: 'bns',
               sectionNumber: 10,
               headingEn: 'Offline Section Heading',
-              headingTe: 'ఆఫ్‌లైన్ శీర్షిక',
               bookmarkedAt: DateTime.now(),
             ),
           );
         });
 
-        // Pump SavedScreen with offline repository
         await tester.pumpWidget(createTestApp(repo: offlineRepo));
         await tester.pumpAndSettle();
 
-        // Screen renders completely offline
         expect(tester.takeException(), isNull);
-        expect(find.text('BNS § 10'), findsOneWidget);
+        expect(find.text('Section 10'), findsOneWidget);
         expect(find.text('Offline Section Heading'), findsOneWidget);
-        expect(find.text('ఆఫ్‌లైన్ శీర్షిక'), findsOneWidget);
       },
     );
 
     testWidgets(
-      'previously persisted bookmarks appear after controller initialization from storage',
+      'legacy persisted bookmarks without act_code safely default to BNS group',
       (tester) async {
-        // Pre-populate SharedPreferences before controller initialization
         final rawJson = jsonEncode([
           {
             'section_number': 300,
@@ -532,10 +654,16 @@ void main() {
         await tester.pumpWidget(createTestApp(controller: freshController));
         await tester.pumpAndSettle();
 
-        expect(find.text('BNS § 300'), findsOneWidget);
+        expect(find.byKey(const Key('bookmarks_group_bns')), findsOneWidget);
+        expect(find.text('Section 300'), findsOneWidget);
         expect(find.text('Murder provision'), findsOneWidget);
-        expect(find.text('హత్య నిబంధన'), findsOneWidget);
-        expect(find.text('1 provision saved'), findsWidgets);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('saved_count_label')),
+            matching: find.text('1'),
+          ),
+          findsOneWidget,
+        );
       },
     );
   });
