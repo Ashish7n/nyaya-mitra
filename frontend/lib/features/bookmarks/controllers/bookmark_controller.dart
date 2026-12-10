@@ -34,9 +34,8 @@ class BookmarkController extends ChangeNotifier {
     : _storageService = storageService ?? LocalStorageService();
 
   static String _bookmarkKey(String actCode, dynamic sectionNumber) {
-    final normalizedAct = actCode.trim().isNotEmpty
-        ? actCode.trim().toLowerCase()
-        : 'bns';
+    final normalizedAct =
+        actCode.trim().isNotEmpty ? actCode.trim().toLowerCase() : 'bns';
     final normalizedSec = sectionNumber.toString().trim().toUpperCase();
     return '$normalizedAct::$normalizedSec';
   }
@@ -51,12 +50,12 @@ class BookmarkController extends ChangeNotifier {
   ) {
     final result = <String, List<BookmarkedSection>>{};
     for (final act in kStatuteGroupOrder) {
-      final matching =
-          items.where((b) => b.actCode.trim().toLowerCase() == act).toList()
-            ..sort(
-              (a, b) =>
-                  compareSectionIdentifiers(a.sectionNumber, b.sectionNumber),
-            );
+      final matching = items
+          .where((b) => b.actCode.trim().toLowerCase() == act)
+          .toList()
+        ..sort(
+          (a, b) => compareSectionIdentifiers(a.sectionNumber, b.sectionNumber),
+        );
       if (matching.isNotEmpty) {
         result[act] = List<BookmarkedSection>.unmodifiable(matching);
       }
@@ -128,10 +127,7 @@ class BookmarkController extends ChangeNotifier {
             if (item is Map<String, dynamic>) {
               try {
                 final bookmark = BookmarkedSection.fromJson(item);
-                final key = _bookmarkKey(
-                  bookmark.actCode,
-                  bookmark.sectionNumber,
-                );
+                final key = _bookmarkKey(bookmark.actCode, bookmark.sectionNumber);
                 if (seenKeys.add(key)) {
                   validItems.add(bookmark);
                 }

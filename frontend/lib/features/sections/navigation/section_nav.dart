@@ -5,6 +5,9 @@ import '../../../shared/widgets/pressable_scale.dart';
 
 enum NavTone { normal, dark, disabled }
 
+/// Muted brick red that sits with the navy and champagne palette.
+const Color _disabledRed = Color(0xFF9B3A32);
+
 class NavTones {
   const NavTones(this.previous, this.next);
   final NavTone previous;
@@ -23,12 +26,9 @@ NavTones computeNavTones({
   NavTone tone(bool has, bool crosses) => !has
       ? NavTone.disabled
       : crosses
-      ? NavTone.dark
-      : NavTone.normal;
-  return NavTones(
-    tone(hasPrevious, previousCrosses),
-    tone(hasNext, nextCrosses),
-  );
+          ? NavTone.dark
+          : NavTone.normal;
+  return NavTones(tone(hasPrevious, previousCrosses), tone(hasNext, nextCrosses));
 }
 
 /// Two pill buttons placed in the content flow (not pinned).
@@ -67,35 +67,13 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final (bg, fg, border) = switch (tone) {
-      NavTone.normal =>
-        isDark
-            ? (
-                AppColors.champagneTintDark,
-                AppColors.darkTextPrimary,
-                AppColors.darkBorder,
-              )
-            : (
-                AppColors.champagneTint,
-                AppColors.legalNavy,
-                AppColors.champagneBorder,
-              ),
-      NavTone.dark =>
-        isDark
-            ? (
-                AppColors.darkBackground,
-                AppColors.darkTextPrimary,
-                AppColors.darkBorder,
-              )
-            : (
-                AppColors.legalNavyDeep,
-                AppColors.ivory,
-                AppColors.legalNavyDeep,
-              ),
-      NavTone.disabled => (
-        AppColors.statusError,
-        AppColors.white,
-        AppColors.statusError,
-      ),
+      NavTone.normal => isDark
+          ? (AppColors.champagneTintDark, AppColors.darkTextPrimary, AppColors.darkBorder)
+          : (AppColors.champagneTint, AppColors.legalNavy, AppColors.champagneBorder),
+      NavTone.dark => isDark
+          ? (AppColors.darkBackground, AppColors.darkTextPrimary, AppColors.darkBorder)
+          : (AppColors.legalNavyDeep, AppColors.ivory, AppColors.legalNavyDeep),
+      NavTone.disabled => (_disabledRed, AppColors.white, _disabledRed),
     };
     final enabled = tone != NavTone.disabled && onTap != null;
     return Semantics(
@@ -113,21 +91,28 @@ class _Pill extends StatelessWidget {
             borderRadius: BorderRadius.circular(26),
             border: Border.all(color: border),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (!forward) _arrow(Icons.arrow_back_rounded, fg, pressed, -4),
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: fg,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (!forward) _arrow(Icons.arrow_back_rounded, fg, pressed, -4),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: fg,
+                    ),
+                  ),
                 ),
-              ),
-              if (forward) _arrow(Icons.arrow_forward_rounded, fg, pressed, 4),
-            ],
+                if (forward) _arrow(Icons.arrow_forward_rounded, fg, pressed, 4),
+              ],
+            ),
           ),
         ),
       ),

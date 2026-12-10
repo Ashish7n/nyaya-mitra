@@ -3,6 +3,7 @@ import '../../../core/language/language_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../bookmarks/controllers/bookmark_controller.dart';
+import '../../sections/models/law_metadata.dart';
 import '../../sections/screens/section_detail_screen.dart';
 import '../../sections/services/section_repository.dart';
 import '../controllers/history_controller.dart';
@@ -35,10 +36,8 @@ class HistoryScreen extends StatelessWidget {
           final items = historyController.history;
           if (items.isEmpty) {
             return Center(
-              child: Text(
-                'Your reading journey starts here',
-                style: theme.textTheme.titleMedium,
-              ),
+              child: Text('Your reading journey starts here',
+                  style: theme.textTheme.titleMedium),
             );
           }
           return ListView.builder(
@@ -57,6 +56,7 @@ class HistoryScreen extends StatelessWidget {
                       builder: (_) => SectionDetailScreen(
                         sectionNumber: item.sectionNumber,
                         act: act,
+                        maxSectionNumber: LawMetadata.forAct(act).totalSections,
                         repository: SectionRepository().withAct(act),
                         bookmarkController: bookmarkController,
                         historyController: historyController,
@@ -74,37 +74,27 @@ class HistoryScreen extends StatelessWidget {
                     children: [
                       SizedBox(
                         width: 50,
-                        child: Text(
-                          item.actCode.toUpperCase(),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: gold,
-                          ),
-                        ),
+                        child: Text(item.actCode.toUpperCase(),
+                            style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: gold)),
                       ),
                       SizedBox(
                         width: 44,
-                        child: Text(
-                          '${item.sectionNumber}',
-                          style: TextStyle(
-                            fontFamily: AppTypography.displaySerifFamily,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w900,
-                            color: ink,
-                          ),
-                        ),
+                        child: Text('${item.sectionNumber}',
+                            style: TextStyle(
+                                fontFamily: AppTypography.displaySerifFamily,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                                color: ink)),
                       ),
                       Expanded(
-                        child: Text(
-                          heading,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            height: 1.4,
-                          ),
-                        ),
+                        child: Text(heading,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600, height: 1.4)),
                       ),
                     ],
                   ),

@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexindia_frontend/core/storage/local_storage_service.dart';
-import 'package:lexindia_frontend/core/storage/storage_keys.dart';
-import 'package:lexindia_frontend/features/bookmarks/controllers/bookmark_controller.dart';
-import 'package:lexindia_frontend/features/bookmarks/models/bookmarked_section.dart';
+import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
+import 'package:nyaya_mitra/core/storage/storage_keys.dart';
+import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
+import 'package:nyaya_mitra/features/bookmarks/models/bookmarked_section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -338,10 +338,12 @@ void main() {
 
         final grouped = controller.groupedBookmarks;
         expect(grouped.keys.toList(), ['bns', 'bnss', 'bsa']);
-        expect(
-          grouped['bns']!.map((b) => b.sectionNumber).toList(),
-          [1, 5, 15, 325],
-        );
+        expect(grouped['bns']!.map((b) => b.sectionNumber).toList(), [
+          1,
+          5,
+          15,
+          325,
+        ]);
 
         // Removing BNSS hides empty BNSS group while keeping BNS -> BSA
         await controller.removeBookmarkForAct(1, 'bnss');

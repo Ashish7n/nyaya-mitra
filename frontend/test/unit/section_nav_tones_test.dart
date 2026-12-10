@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexindia_frontend/features/sections/navigation/section_nav.dart';
+import 'package:nyaya_mitra/features/sections/navigation/section_nav.dart';
 
 void main() {
   test('same chapter: both normal', () {

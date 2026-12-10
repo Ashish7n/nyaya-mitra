@@ -14,7 +14,7 @@ This guide describes the complete development and deployment workflow for Nyaya 
 | **Chrome (Web)** | `.\run-web.ps1 -Platform chrome` | `http://127.0.0.1:8000` | Connects directly to local PC loopback |
 | **Edge (Web)** | `.\run-web.ps1 -Platform edge` | `http://127.0.0.1:8000` | Connects directly to local PC loopback |
 | **Windows Desktop** | `.\run-web.ps1 -Platform windows` | `http://127.0.0.1:8000` | Runs native Windows desktop binary |
-| **Production Release Build** | `flutter build apk --dart-define=API_BASE_URL=https://api.nyayamitra.in` | `https://api.nyayamitra.in` | Requires explicit HTTPS domain; rejects local IPs |
+| **Production Release Build** | `flutter build apk --dart-define=API_BASE_URL=https://api.example.com` | `https://api.example.com` | Requires explicit HTTPS domain; rejects local IPs |
 
 ---
 
@@ -144,7 +144,7 @@ cd frontend
 **Development backends and production backends are completely independent environments.**
 
 - Local development uses HTTP over LAN IPs (`http://192.168.29.180:8000`) or emulator aliases (`http://10.0.2.2:8000`).
-- Production builds **must connect to an authoritative, TLS-encrypted domain** over HTTPS (e.g., `https://api.nyayamitra.in`).
+- Production builds **must connect to an authoritative, TLS-encrypted domain** over HTTPS (e.g., `https://api.example.com`).
 - No local computer IP, emulator address, or unencrypted HTTP endpoint is permitted in a release build.
 
 ### Production Guardrails in `AppConfig`
@@ -154,17 +154,17 @@ In release mode (`kReleaseMode`), `AppConfig.fromEnvironment()` delegates to `Ap
 3. **Rejection of LAN/Local Hosts**: If `localhost`, `127.0.0.1`, `10.0.2.2`, or any private RFC-1918 IP (`192.168.*`, `10.*`, `172.16-31.*`) is supplied, an `ArgumentError` is thrown.
 
 ### Building for Production
-When your production backend is deployed to an HTTPS domain (e.g. `https://api.nyayamitra.in` or Cloud Run / App Engine):
+When your production backend is deployed to an HTTPS domain (e.g. `https://api.example.com` or Cloud Run / App Engine):
 
 ```powershell
 # Build Android APK:
-flutter build apk --release --dart-define=API_BASE_URL=https://api.nyayamitra.in
+flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com
 
 # Build Android App Bundle (Play Store):
-flutter build appbundle --release --dart-define=API_BASE_URL=https://api.nyayamitra.in
+flutter build appbundle --release --dart-define=API_BASE_URL=https://api.example.com
 
 # Build Web:
-flutter build web --release --dart-define=API_BASE_URL=https://api.nyayamitra.in
+flutter build web --release --dart-define=API_BASE_URL=https://api.example.com
 ```
 
 No manual file edits or string replacements are required.

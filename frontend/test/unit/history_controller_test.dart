@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexindia_frontend/core/storage/local_storage_service.dart';
-import 'package:lexindia_frontend/core/storage/storage_keys.dart';
-import 'package:lexindia_frontend/features/history/controllers/history_controller.dart';
-import 'package:lexindia_frontend/features/history/models/history_item.dart';
+import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
+import 'package:nyaya_mitra/core/storage/storage_keys.dart';
+import 'package:nyaya_mitra/features/history/controllers/history_controller.dart';
+import 'package:nyaya_mitra/features/history/models/history_item.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

@@ -2,10 +2,10 @@ import 'dart:io' show SocketException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/core/network/api_exceptions.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/core/network/api_exceptions.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 
 void main() {
   group('Connectivity & Recovery Unit Tests', () {

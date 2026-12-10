@@ -1,4 +1,4 @@
-package com.lexindia.ai.lexindia_frontend
+package `in`.nyayamitra.app
 
 import io.flutter.embedding.android.FlutterActivity
 

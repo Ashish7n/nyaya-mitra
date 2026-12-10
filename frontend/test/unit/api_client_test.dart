@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/core/network/api_exceptions.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/core/network/api_exceptions.dart';
 
 void main() {
   group('ApiClient', () {
@@ -167,24 +167,18 @@ void main() {
 
     test('overrideBaseUrl strips trailing slashes and whitespace', () {
       final config = AppConfig.development(
-        overrideBaseUrl: '  https://api.nyayamitra.example.com///  ',
+        overrideBaseUrl: '  https://api.example.com///  ',
       );
-      expect(config.baseUrl, 'https://api.nyayamitra.example.com');
+      expect(config.baseUrl, 'https://api.example.com');
     });
 
     test('buildUri formats endpoints and query parameters properly', () {
-      const config = AppConfig(baseUrl: 'https://api.nyayamitra.example.com');
+      const config = AppConfig(baseUrl: 'https://api.example.com');
       final uriWithoutSlash = config.buildUri('sections/1');
-      expect(
-        uriWithoutSlash.toString(),
-        'https://api.nyayamitra.example.com/sections/1',
-      );
+      expect(uriWithoutSlash.toString(), 'https://api.example.com/sections/1');
 
       final uriWithSlash = config.buildUri('/sections/1');
-      expect(
-        uriWithSlash.toString(),
-        'https://api.nyayamitra.example.com/sections/1',
-      );
+      expect(uriWithSlash.toString(), 'https://api.example.com/sections/1');
 
       final uriWithParams = config.buildUri('/sections/', {
         'page': 2,

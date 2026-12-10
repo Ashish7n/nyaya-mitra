@@ -20,3 +20,7 @@ Remaining: Section Detail layout and in-flow SectionNavButtons wiring (needs nei
 ## Update 8
 Done (unverified): no black AppBar anywhere (theme), Home Continue Reading and Recently Saved restyled with real data, Settings rebuilt (approved order, text-size via ReadingPrefs), Section Detail: Previous/Next now in-flow pill buttons, text-size applied, AppBar title removed.
 Remaining: chapter/law crossing tones (needs neighbour chapter data), bookmark-sequence navigation, Detail identity block and language selector restyle, bookmark row entrances.
+
+## Update 10
+Done (unverified): muted brick disabled red, shared PageHeader (with Bookmarks backdrop) on Home and Settings, Saved Provisions heading, law-card haptic, hero and law card made size-flexible, EntranceSlide + typing on Explore law card, DelayedAppear skeletons (300 ms chapters and bookmarks, 120 ms section), section identity now scrolls with content, page transitions animate the outgoing page too, ThemeFade cross-fade for light/dark.
+Not done: full overflow audit of older screens at all sizes, Detail language pills and IPC panel restyle, bookmark row entrances.

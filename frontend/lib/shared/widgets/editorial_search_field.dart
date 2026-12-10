@@ -66,7 +66,10 @@ class _EditorialSearchFieldState extends State<EditorialSearchField> {
       decoration: BoxDecoration(
         color: fillColor,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: borderColor, width: _hasFocus ? 1.3 : 0.9),
+        border: Border.all(
+          color: borderColor,
+          width: _hasFocus ? 1.3 : 0.9,
+        ),
         boxShadow: isDark
             ? const []
             : [
@@ -108,11 +111,11 @@ class _EditorialSearchFieldState extends State<EditorialSearchField> {
                   size: 20,
                   color: _hasFocus
                       ? (isDark
-                            ? AppColors.antiqueGoldLight
-                            : AppColors.champagneGoldSolid)
+                          ? AppColors.antiqueGoldLight
+                          : AppColors.champagneGoldSolid)
                       : (isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.legalNavy.withValues(alpha: 0.78)),
+                          ? AppColors.darkTextSecondary
+                          : AppColors.legalNavy.withValues(alpha: 0.78)),
                 ),
               ),
               suffixIcon: value.text.isNotEmpty

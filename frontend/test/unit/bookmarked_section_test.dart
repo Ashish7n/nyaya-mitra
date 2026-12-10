@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexindia_frontend/features/bookmarks/models/bookmarked_section.dart';
-import 'package:lexindia_frontend/features/sections/models/bns_section.dart';
+import 'package:nyaya_mitra/features/bookmarks/models/bookmarked_section.dart';
+import 'package:nyaya_mitra/features/sections/models/bns_section.dart';
 
 void main() {
   group('BookmarkedSection Unit Tests', () {

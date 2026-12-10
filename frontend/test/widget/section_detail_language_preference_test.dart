@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/language/language_controller.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/core/storage/local_storage_service.dart';
-import 'package:lexindia_frontend/core/storage/storage_keys.dart';
-import 'package:lexindia_frontend/features/sections/screens/section_detail_screen.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/language/language_controller.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
+import 'package:nyaya_mitra/core/storage/storage_keys.dart';
+import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -87,7 +87,7 @@ void main() {
           find.byType(SectionDetailScreen),
         );
         expect(state.currentLanguageForTesting, 'en');
-        expect(find.text('BNS Section 42'), findsOneWidget);
+        expect(find.text('SECTION 42'), findsOneWidget);
         expect(find.text('Acts done by several persons'), findsWidgets);
       },
     );

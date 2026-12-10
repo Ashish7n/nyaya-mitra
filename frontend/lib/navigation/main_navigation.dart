@@ -1,3 +1,4 @@
+import '../shared/widgets/tab_active.dart';
 import '../shared/widgets/tab_fade.dart';
 import 'package:flutter/material.dart';
 import '../core/language/language_controller.dart';
@@ -169,7 +170,13 @@ class _MainNavigationState extends State<MainNavigation> {
     return Scaffold(
       body: TabFade(
         index: _currentIndex,
-        child: IndexedStack(index: _currentIndex, children: screens),
+        child: IndexedStack(
+          index: _currentIndex,
+          children: [
+            for (var i = 0; i < screens.length; i++)
+              TabActive(active: i == _currentIndex, child: screens[i]),
+          ],
+        ),
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(

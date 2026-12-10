@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/pressable_scale.dart';
@@ -18,40 +19,28 @@ class HomeLawCard extends StatelessWidget {
   final int shade; // 0 BNS, 1 BNSS, 2 BSA
   final VoidCallback onTap;
 
-  static const _light = [
-    Color(0xFF1C304F),
-    Color(0xFF233858),
-    Color(0xFF263D5C),
-  ];
-  static const _dark = [
-    Color(0xFFF3E9D4),
-    Color(0xFFEFE1C4),
-    Color(0xFFE4CC9E),
-  ];
+  static const _light = [Color(0xFF1C304F), Color(0xFF233858), Color(0xFF263D5C)];
+  static const _dark = [Color(0xFFF3E9D4), Color(0xFFEFE1C4), Color(0xFFE4CC9E)];
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = (isDark ? _dark : _light)[shade];
     final main = isDark ? AppColors.legalNavy : AppColors.ivory;
-    final meta = isDark
-        ? AppColors.lightTextSecondary
-        : const Color(0xFFDCE2EC);
+    final meta = isDark ? AppColors.lightTextSecondary : const Color(0xFFDCE2EC);
     final accent = isDark ? const Color(0xFF916722) : AppColors.ivory;
     const font = AppTypography.displaySerifFamily;
-    TextStyle s(double size, FontWeight w, Color c, [double? h]) => TextStyle(
-      fontFamily: font,
-      fontSize: size,
-      fontWeight: w,
-      color: c,
-      height: h,
-    );
+    TextStyle s(double size, FontWeight w, Color c, [double? h]) =>
+        TextStyle(fontFamily: font, fontSize: size, fontWeight: w, color: c, height: h);
 
     return PressableScale(
-      onTap: onTap,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
       builder: (context, pressed) => Container(
         key: Key('home_law_card_${law.actCode}'),
-        height: 216,
+        constraints: const BoxConstraints(minHeight: 216),
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(26, 22, 22, 22),
         decoration: BoxDecoration(
@@ -61,7 +50,7 @@ class HomeLawCard extends StatelessWidget {
             left: BorderSide(color: AppColors.antiqueGold, width: 4),
           ),
         ),
-        child: Column(
+        child: IntrinsicHeight(child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -76,43 +65,26 @@ class HomeLawCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(law.officialTitle, style: s(15, FontWeight.w700, main, 1.35)),
             const SizedBox(height: 6),
-            Text(
-              'Replaces ${law.replacedAct}',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: s(13, FontWeight.w400, meta),
-            ),
+            Text('Replaces ${law.replacedAct}',
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: s(13, FontWeight.w400, meta)),
             const Spacer(),
-            Text(
-              '${law.totalChapters} chapters · ${law.totalSections} sections',
-              style: s(13, FontWeight.w400, meta),
-            ),
+            Text('${law.totalChapters} chapters · ${law.totalSections} sections',
+                style: s(13, FontWeight.w400, meta)),
             const SizedBox(height: 10),
-            Row(
-              children: [
-                Text(
-                  'EXPLORE LAW',
+            Row(children: [
+              Text('EXPLORE LAW',
                   style: TextStyle(
-                    fontFamily: font,
-                    fontSize: 12,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.w800,
-                    color: accent,
-                  ),
-                ),
-                AnimatedPadding(
-                  duration: const Duration(milliseconds: 120),
-                  padding: EdgeInsets.only(left: pressed ? 10 : 6),
-                  child: Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 14,
-                    color: accent,
-                  ),
-                ),
-              ],
-            ),
+                      fontFamily: font, fontSize: 12, letterSpacing: 1.2,
+                      fontWeight: FontWeight.w800, color: accent)),
+              AnimatedPadding(
+                duration: const Duration(milliseconds: 120),
+                padding: EdgeInsets.only(left: pressed ? 10 : 6),
+                child: Icon(Icons.arrow_forward_rounded, size: 14, color: accent),
+              ),
+            ]),
           ],
-        ),
+        )),
       ),
     );
   }

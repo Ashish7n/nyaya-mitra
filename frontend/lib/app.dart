@@ -1,3 +1,4 @@
+import 'shared/widgets/theme_fade.dart';
 import 'package:flutter/material.dart';
 import 'core/language/language_controller.dart';
 import 'core/theme/app_theme.dart';
@@ -9,14 +10,14 @@ import 'navigation/main_navigation.dart';
 
 /// Root application widget for Nyaya Mitra.
 /// Reactive to system, light, and dark theme changes via ThemeController.
-class LexIndiaApp extends StatelessWidget {
+class NyayaMitraApp extends StatelessWidget {
   final ThemeController themeController;
   final LanguageController? languageController;
   final SectionRepository? sectionRepository;
   final BookmarkController? bookmarkController;
   final HistoryController? historyController;
 
-  const LexIndiaApp({
+  const NyayaMitraApp({
     super.key,
     required this.themeController,
     this.languageController,
@@ -36,6 +37,8 @@ class LexIndiaApp extends StatelessWidget {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: themeController.themeMode,
+          themeAnimationDuration: Duration.zero,
+          builder: (context, child) => ThemeFade(child: child ?? const SizedBox.shrink()),
           home: MainNavigation(
             themeController: themeController,
             languageController: languageController,

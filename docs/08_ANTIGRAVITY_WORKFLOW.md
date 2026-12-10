@@ -66,7 +66,7 @@ unrelated defects.
 
 ## Data protection
 
-Never delete/recreate `backend/data/lexindia.db`. Never overwrite PDFs,
+Never delete/recreate `backend/data/nyaya_mitra.db`. Never overwrite PDFs,
 extracted text, section JSON, or audit CSV during frontend work. Do not
 trigger translation/import jobs as a side effect. Keep `.venv`, `.git`,
 caches, and `.env` out of source archives unless specifically needed.

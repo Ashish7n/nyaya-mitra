@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/widgets/entrance_slide.dart';
 import '../../../shared/widgets/typewriter_text.dart';
 import '../../sections/models/law_metadata.dart';
 
@@ -23,62 +24,58 @@ class LawBanner extends StatelessWidget {
     const font = AppTypography.displaySerifFamily;
 
     Widget fact(String k, String v, {bool telugu = false}) => Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Color(0xFF3A4A66))),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 0),
-          Text(
-            k,
-            style: const TextStyle(
-              fontFamily: font,
-              fontSize: 12,
-              color: label,
-            ),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Color(0xFF3A4A66))),
           ),
-          const SizedBox(height: 6),
-          Text(
-            v,
-            style: const TextStyle(
-              fontFamily: font,
-              fontSize: 15,
-              height: 1.5,
-              fontWeight: FontWeight.w600,
-              color: fg,
-              fontFamilyFallback: AppTypography.fontFallbacks,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 0),
+              TypewriterText(k,
+                  id: 'banner_${law.actCode}_lbl_$k',
+                  style: const TextStyle(
+                      fontFamily: font, fontSize: 12, color: label)),
+              const SizedBox(height: 6),
+              TypewriterText(v,
+                  id: 'banner_${law.actCode}_$k',
+                  style: const TextStyle(
+                    fontFamily: font,
+                    fontSize: 15,
+                    height: 1.5,
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                    fontFamilyFallback: AppTypography.fontFallbacks,
+                  )),
+            ],
           ),
-        ],
-      ),
-    );
+        );
 
     Widget stat(int n, String k) => Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$n',
-            style: const TextStyle(
-              fontFamily: font,
-              fontSize: 40,
-              height: 1.1,
-              fontWeight: FontWeight.w900,
-              color: AppColors.antiqueGold,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TypewriterText('$n',
+                  id: 'banner_${law.actCode}_$k',
+                  style: const TextStyle(
+                    fontFamily: font,
+                    fontSize: 40,
+                    height: 1.1,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.antiqueGold,
+                  )),
+              TypewriterText(k,
+                  id: 'banner_${law.actCode}_lbl_$k',
+                  style: const TextStyle(
+                      fontFamily: font, fontSize: 13, color: fg)),
+            ],
           ),
-          Text(
-            k,
-            style: const TextStyle(fontFamily: font, fontSize: 13, color: fg),
-          ),
-        ],
-      ),
-    );
+        );
 
-    return Container(
+    return EntranceSlide(
+      id: law.actCode,
+      child: Container(
       key: Key('law_banner_${law.actCode}'),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 12),
@@ -92,57 +89,45 @@ class LawBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TypewriterText(
-            law.shortName,
-            id: 'banner_${law.actCode}_name',
-            style: const TextStyle(
-              fontFamily: font,
-              fontSize: 44,
-              height: 1.1,
-              letterSpacing: -1,
-              fontWeight: FontWeight.w900,
-              color: AppColors.antiqueGold,
-            ),
-          ),
+          TypewriterText(law.shortName,
+              id: 'banner_${law.actCode}_name',
+              style: const TextStyle(
+                fontFamily: font,
+                fontSize: 44,
+                height: 1.1,
+                letterSpacing: -1,
+                fontWeight: FontWeight.w900,
+                color: AppColors.antiqueGold,
+              )),
           const SizedBox(height: 10),
-          TypewriterText(
-            law.officialTitle,
-            id: 'banner_${law.actCode}_title',
-            delay: const Duration(milliseconds: 160),
-            style: const TextStyle(
-              fontFamily: font,
-              fontSize: 22,
-              height: 1.3,
-              fontWeight: FontWeight.w900,
-              color: fg,
-            ),
-          ),
+          TypewriterText(law.officialTitle,
+              id: 'banner_${law.actCode}_title',
+              delay: const Duration(milliseconds: 160),
+              style: const TextStyle(
+                fontFamily: font,
+                fontSize: 22,
+                height: 1.3,
+                fontWeight: FontWeight.w900,
+                color: fg,
+              )),
           const SizedBox(height: 12),
-          Text(
-            law.description,
-            style: const TextStyle(
-              fontFamily: font,
-              fontSize: 14,
-              height: 1.7,
-              color: sub,
-            ),
-          ),
+          TypewriterText(law.description,
+              id: 'banner_${law.actCode}_desc',
+              delay: const Duration(milliseconds: 300),
+              style: const TextStyle(
+                  fontFamily: font, fontSize: 14, height: 1.7, color: sub)),
           const SizedBox(height: 24),
-          Row(
-            children: [
-              stat(law.totalChapters, 'Chapters'),
-              stat(law.totalSections, 'Sections'),
-            ],
-          ),
+          Row(children: [
+            stat(law.totalChapters, 'Chapters'),
+            stat(law.totalSections, 'Sections'),
+          ]),
           const SizedBox(height: 22),
           fact('Replaces', law.replacedAct),
           fact('In force from', _inForce),
-          fact(
-            'Section text',
-            law.hasTelugu ? 'English and తెలుగు' : 'English',
-          ),
+          fact('Section text',
+              law.hasTelugu ? 'English and తెలుగు' : 'English'),
         ],
       ),
-    );
+    ));
   }
 }

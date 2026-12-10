@@ -3,9 +3,9 @@
 ## Overview
 
 Known components: Flutter frontend (actual files still need inspection),
-FastAPI backend, SQLite database, and scripts for downloading/extracting
-English source material, parsing sections, translating, and validating
-translation status.
+FastAPI backend, SQLite database, and canonical legal datasets under
+`backend/data/laws/` (earlier `extraction/`, `scripts/`, and `tests/`
+directories were removed during backend simplification).
 
 ## Known project structure
 
@@ -13,21 +13,21 @@ translation status.
 nyaya-mitra/
 ├── .venv/
 ├── backend/
+│   ├── .env (gitignored local config)
+│   ├── .env.example
+│   ├── .gitignore
 │   ├── main.py
 │   ├── database.py
+│   ├── chapter_routes.py
 │   ├── section_routes.py
-│   ├── translate_law.py
-│   ├── extract_law.py
-│   ├── download_law.py
-│   ├── validate_translations.py
-│   ├── test_api.py
 │   ├── requirements.txt
 │   └── data/
-│       ├── bns_english.pdf
-│       ├── bns_extracted.txt
-│       ├── bns_sections.json
-│       ├── translation_audit.csv
-│       └── lexindia.db
+│       ├── lexindia.db
+│       ├── nyaya_mitra.db
+│       └── laws/
+│           ├── bns/
+│           ├── bnss/
+│           └── bsa/
 └── frontend/ (Flutter source; inspect before editing)
 ```
 
@@ -46,24 +46,24 @@ lookup, language-specific lookup, and translation progress. See
 
 ## Database layer
 
-SQLite file: `backend/data/lexindia.db`. Known functions in
+SQLite file: `backend/data/nyaya_mitra.db`. Known functions in
 `database.py`: `get_connection()`, `create_tables()`,
 `import_sections()`, `get_section()`, and `get_translation_progress()`.
 
 ## Translation pipeline
 
-`download_law.py`, `extract_law.py`, and `translate_law.py` are the
-known processing scripts. Data artifacts include the official English
-PDF, extracted text, parsed JSON, and translation audit CSV. The
-extraction was reported as 112 pages and approximately 402,000
-characters; the parser found 358 sections.
+The former `backend/extraction/` engine and `backend/scripts/` utilities
+(including `translate_law.py` and `audit_translated_sections.py`) were
+removed during backend simplification; completed statutory and Telugu data are
+stored in `backend/data/nyaya_mitra.db`. Canonical data artifacts remain under
+`backend/data/laws/{bns,bnss,bsa}/` (`source.pdf`, `sections.json`,
+`chapters.json`, and legacy/backup datasets).
 
 Groq models were tried, but free-tier token quota was exhausted during
 earlier translation work. The process was interrupted. Do not assume all
 sections are translated or that another run will fit the same quota.
 
-`validate_translations.py` checks for Telugu Unicode characters and
-status; it does not validate legal accuracy.
+Translation status flags do not validate legal accuracy.
 
 ## Importer caution
 

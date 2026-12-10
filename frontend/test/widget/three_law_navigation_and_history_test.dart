@@ -3,18 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/core/storage/local_storage_service.dart';
-import 'package:lexindia_frontend/core/theme/theme_controller.dart';
-import 'package:lexindia_frontend/features/bookmarks/controllers/bookmark_controller.dart';
-import 'package:lexindia_frontend/features/browse/screens/explore_laws_screen.dart';
-import 'package:lexindia_frontend/features/history/controllers/history_controller.dart';
-import 'package:lexindia_frontend/features/history/models/history_item.dart';
-import 'package:lexindia_frontend/features/home/screens/home_screen.dart';
-import 'package:lexindia_frontend/features/sections/screens/section_detail_screen.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
-import 'package:lexindia_frontend/navigation/main_navigation.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
+import 'package:nyaya_mitra/core/theme/theme_controller.dart';
+import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
+import 'package:nyaya_mitra/features/browse/screens/explore_laws_screen.dart';
+import 'package:nyaya_mitra/features/history/controllers/history_controller.dart';
+import 'package:nyaya_mitra/features/history/models/history_item.dart';
+import 'package:nyaya_mitra/features/home/screens/home_screen.dart';
+import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/navigation/main_navigation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -173,12 +173,12 @@ void main() {
         expect(nav.canPop(), isFalse);
 
         // 2. Tap BNSS law card on Home
-        await tester.ensureVisible(find.byKey(const Key('law_card_bnss')));
+        await tester.ensureVisible(find.byKey(const Key('home_law_card_bnss')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('law_card_bnss')));
+        await tester.tap(find.byKey(const Key('home_law_card_bnss')));
         await tester.pumpAndSettle();
 
-        // Should switch to Browse tab in IndexedStack, NOT push a new route
+        // Should switch to Explore tab in IndexedStack, NOT push a new route
         expect(nav.canPop(), isFalse);
         final navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
         expect(navBar.selectedIndex, 1);
@@ -189,11 +189,8 @@ void main() {
           find.text('Search sections, provisions or topics...'),
           findsOneWidget,
         );
-        expect(find.text('Scope: BNSS'), findsOneWidget);
-        expect(
-          find.text('Replaces: Code of Criminal Procedure, 1973'),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('law_banner_bnss')), findsOneWidget);
+        expect(find.text('Code of Criminal Procedure, 1973'), findsOneWidget);
 
         // 3. Switch back to Home tab via bottom bar
         await tester.tap(find.text('Home'));
@@ -206,9 +203,9 @@ void main() {
         );
 
         // 4. Tap BSA law card on Home
-        await tester.ensureVisible(find.byKey(const Key('law_card_bsa')));
+        await tester.ensureVisible(find.byKey(const Key('home_law_card_bsa')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('law_card_bsa')));
+        await tester.tap(find.byKey(const Key('home_law_card_bsa')));
         await tester.pumpAndSettle();
 
         // IndexedStack switches to Explore tab, still no pushed route
@@ -219,16 +216,13 @@ void main() {
               .selectedIndex,
           1,
         );
-        expect(find.text('Scope: BSA'), findsOneWidget);
-        expect(
-          find.text('Replaces: Indian Evidence Act, 1872'),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('law_banner_bsa')), findsOneWidget);
+        expect(find.text('Indian Evidence Act, 1872'), findsOneWidget);
       },
     );
 
     testWidgets(
-      'Footer Browse tab retains selected statute across tab switches',
+      'Footer Explore tab retains selected statute across tab switches',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -245,12 +239,12 @@ void main() {
         // 1. Open Explore tab via footer
         await tester.tap(find.text('Explore'));
         await tester.pumpAndSettle();
-        expect(find.text('Scope: BNS'), findsOneWidget);
+        expect(find.byKey(const Key('law_banner_bns')), findsOneWidget);
 
         // 2. Select BNSS tab inside ExploreLawsScreen
         await tester.tap(find.byKey(const Key('explore_tab_bnss')));
         await tester.pumpAndSettle();
-        expect(find.text('Scope: BNSS'), findsOneWidget);
+        expect(find.byKey(const Key('law_banner_bnss')), findsOneWidget);
 
         // 3. Switch to Bookmarks tab
         await tester.tap(find.text('Bookmarks'));
@@ -262,7 +256,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // BNSS selection must be preserved
-        expect(find.text('Scope: BNSS'), findsOneWidget);
+        expect(find.byKey(const Key('law_banner_bnss')), findsOneWidget);
       },
     );
 
@@ -385,23 +379,33 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Verify badge says BNSS SECTION 1
-        expect(find.text('BNSS SECTION 1'), findsOneWidget);
+        // Verify BNSS history row
+        final recentRow = find.byKey(const Key('recent_bnss_1'));
+        expect(recentRow, findsOneWidget);
+        expect(
+          find.descendant(of: recentRow, matching: find.text('BNSS')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: recentRow, matching: find.text('1')),
+          findsOneWidget,
+        );
         expect(find.text('BNSS Section 1 Heading'), findsOneWidget);
 
-        // Scroll to card and tap to open SectionDetailScreen
-        await tester.ensureVisible(find.text('BNSS SECTION 1'));
+        // Scroll to row and tap to open SectionDetailScreen
+        await tester.ensureVisible(recentRow);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('BNSS SECTION 1'));
+        await tester.tap(recentRow);
         await tester.pumpAndSettle();
 
         // Should open SectionDetailScreen for BNSS Section 1
         expect(find.byType(SectionDetailScreen), findsOneWidget);
-        expect(find.text('BNSS Section 1'), findsOneWidget);
         expect(
-          find.text('BNSS / Chapter 1: PRELIMINARY / Section 1'),
+          find.text('Bharatiya Nagarik Suraksha Sanhita, 2023'),
           findsOneWidget,
         );
+        expect(find.text('SECTION 1'), findsOneWidget);
+        expect(find.text('Chapter 1 · PRELIMINARY'), findsOneWidget);
       },
     );
   });

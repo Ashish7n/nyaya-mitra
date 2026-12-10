@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Typography configuration for Nyaya Mitra.
+/// Typography configuration for Nyaya Mitra (LexIndia-AI).
 /// Couples bundled PlayfairDisplay / Lora editorial serif faces for headings
 /// and statutory titles with bundled NotoSansTelugu for guaranteed Telugu coverage.
 abstract class AppTypography {
@@ -35,9 +35,7 @@ abstract class AppTypography {
     Color? color,
   }) {
     final theme = Theme.of(context);
-    final base = isPrimary
-        ? theme.textTheme.titleMedium
-        : theme.textTheme.bodySmall;
+    final base = isPrimary ? theme.textTheme.titleMedium : theme.textTheme.bodySmall;
     return (base ?? const TextStyle()).copyWith(
       fontFamily: teluguFamily,
       fontSize: isPrimary ? 16.5 : 13,

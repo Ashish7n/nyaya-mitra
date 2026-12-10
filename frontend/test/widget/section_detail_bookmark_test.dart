@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/core/storage/local_storage_service.dart';
-import 'package:lexindia_frontend/core/theme/app_colors.dart';
-import 'package:lexindia_frontend/features/bookmarks/controllers/bookmark_controller.dart';
-import 'package:lexindia_frontend/features/bookmarks/models/bookmarked_section.dart';
-import 'package:lexindia_frontend/features/sections/screens/section_detail_screen.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
+import 'package:nyaya_mitra/core/theme/app_colors.dart';
+import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
+import 'package:nyaya_mitra/features/bookmarks/models/bookmarked_section.dart';
+import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -355,7 +355,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // At Section 42: Not bookmarked (outline)
-        expect(find.text('BNS Section 42'), findsOneWidget);
+        expect(find.text('SECTION 42'), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(AppBar),
@@ -372,13 +372,13 @@ void main() {
         );
 
         // Tap Next Section to go to 43
-        final nextButtonFinder = find.byKey(const Key('next_section_button'));
+        final nextButtonFinder = find.text('Next');
         expect(nextButtonFinder, findsOneWidget);
         await tester.tap(nextButtonFinder);
         await tester.pumpAndSettle();
 
         // At Section 43: Already bookmarked (filled gold)
-        expect(find.text('BNS Section 43'), findsOneWidget);
+        expect(find.text('SECTION 43'), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(AppBar),
@@ -395,15 +395,13 @@ void main() {
         );
 
         // Tap Previous Section to go back to 42
-        final prevButtonFinder = find.byKey(
-          const Key('previous_section_button'),
-        );
+        final prevButtonFinder = find.text('Previous');
         expect(prevButtonFinder, findsOneWidget);
         await tester.tap(prevButtonFinder);
         await tester.pumpAndSettle();
 
         // Back at Section 42: Still not bookmarked (outline)
-        expect(find.text('BNS Section 42'), findsOneWidget);
+        expect(find.text('SECTION 42'), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(AppBar),

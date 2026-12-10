@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'tab_active.dart';
 import '../../core/theme/app_motion.dart';
 
 /// Reveals text letter by letter, once per session per [id]. The full text
@@ -39,6 +40,7 @@ class _TypewriterTextState extends State<TypewriterText>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_started) return;
+    if (!TabActive.of(context)) return;
     _started = true;
     if (TypewriterText.played.contains(widget.id) ||
         AppMotion.reduced(context) ||
@@ -47,10 +49,8 @@ class _TypewriterTextState extends State<TypewriterText>
       return;
     }
     TypewriterText.played.add(widget.id);
-    final ms = (widget.perChar.inMilliseconds * widget.text.length).clamp(
-      200,
-      1100,
-    );
+    final ms = (widget.perChar.inMilliseconds * widget.text.length)
+        .clamp(200, 1100);
     _c.duration = Duration(milliseconds: ms);
     _timer = Timer(widget.delay, () {
       if (mounted) _c.forward();
@@ -74,15 +74,13 @@ class _TypewriterTextState extends State<TypewriterText>
           builder: (context, _) {
             final n = (widget.text.length * _c.value).floor();
             return Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: widget.text.substring(0, n)),
-                  TextSpan(
-                    text: widget.text.substring(n),
-                    style: const TextStyle(color: Colors.transparent),
-                  ),
-                ],
-              ),
+              TextSpan(children: [
+                TextSpan(text: widget.text.substring(0, n)),
+                TextSpan(
+                  text: widget.text.substring(n),
+                  style: const TextStyle(color: Colors.transparent),
+                ),
+              ]),
               style: widget.style,
               maxLines: widget.maxLines,
             );

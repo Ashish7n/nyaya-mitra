@@ -1,3 +1,4 @@
+import '../../../shared/widgets/delayed_appear.dart';
 import '../models/law_metadata.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/settings/reading_prefs.dart';
@@ -490,31 +491,6 @@ $text
         : "BNS";
 
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          IconButton(
-            key: const Key('bookmark_action_button'),
-            icon: Icon(
-              isSaved ? Icons.bookmark : Icons.bookmark_outline,
-              color: isSaved ? AppColors.antiqueGold : null,
-            ),
-            tooltip: isSaved ? 'Remove bookmark' : 'Bookmark section',
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            onPressed: (_isLoading || _errorMessage != null || _detail == null)
-                ? null
-                : _toggleBookmark,
-          ),
-          IconButton(
-            key: const Key('copy_action_button'),
-            icon: const Icon(Icons.copy_outlined),
-            tooltip: 'Copy provision',
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            onPressed: (_isLoading || _errorMessage != null)
-                ? null
-                : _copyToClipboard,
-          ),
-        ],
-      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
@@ -532,13 +508,57 @@ $text
           ),
         ),
       ),
-      body: ValueListenableBuilder<double>(
-        valueListenable: ReadingPrefs.scale,
-        builder: (context, scale, _) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(scale)),
-          child: _buildBody(theme, isDark),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 8, 8, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    key: const Key('section_back_button'),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    tooltip: 'Back',
+                    iconSize: 24,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    key: const Key('bookmark_action_button'),
+                    icon: Icon(
+                      isSaved ? Icons.bookmark : Icons.bookmark_outline,
+                      color: isSaved ? AppColors.antiqueGold : null,
+                    ),
+                    tooltip: isSaved ? 'Remove bookmark' : 'Bookmark section',
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    onPressed:
+                        (_isLoading || _errorMessage != null || _detail == null)
+                        ? null
+                        : _toggleBookmark,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ValueListenableBuilder<double>(
+                valueListenable: ReadingPrefs.scale,
+                builder: (context, scale, _) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: TextScaler.linear(scale)),
+                  child: _buildBody(theme, isDark),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -546,7 +566,10 @@ $text
 
   Widget _buildBody(ThemeData theme, bool isDark) {
     if (_isLoading) {
-      return LoadingView(message: _loadingMessage);
+      return DelayedAppear(
+        delay: const Duration(milliseconds: 120),
+        child: LoadingView(message: _loadingMessage),
+      );
     }
 
     if (_errorMessage != null) {
@@ -566,8 +589,6 @@ $text
 
     return Column(
       children: [
-        _buildIdentityBlock(theme, isDark),
-
         // Main Provision Body
         Expanded(
           child: SingleChildScrollView(
@@ -576,6 +597,8 @@ $text
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                _buildIdentityBlock(theme, isDark),
+
                 // Untranslated Telugu Notice
                 if (isUntranslatedTelugu) ...[
                   _buildUntranslatedNotice(theme, isDark),
@@ -597,66 +620,17 @@ $text
                   const SizedBox(height: 6),
                 ],
 
-                // Primary Provision Heading (render heading_te only when genuinely non-empty)
-                if (_currentLanguage != 'te' ||
-                    isUntranslatedTelugu ||
-                    _hasGenuineTeluguHeading()) ...[
-                  Text(
-                    _getDisplayHeading(),
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.legalNavy,
-                      fontWeight: FontWeight.w700,
-                      height: 1.35,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  const Divider(),
-                  const SizedBox(height: 16),
-                ],
-
-                // Full Legal Text in Active Language
-                if (!isUntranslatedTelugu)
-                  SelectableText(
-                    _getDisplayText(),
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      height: 1.65,
-                      letterSpacing: 0.15,
-                    ),
-                  ),
-
-                // Supplied Telugu statutory text block when viewing in English mode
-                if (_currentLanguage == 'en' &&
-                    _detail != null &&
-                    _detail!.hasTeluguText) ...[
-                  const SizedBox(height: 22),
-                  _buildSuppliedTeluguCard(theme, isDark, _detail!),
-                ],
-
-                // English statutory reference block when viewing translated Telugu mode
-                if (_currentLanguage == 'te' &&
-                    !isUntranslatedTelugu &&
-                    _detail != null &&
-                    (_detail!.headingEn.trim().isNotEmpty ||
-                        _detail!.textEn.trim().isNotEmpty)) ...[
-                  const SizedBox(height: 22),
-                  _buildEnglishStatutoryCard(theme, isDark, _detail!),
-                ],
+                if (!isUntranslatedTelugu) _buildReadingSurface(theme, isDark),
 
                 // Structured IPC references, New Provision badge, and Keywords
-                if (_detail != null &&
-                    (_detail!.hasRelatedIpc || _detail!.isNewProvision)) ...[
-                  const SizedBox(height: 22),
-                  _buildStatutoryMetadataSection(theme, isDark, _detail!),
+                if (_detail != null && _detail!.hasRelatedIpc) ...[
+                  const SizedBox(height: 16),
+                  _buildIpcPanel(isDark, _detail!),
                 ],
 
-                const SizedBox(height: 24),
-                const Divider(),
-                const SizedBox(height: 16),
-
-                // Source & Provenance Metadata Card
-                _buildProvenanceCard(theme, isDark),
+                const SizedBox(height: 20),
+                _buildDisclaimer(theme, isDark),
+                const SizedBox(height: 12),
               ],
             ),
           ),
@@ -851,7 +825,7 @@ $text
     final gen = ++_neighbourGen;
     final d = _detail;
     if (d == null) return;
-    final repo = widget.repository ?? SectionRepository();
+    final repo = _repository;
     Future<dynamic> chapterOf(dynamic n) async {
       if (n == null) return null;
       try {
@@ -881,6 +855,8 @@ $text
         builder: (_) => SectionDetailScreen(
           sectionNumber: entry.number,
           act: act,
+          minSectionNumber: 1,
+          maxSectionNumber: LawMetadata.forAct(act).totalSections,
           repository: (widget.repository ?? SectionRepository()).withAct(act),
           bookmarkController: widget.bookmarkController,
           historyController: widget.historyController,
@@ -898,6 +874,145 @@ $text
     return t.isEmpty ? h.trim() : t;
   }
 
+  /// Bold first line of the reading surface ("103. Punishment for murder.").
+  /// Skipped when the stored text already starts with the section number.
+  String? _surfaceTitle() {
+    final text = _getDisplayText();
+    final num = _currentSectionNumber.toString();
+    if (RegExp('^\\s*${RegExp.escape(num)}\\.').hasMatch(text)) return null;
+    final h = _displayHeading(_getDisplayHeading());
+    if (h.isEmpty) return null;
+    return '$num. $h.';
+  }
+
+  Widget _buildLanguagePills(bool isDark) {
+    final gold = isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold;
+    final line = isDark ? AppColors.darkBorder : AppColors.champagneBorder;
+    Widget pill(String code, String label) {
+      final on = _currentLanguage == code;
+      return GestureDetector(
+        key: Key('language_pill_$code'),
+        onTap: _isLoading ? null : () => _onLanguageChanged(code),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeInOutCubic,
+          width: 92,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: on
+                ? gold
+                : (isDark ? AppColors.darkSurface : AppColors.lightSurface),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: on ? gold : line),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+              color: on
+                  ? (isDark ? AppColors.darkBackground : AppColors.legalNavy)
+                  : (isDark ? AppColors.darkTextPrimary : AppColors.legalNavy),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        pill('en', 'English'),
+        const SizedBox(height: 6),
+        pill('te', 'తెలుగు'),
+      ],
+    );
+  }
+
+  Widget _buildIpcPanel(bool isDark, BnsSectionDetail detail) {
+    final act = (widget.act ?? 'bns').toLowerCase();
+    final refs = detail.relatedIpcSections
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final law = LawMetadata.forAct(act).replacedAct;
+    final gold = isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold;
+    final line = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    return Container(
+      key: const Key('section_related_ipc_card'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: line),
+          bottom: BorderSide(color: line),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            act == 'bns' ? 'RELATED IPC REFERENCE' : 'RELATED REFERENCE',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1,
+              color: gold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            key: const Key('section_related_ipc_value'),
+            '$law · ${refs.length == 1 ? 'Section' : 'Sections'} ${refs.join(', ')}',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: isDark ? AppColors.darkTextPrimary : AppColors.legalNavy,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReadingSurface(ThemeData theme, bool isDark) {
+    return Container(
+      key: const Key('section_reading_surface'),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+        ),
+      ),
+      child: SelectionArea(
+        child: _StatuteText(
+          title: _surfaceTitle(),
+          text: _getDisplayText(),
+          isDark: isDark,
+          isTelugu: _currentLanguage == 'te',
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDisclaimer(ThemeData theme, bool isDark) {
+    return Text(
+      'Statutory text is based on the original source document used by '
+      'Nyaya Mitra. The Telugu translation has been independently prepared by '
+      'Nyaya Mitra. Reasonable care has been taken, but translation '
+      'discrepancies or errors may occur. For authoritative interpretation, '
+      'refer to the official statutory publication.',
+      key: const Key('section_disclaimer'),
+      style: theme.textTheme.bodySmall?.copyWith(
+        height: 1.6,
+        color: isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary,
+      ),
+    );
+  }
+
   Widget _buildIdentityBlock(ThemeData theme, bool isDark) {
     final act = (widget.act ?? 'bns').toLowerCase();
     final law = LawMetadata.forAct(act);
@@ -907,13 +1022,13 @@ $text
         : AppColors.lightTextSecondary;
     final gold = isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold;
     final d = _detail;
-    final heading = d == null ? '' : _displayHeading(d.headingEn);
+    final heading = d == null ? '' : _displayHeading(_getDisplayHeading());
     final chapter = d?.chapterNumber == null
         ? null
         : 'Chapter ${d!.chapterNumber}'
               '${(d.chapterHeadingEn ?? '').trim().isEmpty ? '' : ' · ${d.chapterHeadingEn!.trim()}'}';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -963,11 +1078,7 @@ $text
             ),
           ),
           const SizedBox(width: 12),
-          LanguageSelector(
-            currentLanguage: _currentLanguage,
-            isLoading: _isLoading,
-            onLanguageChanged: _onLanguageChanged,
-          ),
+          _buildLanguagePills(isDark),
         ],
       ),
     );
@@ -1428,6 +1539,115 @@ $text
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Statutory text with hanging sub-section numbers. The wording is shown
+/// exactly as stored; only the layout (indent and number column) is added.
+class _StatuteText extends StatelessWidget {
+  const _StatuteText({
+    this.title,
+    required this.text,
+    required this.isDark,
+    required this.isTelugu,
+  });
+
+  final String? title;
+  final String text;
+  final bool isDark;
+  final bool isTelugu;
+
+  static final _clause = RegExp(
+    r'^\s*\(([0-9]+[A-Za-z]?|[a-z]{1,4}|[A-Z])\)\s*(.*)$',
+  );
+  static final _lead = RegExp(
+    r'^(.*?[\u2014\u2013]+)\s*\(([0-9]+[A-Za-z]?)\)\s*(.*)$',
+  );
+  static final _roman = RegExp(r'^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$');
+
+  int _level(String n) {
+    if (RegExp(r'^[0-9]').hasMatch(n)) return 0;
+    if (_roman.hasMatch(n)) return 2;
+    return 1;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
+    final gold = isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold;
+    final base =
+        theme.textTheme.bodyLarge?.copyWith(
+          fontSize: 17,
+          height: isTelugu ? 1.9 : 1.75,
+          color: ink,
+        ) ??
+        TextStyle(fontSize: 17, height: 1.75, color: ink);
+    final numStyle = base.copyWith(fontWeight: FontWeight.w700, color: gold);
+
+    Widget clause(String n, String body) {
+      final lvl = _level(n);
+      return Padding(
+        padding: EdgeInsets.only(top: 10, left: lvl * 22.0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: 34, child: Text('($n)', style: numStyle)),
+            Expanded(child: Text(body, style: base)),
+          ],
+        ),
+      );
+    }
+
+    final children = <Widget>[];
+    if (title != null) {
+      children.add(
+        Text(title!, style: base.copyWith(fontWeight: FontWeight.w700)),
+      );
+    }
+    for (final raw in text.split(RegExp(r'\r?\n'))) {
+      final line = raw.trimRight();
+      if (line.trim().isEmpty) {
+        children.add(const SizedBox(height: 8));
+        continue;
+      }
+      final lead = _lead.firstMatch(line);
+      if (lead != null) {
+        children.add(
+          Text(
+            lead.group(1)!,
+            style: base.copyWith(fontWeight: FontWeight.w700),
+          ),
+        );
+        children.add(clause(lead.group(2)!, lead.group(3)!));
+        continue;
+      }
+      final c = _clause.firstMatch(line);
+      if (c != null) {
+        children.add(clause(c.group(1)!, c.group(2)!));
+        continue;
+      }
+      final lower = line.trimLeft();
+      final emphasised =
+          lower.startsWith('Explanation') ||
+          lower.startsWith('Illustration') ||
+          lower.startsWith('Provided');
+      children.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Text(
+            line,
+            style: emphasised
+                ? base.copyWith(fontWeight: FontWeight.w600)
+                : base,
+          ),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
     );
   }
 }

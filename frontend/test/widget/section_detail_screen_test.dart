@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/features/sections/screens/section_detail_screen.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/features/sections/navigation/section_nav.dart';
+import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 
 void main() {
   group('SectionDetailScreen Widget Tests', () {
@@ -67,8 +68,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify title & content
-      expect(find.text('BNS Section 1'), findsOneWidget);
-      expect(find.text('Short title and commencement'), findsOneWidget);
+      expect(find.text('SECTION 1'), findsOneWidget);
+      expect(find.text('Short title and commencement'), findsWidgets);
       expect(
         find.text('Complete legal text of provision 1 with full sub-clauses.'),
         findsOneWidget,
@@ -227,7 +228,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify English text is shown
-        expect(find.text('Taking gift to screen offender'), findsOneWidget);
+        expect(find.text('Taking gift to screen offender'), findsWidgets);
         expect(
           find.text('Whoever accepts any gratification...'),
           findsOneWidget,
@@ -384,39 +385,35 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify initial Section 42
-        expect(find.text('BNS Section 42'), findsOneWidget);
-        expect(find.text('Heading for Section 42'), findsOneWidget);
-        expect(find.text('Previous (Section 41)'), findsOneWidget);
-        expect(find.text('Next (Section 43)'), findsOneWidget);
+        expect(find.text('SECTION 42'), findsOneWidget);
+        expect(find.text('Heading for Section 42'), findsWidgets);
+        expect(find.text('Previous'), findsOneWidget);
+        expect(find.text('Next'), findsOneWidget);
 
         // Tap Previous (Section 41)
-        await tester.tap(find.byKey(const Key('previous_section_button')));
+        await tester.tap(find.text('Previous'));
         await tester.pumpAndSettle();
 
         // Verify navigated to Section 41
-        expect(find.text('BNS Section 41'), findsOneWidget);
-        expect(find.text('Heading for Section 41'), findsOneWidget);
+        expect(find.text('SECTION 41'), findsOneWidget);
+        expect(find.text('Heading for Section 41'), findsWidgets);
         expect(find.text('Text content of Section 41...'), findsOneWidget);
-        expect(find.text('Previous (Section 40)'), findsOneWidget);
-        expect(find.text('Next (Section 42)'), findsOneWidget);
         expect(requestedUrls, contains('/sections/41'));
 
         // Tap Next (Section 42)
-        await tester.tap(find.byKey(const Key('next_section_button')));
+        await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
 
-        expect(find.text('BNS Section 42'), findsOneWidget);
+        expect(find.text('SECTION 42'), findsOneWidget);
 
         // Tap Next (Section 43)
-        await tester.tap(find.byKey(const Key('next_section_button')));
+        await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
 
         // Verify navigated to Section 43
-        expect(find.text('BNS Section 43'), findsOneWidget);
-        expect(find.text('Heading for Section 43'), findsOneWidget);
+        expect(find.text('SECTION 43'), findsOneWidget);
+        expect(find.text('Heading for Section 43'), findsWidgets);
         expect(find.text('Text content of Section 43...'), findsOneWidget);
-        expect(find.text('Previous (Section 42)'), findsOneWidget);
-        expect(find.text('Next (Section 44)'), findsOneWidget);
         expect(requestedUrls, contains('/sections/43'));
       },
     );
@@ -488,17 +485,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final prevButtonSection1 = tester.widget<OutlinedButton>(
-          find.byKey(const Key('previous_section_button')),
+        final navSection1 = tester.widget<SectionNavButtons>(
+          find.byKey(const Key('section_nav_buttons')),
         );
-        final nextButtonSection1 = tester.widget<OutlinedButton>(
-          find.byKey(const Key('next_section_button')),
-        );
-
-        expect(prevButtonSection1.onPressed, isNull);
-        expect(nextButtonSection1.onPressed, isNotNull);
-        expect(find.text('Previous'), findsOneWidget);
-        expect(find.text('Next (Section 2)'), findsOneWidget);
+        expect(navSection1.tones.previous, NavTone.disabled);
+        expect(navSection1.onPrevious, isNull);
+        expect(navSection1.tones.next, NavTone.normal);
+        expect(navSection1.onNext, isNotNull);
 
         // Test Section 358
         await tester.pumpWidget(
@@ -511,17 +504,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final prevButtonSection358 = tester.widget<OutlinedButton>(
-          find.byKey(const Key('previous_section_button')),
+        final navSection358 = tester.widget<SectionNavButtons>(
+          find.byKey(const Key('section_nav_buttons')),
         );
-        final nextButtonSection358 = tester.widget<OutlinedButton>(
-          find.byKey(const Key('next_section_button')),
-        );
-
-        expect(prevButtonSection358.onPressed, isNotNull);
-        expect(nextButtonSection358.onPressed, isNull);
-        expect(find.text('Previous (Section 357)'), findsOneWidget);
-        expect(find.text('Next'), findsOneWidget);
+        expect(navSection358.tones.previous, NavTone.normal);
+        expect(navSection358.onPrevious, isNotNull);
+        expect(navSection358.tones.next, NavTone.disabled);
+        expect(navSection358.onNext, isNull);
       },
     );
 
@@ -624,11 +613,11 @@ void main() {
         expect(find.text('సెక్షన్ 10 తెలుగు'), findsOneWidget);
 
         // Tap Next (Section 11) while Telugu is selected
-        await tester.tap(find.byKey(const Key('next_section_button')));
+        await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
 
         // Section 11 has untranslated Telugu: verify fallback UI is shown
-        expect(find.text('BNS Section 11'), findsOneWidget);
+        expect(find.text('SECTION 11'), findsOneWidget);
         expect(
           find.text(
             'Telugu translation is not yet available for this section.',
@@ -641,7 +630,7 @@ void main() {
         await tester.tap(find.text('View English Provision'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Section 11 English'), findsOneWidget);
+        expect(find.text('Section 11 English'), findsWidgets);
         expect(find.text('Text 11 English'), findsOneWidget);
       },
     );
@@ -720,7 +709,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Next (Section 21) -> Fails on attempt 1
-      await tester.tap(find.byKey(const Key('next_section_button')));
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       // Verify error view with Retry button
@@ -732,8 +721,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify Section 21 successfully recovered
-      expect(find.text('BNS Section 21'), findsOneWidget);
-      expect(find.text('Section 21 Recovered'), findsOneWidget);
+      expect(find.text('SECTION 21'), findsOneWidget);
+      expect(find.text('Section 21 Recovered'), findsWidgets);
       expect(find.text('Text 21 Recovered'), findsOneWidget);
     });
 
@@ -825,8 +814,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Section 51 should be rendered now
-        expect(find.text('BNS Section 51'), findsOneWidget);
-        expect(find.text('Section 51 Heading'), findsOneWidget);
+        expect(find.text('SECTION 51'), findsOneWidget);
+        expect(find.text('Section 51 Heading'), findsWidgets);
 
         // 3. Now complete the delayed response for Section 49
         slowCompleter.complete(
@@ -846,8 +835,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify that Section 51 is STILL displayed and stale Section 49 was dropped
-        expect(find.text('BNS Section 51'), findsOneWidget);
-        expect(find.text('Section 51 Heading'), findsOneWidget);
+        expect(find.text('SECTION 51'), findsOneWidget);
+        expect(find.text('Section 51 Heading'), findsWidgets);
         expect(find.text('Stale Section 49 Heading'), findsNothing);
       },
     );
