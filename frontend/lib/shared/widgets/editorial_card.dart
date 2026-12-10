@@ -33,11 +33,15 @@ class EditorialCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final resolvedBg =
-        backgroundColor ?? (isDark ? AppColors.darkSurface : AppColors.lightSurface);
+        backgroundColor ??
+        (isDark ? AppColors.darkSurface : AppColors.lightSurface);
     final resolvedBorder =
-        borderColor ?? (isDark ? AppColors.darkBorder : AppColors.subtleOutlineLight);
+        borderColor ??
+        (isDark ? AppColors.darkBorder : AppColors.subtleOutlineLight);
 
-    Widget content = padding != null ? Padding(padding: padding!, child: child) : child;
+    Widget content = padding != null
+        ? Padding(padding: padding!, child: child)
+        : child;
 
     if (leftAccentColor != null) {
       content = IntrinsicHeight(

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI(title="LexIndia-AI API")
+app = FastAPI(title="Nyaya Mitra API")
 
 # Allow requests from local development origins (Flutter web runs on localhost/192.168.29.180)
 app.add_middleware(
@@ -21,6 +21,6 @@ app.include_router(chapter_router)
 @app.get("/")
 def home():
     return {
-        "message": "LexIndia-AI backend is running",
+        "message": "Nyaya Mitra backend is running",
         "status": "success"
     }

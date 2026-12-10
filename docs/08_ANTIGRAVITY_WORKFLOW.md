@@ -1,4 +1,4 @@
-# LexIndia-AI --- Antigravity Workflow
+# Nyaya Mitra --- Antigravity Workflow
 
 ## Purpose
 

@@ -1,3 +1,7 @@
+import '../models/law_metadata.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/settings/reading_prefs.dart';
+import '../navigation/section_nav.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/language/language_controller.dart';
@@ -27,6 +31,10 @@ class SectionDetailScreen extends StatefulWidget {
   final int maxSectionNumber;
   final String? act;
 
+  /// Saved provisions in Bookmarks order. When set, Previous and Next walk
+  /// this list only (and may cross from one law to another).
+  final List<({String act, dynamic number})>? bookmarkSequence;
+
   const SectionDetailScreen({
     super.key,
     required this.sectionNumber,
@@ -38,6 +46,7 @@ class SectionDetailScreen extends StatefulWidget {
     this.minSectionNumber = 1,
     this.maxSectionNumber = 358,
     this.act,
+    this.bookmarkSequence,
   });
 
   @override
@@ -70,6 +79,7 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
   @override
   void initState() {
     super.initState();
+    ReadingPrefs.load();
     _currentSectionNumber = widget.sectionNumber;
     _currentLanguage =
         widget.initialLanguage ??
@@ -211,6 +221,8 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
         _currentSectionNumber = sectionNumber;
         _pendingSectionNumber = null;
         _detail = detail;
+        _prevChapter = null;
+        _nextChapter = null;
         _languageSection = langSection;
         _isLoading = false;
         _errorMessage = null;
@@ -218,6 +230,7 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
 
       // Record viewing history for successfully loaded section
       _recordHistoryVisit(detail);
+      _loadNeighbourChapters();
 
       // Reset scroll position to top of new section
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -478,7 +491,6 @@ $text
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('$actPrefix Section $_currentSectionNumber'),
         actions: [
           IconButton(
             key: const Key('bookmark_action_button'),
@@ -503,8 +515,32 @@ $text
           ),
         ],
       ),
-      body: _buildBody(theme, isDark),
-      bottomNavigationBar: _buildBottomNavigation(theme, isDark),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+          border: Border(
+            top: BorderSide(
+              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+            ),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+            child: _buildBottomNavigation(theme, isDark),
+          ),
+        ),
+      ),
+      body: ValueListenableBuilder<double>(
+        valueListenable: ReadingPrefs.scale,
+        builder: (context, scale, _) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(scale)),
+          child: _buildBody(theme, isDark),
+        ),
+      ),
     );
   }
 
@@ -530,37 +566,7 @@ $text
 
     return Column(
       children: [
-        // Top Toolbar: Language Selector
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-            border: Border(
-              bottom: BorderSide(
-                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-              ),
-            ),
-          ),
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Text(
-                'Select Language:',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              LanguageSelector(
-                currentLanguage: _currentLanguage,
-                isLoading: _isLoading,
-                onLanguageChanged: _onLanguageChanged,
-              ),
-            ],
-          ),
-        ),
+        _buildIdentityBlock(theme, isDark),
 
         // Main Provision Body
         Expanded(
@@ -570,10 +576,6 @@ $text
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Statutory Navigation Breadcrumb
-                _buildBreadcrumb(theme, isDark),
-                const SizedBox(height: 14),
-
                 // Untranslated Telugu Notice
                 if (isUntranslatedTelugu) ...[
                   _buildUntranslatedNotice(theme, isDark),
@@ -644,9 +646,7 @@ $text
 
                 // Structured IPC references, New Provision badge, and Keywords
                 if (_detail != null &&
-                    (_detail!.hasRelatedIpc ||
-                        _detail!.isNewProvision ||
-                        _detail!.keywords.isNotEmpty)) ...[
+                    (_detail!.hasRelatedIpc || _detail!.isNewProvision)) ...[
                   const SizedBox(height: 22),
                   _buildStatutoryMetadataSection(theme, isDark, _detail!),
                 ],
@@ -740,7 +740,13 @@ $text
     );
   }
 
+  NavTones? _lastTones;
+
   Widget _buildBottomNavigation(ThemeData theme, bool isDark) {
+    // While a section loads, keep the previous colours (not red) and block taps.
+    if (_isLoading && _lastTones != null) {
+      return SectionNavButtons(tones: _lastTones!);
+    }
     final int? currentNum = _currentSectionNumber is int
         ? _currentSectionNumber as int
         : int.tryParse(_currentSectionNumber.toString());
@@ -786,85 +792,183 @@ $text
         ? 'BSA'
         : 'BNS';
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-        border: Border(
-          top: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-          ),
+    final seq = widget.bookmarkSequence;
+    if (seq != null) {
+      final cur = (widget.act ?? 'bns').toLowerCase();
+      final i = seq.indexWhere(
+        (e) =>
+            e.act.toLowerCase() == cur &&
+            e.number.toString() == _currentSectionNumber.toString(),
+      );
+      final prev = i > 0 ? seq[i - 1] : null;
+      final next = (i >= 0 && i < seq.length - 1) ? seq[i + 1] : null;
+      final ready = !_isLoading && _detail != null;
+      final seqTones = computeNavTones(
+        hasPrevious: ready && prev != null,
+        hasNext: ready && next != null,
+        previousCrosses: prev != null && prev.act.toLowerCase() != cur,
+        nextCrosses: next != null && next.act.toLowerCase() != cur,
+      );
+      if (ready) _lastTones = seqTones;
+      return SectionNavButtons(
+        key: const Key('section_nav_buttons'),
+        tones: seqTones,
+        onPrevious: ready && prev != null
+            ? () => _openSequenceEntry(prev, cur)
+            : null,
+        onNext: ready && next != null
+            ? () => _openSequenceEntry(next, cur)
+            : null,
+      );
+    }
+    final curChapter = _detail?.chapterNumber?.toString();
+    final tones = computeNavTones(
+      hasPrevious: canGoPrevious,
+      hasNext: canGoNext,
+      previousCrosses:
+          canGoPrevious &&
+          _prevChapter != null &&
+          _prevChapter.toString() != curChapter,
+      nextCrosses:
+          canGoNext &&
+          _nextChapter != null &&
+          _nextChapter.toString() != curChapter,
+    );
+    if (_detail != null && !_isLoading) _lastTones = tones;
+    return SectionNavButtons(
+      key: const Key('section_nav_buttons'),
+      tones: tones,
+      onPrevious: canGoPrevious ? () => _navigateToSection(prevSection) : null,
+      onNext: canGoNext ? () => _navigateToSection(nextSection) : null,
+    );
+  }
+
+  dynamic _prevChapter;
+  dynamic _nextChapter;
+  int _neighbourGen = 0;
+
+  Future<void> _loadNeighbourChapters() async {
+    final gen = ++_neighbourGen;
+    final d = _detail;
+    if (d == null) return;
+    final repo = widget.repository ?? SectionRepository();
+    Future<dynamic> chapterOf(dynamic n) async {
+      if (n == null) return null;
+      try {
+        return (await repo.getSectionDetail(n)).chapterNumber;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    final p = await chapterOf(d.previousSectionNumber);
+    final n = await chapterOf(d.nextSectionNumber);
+    if (!mounted || gen != _neighbourGen) return;
+    setState(() {
+      _prevChapter = p;
+      _nextChapter = n;
+    });
+  }
+
+  void _openSequenceEntry(({String act, dynamic number}) entry, String cur) {
+    final act = entry.act.toLowerCase();
+    if (act == cur) {
+      _fetchSectionData(entry.number);
+      return;
+    }
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => SectionDetailScreen(
+          sectionNumber: entry.number,
+          act: act,
+          repository: (widget.repository ?? SectionRepository()).withAct(act),
+          bookmarkController: widget.bookmarkController,
+          historyController: widget.historyController,
+          languageController: widget.languageController,
+          bookmarkSequence: widget.bookmarkSequence,
         ),
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            children: [
-              // Previous Section Button
-              Expanded(
-                child: Tooltip(
-                  message: canGoPrevious
-                      ? 'Go to previous section $actLabel Section $prevSection'
-                      : 'No previous section',
-                  child: OutlinedButton.icon(
-                    key: const Key('previous_section_button'),
-                    onPressed: canGoPrevious && prevSection != null
-                        ? () => _navigateToSection(prevSection)
-                        : null,
-                    icon: const Icon(Icons.arrow_back, size: 16),
-                    label: Text(
-                      canGoPrevious
-                          ? 'Previous (Section $prevSection)'
-                          : 'Previous',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
+    );
+  }
+
+  String _displayHeading(String h) {
+    final m = RegExp(r'[.\s]*[—–]').firstMatch(h);
+    var t = (m == null ? h : h.substring(0, m.start)).trim();
+    if (t.endsWith('.')) t = t.substring(0, t.length - 1);
+    return t.isEmpty ? h.trim() : t;
+  }
+
+  Widget _buildIdentityBlock(ThemeData theme, bool isDark) {
+    final act = (widget.act ?? 'bns').toLowerCase();
+    final law = LawMetadata.forAct(act);
+    final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
+    final sub = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+    final gold = isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold;
+    final d = _detail;
+    final heading = d == null ? '' : _displayHeading(d.headingEn);
+    final chapter = d?.chapterNumber == null
+        ? null
+        : 'Chapter ${d!.chapterNumber}'
+              '${(d.chapterHeadingEn ?? '').trim().isEmpty ? '' : ' · ${d.chapterHeadingEn!.trim()}'}';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  law.officialTitle,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: sub,
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              // Next Section Button
-              Expanded(
-                child: Tooltip(
-                  message: canGoNext
-                      ? 'Go to next section $actLabel Section $nextSection'
-                      : 'No next section',
-                  child: OutlinedButton.icon(
-                    key: const Key('next_section_button'),
-                    onPressed: canGoNext && nextSection != null
-                        ? () => _navigateToSection(nextSection)
-                        : null,
-                    icon: const Icon(Icons.arrow_forward, size: 16),
-                    label: Text(
-                      canGoNext ? 'Next (Section $nextSection)' : 'Next',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
+                const SizedBox(height: 12),
+                Text(
+                  'SECTION $_currentSectionNumber',
+                  key: const Key('section_identity_number'),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1,
+                    color: gold,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 6),
+                Text(
+                  heading,
+                  key: const Key('section_identity_heading'),
+                  style: TextStyle(
+                    fontFamily: AppTypography.displaySerifFamily,
+                    fontSize: 26,
+                    height: 1.15,
+                    fontWeight: FontWeight.w900,
+                    color: ink,
+                  ),
+                ),
+                if (chapter != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    chapter,
+                    style: TextStyle(fontSize: 13, height: 1.5, color: sub),
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: 12),
+          LanguageSelector(
+            currentLanguage: _currentLanguage,
+            isLoading: _isLoading,
+            onLanguageChanged: _onLanguageChanged,
+          ),
+        ],
       ),
     );
   }
@@ -1115,7 +1219,7 @@ $text
               ],
             ),
           ),
-        if (detail.keywords.isNotEmpty) ...[
+        if (false) ...[
           if (detail.hasRelatedIpc || detail.isNewProvision)
             const SizedBox(height: 12),
           Container(

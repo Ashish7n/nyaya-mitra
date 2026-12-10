@@ -7,11 +7,7 @@ class LawCard extends StatelessWidget {
   final LawMetadata law;
   final VoidCallback onTap;
 
-  const LawCard({
-    super.key,
-    required this.law,
-    required this.onTap,
-  });
+  const LawCard({super.key, required this.law, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -115,4 +111,3 @@ class LawCard extends StatelessWidget {
     );
   }
 }
-

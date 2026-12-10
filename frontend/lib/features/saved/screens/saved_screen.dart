@@ -1,3 +1,4 @@
+import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import '../../../core/language/language_controller.dart';
 import '../../../core/theme/app_colors.dart';
@@ -8,6 +9,7 @@ import '../../../shared/widgets/error_view.dart';
 import '../../bookmarks/controllers/bookmark_controller.dart';
 import '../../bookmarks/models/bookmarked_section.dart';
 import '../../browse/screens/explore_laws_screen.dart';
+import '../../sections/models/law_metadata.dart';
 import '../../history/controllers/history_controller.dart';
 import '../../sections/screens/section_detail_screen.dart';
 import '../../sections/services/section_repository.dart';
@@ -133,6 +135,22 @@ class _SavedScreenState extends State<SavedScreen> {
     }
   }
 
+  List<({String act, dynamic number})> _bookmarkSequence() {
+    int n(dynamic v) => int.tryParse(v.toString()) ?? 0;
+    final out = <({String act, dynamic number})>[];
+    for (final act in const ['bns', 'bnss', 'bsa']) {
+      final items =
+          _bookmarkController.bookmarks
+              .where((b) => b.actCode.trim().toLowerCase() == act)
+              .toList()
+            ..sort((a, b) => n(a.sectionNumber).compareTo(n(b.sectionNumber)));
+      for (final b in items) {
+        out.add((act: act, number: b.sectionNumber));
+      }
+    }
+    return out;
+  }
+
   void _openSectionDetail(BookmarkedSection bookmark) {
     final actCode = bookmark.actCode.trim().toLowerCase();
     Navigator.of(context).push(
@@ -144,6 +162,7 @@ class _SavedScreenState extends State<SavedScreen> {
           bookmarkController: _bookmarkController,
           historyController: widget.historyController,
           languageController: widget.languageController,
+          bookmarkSequence: _bookmarkSequence(),
         ),
       ),
     );
@@ -426,7 +445,11 @@ class _SavedScreenState extends State<SavedScreen> {
     if (_bookmarkController.isLoading && !_bookmarkController.isInitialized) {
       return const SingleChildScrollView(
         padding: EdgeInsets.only(top: 10, bottom: 24),
-        child: EditorialSkeletonList(itemCount: 4, compact: true),
+        child: EditorialSkeletonList(
+          itemCount: 4,
+          compact: true,
+          showBook: true,
+        ),
       );
     }
 
@@ -478,10 +501,9 @@ class _SavedScreenState extends State<SavedScreen> {
       key: Key('bookmarks_group_$actCode'),
       margin: EdgeInsets.only(bottom: isLastGroup ? 0 : 14),
       borderRadius: 14,
-      backgroundColor: isDark
-          ? AppColors.darkSurface
-          : AppColors.editorialPanelFooter,
-      borderColor: isDark ? AppColors.darkBorder : AppColors.subtleOutlineLight,
+      backgroundColor: Colors.transparent,
+      borderWidth: 0,
+      boxShadow: const [],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -500,28 +522,51 @@ class _SavedScreenState extends State<SavedScreen> {
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 11, 12, 11),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: isDark
-                      ? [AppColors.darkSurfaceVariant, AppColors.darkSurface]
-                      : [AppColors.legalNavyDeep, AppColors.legalNavyElevated],
+                border: Border(
+                  bottom: BorderSide(
+                    color: isDark ? AppColors.darkBorder : AppColors.legalNavy,
+                    width: 2,
+                  ),
                 ),
               ),
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      label,
-                      style: const TextStyle(
-                        fontFamily: AppTypography.displaySerifFamily,
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.4,
-                        color: AppColors.white,
-                        fontFamilyFallback:
-                            AppTypography.editorialSerifFallbacks,
-                      ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontFamily: AppTypography.displaySerifFamily,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            color: isDark
+                                ? AppColors.darkTextPrimary
+                                : AppColors.legalNavy,
+                            fontFamilyFallback:
+                                AppTypography.editorialSerifFallbacks,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Text(
+                            LawMetadata.forAct(actCode).officialTitle
+                                .replaceFirst('Bharatiya ', '')
+                                .split(',')
+                                .first,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.lightTextSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   Container(
@@ -550,9 +595,11 @@ class _SavedScreenState extends State<SavedScreen> {
                     turns: isExpanded ? 0.0 : 0.5,
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
-                    child: const Icon(
+                    child: Icon(
                       Icons.keyboard_arrow_up_rounded,
-                      color: AppColors.white,
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.legalNavy,
                       size: 22,
                     ),
                   ),
@@ -605,62 +652,57 @@ class _SavedScreenState extends State<SavedScreen> {
       key: Key('saved_card_${bookmark.actCode}_${bookmark.sectionNumber}'),
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(12, 11, 6, 11),
-      borderRadius: 11,
+      borderRadius: 8,
       borderWidth: 0.85,
       onTap: () => _openSectionDetail(bookmark),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Warm Cream-Gold Left Law Abbreviation Box
-          Container(
-            constraints: const BoxConstraints(minWidth: 50, minHeight: 42),
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-            decoration: BoxDecoration(
-              gradient: isDark ? null : AppColors.warmSandGradient,
-              color: isDark ? AppColors.champagneTintDark : null,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Center(
-              child: Text(
-                actPrefix,
-                style: TextStyle(
-                  fontFamily: AppTypography.bodySerifFamily,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.3,
-                  color: isDark
-                      ? AppColors.antiqueGoldLight
-                      : AppColors.legalNavy,
-                  fontFamilyFallback: AppTypography.editorialSerifFallbacks,
-                ),
+          SizedBox(
+            width: 48,
+            child: Text(
+              bookmark.sectionNumber.toString(),
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: AppTypography.displaySerifFamily,
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+                height: 1.0,
+                fontFeatures: const [FontFeature.tabularFigures()],
+                color: isDark
+                    ? AppColors.antiqueGoldLight
+                    : AppColors.antiqueGold,
               ),
             ),
           ),
-          const SizedBox(width: 12),
 
-          // Section Title + English Description
+          const SizedBox(width: 6),
+
+          // English heading + law label
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Section ${bookmark.sectionNumber}',
-                  style: AppTypography.editorialSerifHeading(
-                    context,
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
+                  headingText,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
                     color: isDark
                         ? AppColors.darkTextPrimary
                         : AppColors.legalNavy,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Text(
-                  headingText,
+                  actPrefix,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: 12.6,
+                    fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    height: 1.32,
                     color: isDark
                         ? AppColors.darkTextSecondary
                         : AppColors.lightTextSecondary,
@@ -697,148 +739,116 @@ class _SavedScreenState extends State<SavedScreen> {
     ThemeData theme,
     bool isDark,
   ) {
+    final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
-        child: EditorialCard(
-          padding: const EdgeInsets.fromLTRB(24, 30, 24, 28),
-          borderRadius: 16,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Open Book Illustration with Decorative Gold Sparkles
-              SizedBox(
-                width: 112,
-                height: 62,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Positioned(
-                      left: 14,
-                      top: 10,
-                      child: Icon(
-                        Icons.auto_awesome,
-                        size: 16,
-                        color: isDark
-                            ? AppColors.antiqueGoldLight
-                            : AppColors.champagneGoldBright,
-                      ),
-                    ),
-                    Positioned(
-                      right: 12,
-                      top: 6,
-                      child: Icon(
-                        Icons.auto_awesome,
-                        size: 18,
-                        color: isDark
-                            ? AppColors.antiqueGoldLight
-                            : AppColors.champagneGoldSolid,
-                      ),
-                    ),
-                    Positioned(
-                      right: 6,
-                      bottom: 12,
-                      child: Icon(
-                        Icons.star_rounded,
-                        size: 11,
-                        color: isDark
-                            ? AppColors.antiqueGoldLight
-                            : AppColors.champagneGoldBright,
-                      ),
-                    ),
-                    Icon(
-                      Icons.menu_book_outlined,
-                      size: 46,
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.legalNavy,
-                    ),
-                  ],
-                ),
+        padding: const EdgeInsets.fromLTRB(32, 12, 32, 40),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CustomPaint(
+              size: const Size(150, 100),
+              painter: _OpenBookPainter(
+                ink: ink,
+                gold: isDark
+                    ? AppColors.antiqueGoldLight
+                    : AppColors.antiqueGold,
               ),
-              const SizedBox(height: 14),
-              Text(
-                'No bookmarks yet!',
-                textAlign: TextAlign.center,
-                style: AppTypography.legislationHeadline(
-                  context,
-                  color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.legalNavy,
-                ).copyWith(fontSize: 19.5),
+            ),
+            const SizedBox(height: 28),
+            Text(
+              'No bookmarks yet!',
+              textAlign: TextAlign.center,
+              style: AppTypography.legislationHeadline(
+                context,
+                color: ink,
+              ).copyWith(fontSize: 24, fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Save a section and it will appear here, grouped by law.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 14,
+                height: 1.7,
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : AppColors.lightTextSecondary,
               ),
-              const SizedBox(height: 8),
-              Text(
-                'Explore laws and save important sections for quick access.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontSize: 13.5,
-                  height: 1.4,
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary,
-                ),
-              ),
-              const SizedBox(height: 22),
-
-              // Prominent Gold Gradient "Explore Laws ->" Action
-              Container(
-                decoration: BoxDecoration(
-                  gradient: AppColors.richGoldGradient,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x38966924),
-                      blurRadius: 12,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    key: const Key('bookmarks_explore_laws_cta'),
-                    borderRadius: BorderRadius.circular(24),
-                    onTap: _navigateToExplore,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 22,
-                        vertical: 13,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              'Explore Laws',
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: AppTypography.bodySerifFamily,
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.2,
-                                color: AppColors.white,
-                                fontFamilyFallback:
-                                    AppTypography.editorialSerifFallbacks,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 8),
-                          Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 18,
-                            color: AppColors.white,
-                          ),
-                        ],
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: Material(
+                color: isDark
+                    ? AppColors.antiqueGoldLight
+                    : AppColors.antiqueGold,
+                borderRadius: BorderRadius.circular(8),
+                child: InkWell(
+                  key: const Key('bookmarks_explore_laws_cta'),
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: _navigateToExplore,
+                  child: const Center(
+                    child: Text(
+                      'Explore Laws',
+                      style: TextStyle(
+                        fontFamily: AppTypography.displaySerifFamily,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.legalNavy,
                       ),
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _OpenBookPainter extends CustomPainter {
+  const _OpenBookPainter({required this.ink, required this.gold});
+  final Color ink;
+  final Color gold;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sx = size.width / 150;
+    final sy = size.height / 100;
+    Path scale(Path p) =>
+        p.transform((Matrix4.identity()..scale(sx, sy)).storage);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeJoin = StrokeJoin.round
+      ..color = ink;
+    final book = Path()
+      ..moveTo(75, 22)
+      ..cubicTo(60, 8, 35, 8, 12, 14)
+      ..lineTo(12, 84)
+      ..cubicTo(35, 78, 60, 78, 75, 92)
+      ..cubicTo(90, 78, 115, 78, 138, 84)
+      ..lineTo(138, 14)
+      ..cubicTo(115, 8, 90, 8, 75, 22)
+      ..lineTo(75, 92);
+    canvas.drawPath(scale(book), line);
+    final text = Path()
+      ..moveTo(27, 32)
+      ..cubicTo(40, 30, 52, 32, 62, 37)
+      ..moveTo(27, 48)
+      ..cubicTo(40, 46, 52, 48, 62, 53)
+      ..moveTo(88, 37)
+      ..cubicTo(98, 32, 110, 30, 123, 32)
+      ..moveTo(88, 53)
+      ..cubicTo(98, 48, 110, 46, 123, 48);
+    canvas.drawPath(scale(text), line..color = gold);
+  }
+
+  @override
+  bool shouldRepaint(_OpenBookPainter old) =>
+      old.ink != ink || old.gold != gold;
 }

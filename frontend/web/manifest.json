@@ -1,11 +1,11 @@
 {
-    "name": "LexIndia-AI — BNS Legal Reference",
-    "short_name": "LexIndia-AI",
+    "name": "Nyaya Mitra — BNS Legal Reference",
+    "short_name": "Nyaya Mitra",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#14253F",
     "theme_color": "#14253F",
-    "description": "LexIndia-AI: Reference application for browsing and reading Bharatiya Nyaya Sanhita (BNS) provisions in English and Telugu.",
+    "description": "Nyaya Mitra: Reference application for browsing and reading Bharatiya Nyaya Sanhita (BNS) provisions in English and Telugu.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

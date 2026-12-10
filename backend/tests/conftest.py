@@ -1,5 +1,5 @@
 """
-Pytest configuration for LexIndia-AI backend test suite.
+Pytest configuration for Nyaya Mitra backend test suite.
 
 Ensures backend/ and repository root are on sys.path regardless of
 the working directory from which pytest is executed.

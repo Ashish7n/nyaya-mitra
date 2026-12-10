@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Launcher for running LexIndia-AI on the standard Android Emulator.
+    Launcher for running Nyaya Mitra on the standard Android Emulator.
 
 .DESCRIPTION
     ============================================================================
-    LEXINDIA-AI ANDROID EMULATOR LAUNCHER: NETWORKING GUIDE
+    NYAYA MITRA ANDROID EMULATOR LAUNCHER: NETWORKING GUIDE
     ============================================================================
 
     1. WHY ANDROID EMULATORS USE 10.0.2.2:
@@ -42,7 +42,7 @@ param (
 $emulatorUrl = "http://10.0.2.2:$Port"
 
 Write-Host "==================================================================" -ForegroundColor Cyan
-Write-Host "  LexIndia-AI — Android Emulator Launcher" -ForegroundColor Cyan
+Write-Host "  Nyaya Mitra — Android Emulator Launcher" -ForegroundColor Cyan
 Write-Host "==================================================================" -ForegroundColor Cyan
 Write-Host "  * Target Environment: Android Emulator" -ForegroundColor Gray
 Write-Host "  * Injected Backend URL: $emulatorUrl" -ForegroundColor Cyan

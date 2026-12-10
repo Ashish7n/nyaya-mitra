@@ -1,8 +1,9 @@
+import 'app_motion.dart';
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 
-/// Complete ThemeData configurations for LexIndia-AI.
+/// Complete ThemeData configurations for Nyaya Mitra.
 /// Supports Light theme (default) and Dark theme.
 abstract class AppTheme {
   static ThemeData get lightTheme {
@@ -13,6 +14,7 @@ abstract class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      pageTransitionsTheme: AppMotion.pageTransitions,
       brightness: Brightness.light,
       scaffoldBackgroundColor: AppColors.lightBackground,
       colorScheme: const ColorScheme(
@@ -30,15 +32,16 @@ abstract class AppTheme {
       ),
       textTheme: textTheme,
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.legalNavy,
-        foregroundColor: AppColors.white,
+        backgroundColor: AppColors.lightBackground,
+        foregroundColor: AppColors.legalNavy,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          color: AppColors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.2,
+          fontFamily: 'Inter',
+          color: AppColors.legalNavy,
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
         ),
         iconTheme: IconThemeData(color: AppColors.white),
       ),
@@ -128,6 +131,7 @@ abstract class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      pageTransitionsTheme: AppMotion.pageTransitions,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.darkBackground,
       colorScheme: const ColorScheme(
@@ -145,15 +149,16 @@ abstract class AppTheme {
       ),
       textTheme: textTheme,
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.darkSurface,
+        backgroundColor: AppColors.darkBackground,
         foregroundColor: AppColors.darkTextPrimary,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
+          fontFamily: 'Inter',
           color: AppColors.darkTextPrimary,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.2,
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
         ),
         iconTheme: IconThemeData(color: AppColors.darkTextPrimary),
       ),

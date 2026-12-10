@@ -40,7 +40,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 1. Initial screen should be Home
-      expect(find.text('LexIndia-AI'), findsOneWidget);
+      expect(find.text('Nyaya Mitra'), findsOneWidget);
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(find.text('BHARATIYA NYAYA SANHITA, 2023'), findsOneWidget);
 

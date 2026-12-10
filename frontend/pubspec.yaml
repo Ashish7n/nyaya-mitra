@@ -1,5 +1,5 @@
 name: lexindia_frontend
-description: "LexIndia-AI — Indian legal reference application for Bharatiya Nyaya Sanhita (BNS)."
+description: "Nyaya Mitra — Indian legal reference application for Bharatiya Nyaya Sanhita (BNS)."
 publish_to: 'none'
 version: 0.1.0
 
@@ -23,6 +23,18 @@ flutter:
     - assets/images/indian_parliament.jpg
     - assets/images/emblem_of_india.png
   fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Inter-Black.ttf
+          weight: 900
     - family: PlayfairDisplay
       fonts:
         - asset: assets/fonts/PlayfairDisplay-400.ttf

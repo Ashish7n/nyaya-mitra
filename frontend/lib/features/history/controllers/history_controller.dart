@@ -49,11 +49,12 @@ class HistoryController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   /// Returns the [HistoryItem] for [sectionNumber] within [actCode], or null if absent.
-  HistoryItem? getHistoryItem(covariant dynamic sectionNumber, {String actCode = 'bns'}) {
+  HistoryItem? getHistoryItem(
+    covariant dynamic sectionNumber, {
+    String actCode = 'bns',
+  }) {
     try {
-      return _history.firstWhere(
-        (h) => h.matches(actCode, sectionNumber),
-      );
+      return _history.firstWhere((h) => h.matches(actCode, sectionNumber));
     } catch (_) {
       return null;
     }
@@ -84,7 +85,8 @@ class HistoryController extends ChangeNotifier {
                 final historyItem = HistoryItem.fromJson(item);
                 // Deduplicate by actCode and sectionNumber preserving the first (most recent) occurrence
                 if (!validItems.any(
-                  (h) => h.matches(historyItem.actCode, historyItem.sectionNumber),
+                  (h) =>
+                      h.matches(historyItem.actCode, historyItem.sectionNumber),
                 )) {
                   validItems.add(historyItem);
                   if (validItems.length >= maxHistoryItems) {
@@ -144,9 +146,7 @@ class HistoryController extends ChangeNotifier {
 
     // Optimistically update in-memory state:
     // Remove existing entry for the same act and section if present, then prepend as newest
-    _history.removeWhere(
-      (h) => h.matches(item.actCode, item.sectionNumber),
-    );
+    _history.removeWhere((h) => h.matches(item.actCode, item.sectionNumber));
     _history.insert(0, item);
 
     // Enforce maximum history capacity

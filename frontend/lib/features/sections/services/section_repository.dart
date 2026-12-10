@@ -281,22 +281,24 @@ class SectionRepository {
     final results = await Future.wait([
       withAct('bns')
           .getSections(page: 1, pageSize: 20, search: cleanQuery)
-          .then((r) => r.sections.map((s) => s.copyWith(actCode: 'bns')).toList())
+          .then(
+            (r) => r.sections.map((s) => s.copyWith(actCode: 'bns')).toList(),
+          )
           .catchError((_) => <BnsSectionSummary>[]),
       withAct('bnss')
           .getSections(page: 1, pageSize: 20, search: cleanQuery)
-          .then((r) => r.sections.map((s) => s.copyWith(actCode: 'bnss')).toList())
+          .then(
+            (r) => r.sections.map((s) => s.copyWith(actCode: 'bnss')).toList(),
+          )
           .catchError((_) => <BnsSectionSummary>[]),
       withAct('bsa')
           .getSections(page: 1, pageSize: 20, search: cleanQuery)
-          .then((r) => r.sections.map((s) => s.copyWith(actCode: 'bsa')).toList())
+          .then(
+            (r) => r.sections.map((s) => s.copyWith(actCode: 'bsa')).toList(),
+          )
           .catchError((_) => <BnsSectionSummary>[]),
     ]);
 
-    return [
-      ...results[0],
-      ...results[1],
-      ...results[2],
-    ];
+    return [...results[0], ...results[1], ...results[2]];
   }
 }

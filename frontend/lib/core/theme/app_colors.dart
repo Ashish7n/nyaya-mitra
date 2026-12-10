@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Centralized Premium Editorial palette for Nyaya Mitra (LexIndia-AI).
+/// Centralized Premium Editorial palette for Nyaya Mitra.
 /// Driven directly by the warm ivory, deep midnight navy, and dimensional
 /// burnished champagne-gold publication aesthetic.
 abstract class AppColors {

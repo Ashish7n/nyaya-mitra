@@ -1,3 +1,4 @@
+import '../../../core/config/debug_loading.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../core/language/language_controller.dart';
@@ -158,6 +159,7 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
     });
 
     try {
+      await DebugLoading.hold();
       final chapters = await _repository.getChapters(targetAct: actCode);
 
       if (!mounted || generation != _activeRequestGeneration) return;
@@ -267,11 +269,9 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
     });
 
     try {
-      final response = await _repository.withAct(targetAct).searchRankedSections(
-        page: 1,
-        pageSize: 100,
-        search: clean,
-      );
+      final response = await _repository
+          .withAct(targetAct)
+          .searchRankedSections(page: 1, pageSize: 100, search: clean);
 
       if (!mounted ||
           generation != _searchGeneration ||
@@ -324,11 +324,13 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
     });
 
     try {
-      final response = await _repository.withAct(targetAct).searchRankedSections(
-        page: nextPage,
-        pageSize: 100,
-        search: _currentSearchQuery,
-      );
+      final response = await _repository
+          .withAct(targetAct)
+          .searchRankedSections(
+            page: nextPage,
+            pageSize: 100,
+            search: _currentSearchQuery,
+          );
 
       if (!mounted ||
           generation != _searchGeneration ||
@@ -391,13 +393,15 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
     final activeLaw = LawMetadata.forAct(_selectedAct);
 
     return Scaffold(
-      backgroundColor:
-          isDark ? AppColors.darkBackground : AppColors.lightBackground,
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.lightBackground,
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
-          color:
-              isDark ? AppColors.antiqueGoldLight : AppColors.champagneGoldSolid,
+          color: isDark
+              ? AppColors.antiqueGoldLight
+              : AppColors.champagneGoldSolid,
           onRefresh: () async => _loadChaptersForAct(_selectedAct),
           child: ListView(
             controller: _scrollController,
@@ -431,8 +435,9 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                       // Pill Search Control matching Reference
                       EditorialSearchField(
                         controller: _searchController,
-                        clearButtonKey:
-                            const Key('explore_search_clear_button'),
+                        clearButtonKey: const Key(
+                          'explore_search_clear_button',
+                        ),
                         hintText: 'Search sections, provisions or topics...',
                         margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                         onChanged: _onSearchChanged,
@@ -524,20 +529,20 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
               Text(
                 'Browse the three Bharatiya Criminal Codes (BNS, BNSS, BSA) with verified statutory headings, bilingual BNS Telugu provisions, and exact section-number search.',
                 style: Theme.of(sheetCtx).textTheme.bodyMedium?.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.bodyText,
-                    ),
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.bodyText,
+                ),
               ),
               const SizedBox(height: 10),
               Text(
                 'Currently viewing: ${activeLaw.officialTitle} (${activeLaw.totalChapters} Chapters · ${activeLaw.totalSections} Sections)',
                 style: Theme.of(sheetCtx).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? AppColors.antiqueGoldLight
-                          : AppColors.champagneGoldText,
-                    ),
+                  fontWeight: FontWeight.w600,
+                  color: isDark
+                      ? AppColors.antiqueGoldLight
+                      : AppColors.champagneGoldText,
+                ),
               ),
             ],
           ),
@@ -553,247 +558,108 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
   ) {
     final canPop = Navigator.of(context).canPop();
     final activeLaw = LawMetadata.forAct(_selectedAct);
+    final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isCompact = constraints.maxWidth < 360;
-        final heroHeight = isCompact ? 182.0 : 206.0;
-        final selectorTop = isCompact ? 148.0 : 170.0;
-
-        return Stack(
-          clipBehavior: Clip.none,
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Architectural Parliament Hero Backdrop sweeping full width behind header & overlapping selector top
+            // Parliament photograph: one clean full-width band.
             SizedBox(
-              height: heroHeight,
+              key: const Key('indian_parliament_header_photo'),
+              height: 178,
               width: double.infinity,
-              child: Stack(
-                fit: StackFit.expand,
+              child: Image.asset(
+                'assets/images/indian_parliament.jpg',
+                fit: BoxFit.cover,
+                alignment: const Alignment(-0.3, -0.2),
+                semanticLabel: 'Parliament House of India, New Delhi',
+                errorBuilder: (context, _, __) => Container(
+                  color: isDark
+                      ? AppColors.darkSurface
+                      : AppColors.editorialCream,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Soft warm dawn sky backdrop behind the full hero
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: isDark
-                              ? const [
-                                  AppColors.darkSurface,
-                                  AppColors.darkBackground,
-                                ]
-                              : const [
-                                  AppColors.ivory,
-                                  Color(0xFFEDE8DC),
-                                  Color(0xFFE7E2D8),
-                                ],
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Seamless right-weighted Sansad Bhavan photo with ShaderMask soft left fade inside photo box
-                  Positioned.fill(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: SizedBox(
-                        key: const Key('indian_parliament_header_photo'),
-                        width: (constraints.maxWidth * 0.74).clamp(240.0, 740.0),
-                        height: heroHeight,
-                        child: ShaderMask(
-                          blendMode: BlendMode.dstIn,
-                          shaderCallback: (bounds) => const LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            stops: [0.0, 0.34, 1.0],
-                            colors: [
-                              Colors.transparent,
-                              Colors.white,
-                              Colors.white,
-                            ],
-                          ).createShader(bounds),
-                          child: Image.asset(
-                            'assets/images/indian_parliament.jpg',
-                            fit: BoxFit.cover,
-                            alignment: const Alignment(-0.46, -0.14),
-                            semanticLabel: 'Parliament House of India, New Delhi',
-                            errorBuilder: (context, _, __) => Container(
-                              color: isDark
-                                  ? AppColors.darkSurface
-                                  : AppColors.editorialCream,
+                  Row(
+                    children: [
+                      if (canPop)
+                        InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap:
+                              widget.onBack ??
+                              () => Navigator.of(context).maybePop(),
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 16,
+                              color: ink,
                             ),
                           ),
                         ),
+                      const Icon(
+                        Icons.balance_rounded,
+                        size: 20,
+                        color: AppColors.antiqueGold,
                       ),
-                    ),
-                  ),
-
-                  // Balanced Ivory Scrim (legible left serif typography while keeping cupola & Tricolor flag clear on right)
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          stops: const [0.0, 0.34, 0.50, 0.74, 1.0],
-                          colors: isDark
-                              ? [
-                                  AppColors.darkSurface,
-                                  AppColors.darkSurface.withValues(alpha: 0.92),
-                                  AppColors.darkSurface.withValues(alpha: 0.45),
-                                  AppColors.darkSurface.withValues(alpha: 0.14),
-                                  Colors.transparent,
-                                ]
-                              : [
-                                  AppColors.ivory,
-                                  AppColors.ivory.withValues(alpha: 0.92),
-                                  AppColors.ivory.withValues(alpha: 0.34),
-                                  Colors.transparent,
-                                  Colors.transparent,
-                                ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Nyaya Mitra',
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.antiqueGold,
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          stops: const [0.0, 0.18, 0.74, 1.0],
-                          colors: isDark
-                              ? [
-                                  AppColors.darkSurface.withValues(alpha: 0.65),
-                                  Colors.transparent,
-                                  Colors.transparent,
-                                  AppColors.darkBackground,
-                                ]
-                              : [
-                                  AppColors.ivory.withValues(alpha: 0.48),
-                                  Colors.transparent,
-                                  Colors.transparent,
-                                  AppColors.lightBackground.withValues(alpha: 0.42),
-                                ],
+                      IconButton(
+                        icon: Icon(
+                          Icons.info_outline_rounded,
+                          size: 22,
+                          color: ink,
                         ),
+                        tooltip: 'About statutory compendium',
+                        onPressed: () =>
+                            _showCompendiumInfoSheet(context, activeLaw),
                       ),
-                    ),
+                    ],
                   ),
-
-                  // Foreground Brand Bar + Editorial Title positioned cleanly within centered publication width
-                  Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 760),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 10, 14, 0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Top Identity Row: Golden Scales + "Nyaya Mitra" + Info (i)
-                            Row(
-                              children: [
-                                if (canPop) ...[
-                                  InkWell(
-                                    borderRadius: BorderRadius.circular(8),
-                                    onTap: widget.onBack ??
-                                        () => Navigator.of(context).maybePop(),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(right: 8),
-                                      child: Icon(
-                                        Icons.arrow_back_ios_new_rounded,
-                                        size: 16,
-                                        color: isDark
-                                            ? AppColors.antiqueGoldLight
-                                            : AppColors.legalNavy,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                                ShaderMask(
-                                  shaderCallback: (bounds) => AppColors
-                                      .richGoldGradient
-                                      .createShader(bounds),
-                                  child: const Icon(
-                                    Icons.balance_rounded,
-                                    size: 24,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    'Nyaya Mitra',
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.brandTitle(
-                                      context,
-                                      color: isDark
-                                          ? AppColors.darkTextPrimary
-                                          : AppColors.legalNavy,
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: Icon(
-                                    Icons.info_outline_rounded,
-                                    size: 22,
-                                    color: isDark
-                                        ? AppColors.darkTextSecondary
-                                        : AppColors.legalNavy,
-                                  ),
-                                  tooltip: 'About statutory compendium',
-                                  onPressed: () =>
-                                      _showCompendiumInfoSheet(context, activeLaw),
-                                ),
-                              ],
-                            ),
-
-                            SizedBox(height: isCompact ? 10 : 14),
-
-                            // Serif Display Heading + Tagline
-                            Text(
-                              'Explore Laws',
-                              style: AppTypography.editorialTitle(
-                                context,
-                                color: isDark
-                                    ? AppColors.darkTextPrimary
-                                    : AppColors.legalNavy,
-                              ).copyWith(fontSize: isCompact ? 26 : 31),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Understand. Search. Learn.',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontSize: isCompact ? 12.5 : 13.5,
-                                fontWeight: FontWeight.w500,
-                                color: isDark
-                                    ? AppColors.darkTextSecondary
-                                    : AppColors.legalNavy.withValues(alpha: 0.85),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Explore Laws',
+                    style: AppTypography.editorialTitle(
+                      context,
+                      color: ink,
+                    ).copyWith(fontSize: 32, height: 1.15),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Understand. Search. Learn.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontSize: 14,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary,
                     ),
                   ),
                 ],
               ),
             ),
-
-            // Straddling Opaque Rich Champagne-Gold Law Selector (BNS | BNSS | BSA)
-            Padding(
-              padding: EdgeInsets.only(top: selectorTop),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
-                  child: _buildSegmentedLawSelector(theme, isDark),
-                ),
-              ),
-            ),
+            _buildSegmentedLawSelector(theme, isDark),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -855,8 +721,9 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                   child: Container(
                     key: const Key('explore_tab_indicator'),
                     decoration: BoxDecoration(
-                      gradient: isDark ? null : AppColors.richGoldGradient,
-                      color: isDark ? AppColors.antiqueGoldLight : null,
+                      color: isDark
+                          ? AppColors.antiqueGoldLight
+                          : AppColors.antiqueGold,
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: isDark
                           ? const []
@@ -893,15 +760,15 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                                   style: TextStyle(
                                     fontFamily: AppTypography.bodySerifFamily,
                                     fontSize: 15,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w900,
                                     letterSpacing: 0.4,
                                     color: laws[i].actCode == _selectedAct
                                         ? (isDark
-                                            ? AppColors.darkBackground
-                                            : AppColors.white)
+                                              ? AppColors.darkBackground
+                                              : AppColors.white)
                                         : (isDark
-                                            ? AppColors.darkTextPrimary
-                                            : AppColors.legalNavy),
+                                              ? AppColors.darkTextPrimary
+                                              : AppColors.legalNavy),
                                     fontFamilyFallback:
                                         AppTypography.editorialSerifFallbacks,
                                   ),
@@ -930,7 +797,11 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
     if (_isSearching) {
       return const Padding(
         padding: EdgeInsets.only(top: 12),
-        child: EditorialSkeletonList(itemCount: 4, compact: true),
+        child: EditorialSkeletonList(
+          itemCount: 4,
+          compact: true,
+          showBook: true,
+        ),
       );
     }
 
@@ -979,10 +850,7 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                   ),
                 ),
               ),
-              TextButton(
-                onPressed: _clearSearch,
-                child: const Text('Clear'),
-              ),
+              TextButton(onPressed: _clearSearch, child: const Text('Clear')),
             ],
           ),
         ),
@@ -1067,7 +935,8 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                       ? section.headingEn.trim()
                       : 'Section ${section.sectionNumber}',
                   query: _currentSearchQuery,
-                  baseStyle: theme.textTheme.titleSmall?.copyWith(
+                  baseStyle:
+                      theme.textTheme.titleSmall?.copyWith(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                         color: isDark
@@ -1084,7 +953,8 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                     text: snippet,
                     query: _currentSearchQuery,
                     maxLines: 2,
-                    baseStyle: theme.textTheme.bodySmall?.copyWith(
+                    baseStyle:
+                        theme.textTheme.bodySmall?.copyWith(
                           fontSize: 12,
                           height: 1.4,
                           color: isDark
@@ -1202,7 +1072,7 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
     if (_isLoadingChapters) {
       return const Padding(
         padding: EdgeInsets.only(top: 6),
-        child: EditorialSkeletonList(itemCount: 5),
+        child: EditorialSkeletonList(itemCount: 5, showBook: true),
       );
     }
 

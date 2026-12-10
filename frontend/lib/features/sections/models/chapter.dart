@@ -157,12 +157,11 @@ class ChapterSummary {
       source: json['source'] as String?,
       totalSections: resolvedTotal,
       sectionRange: resolvedRange,
-      chapterNumberSupplied:
-          json['chapter_number_supplied'] as String? ?? '',
-      chapterNameAliases:
-          _parseChapterStringList(json['chapter_name_aliases']),
-      allSuppliedChapterNames:
-          _parseChapterStringList(json['all_supplied_chapter_names']),
+      chapterNumberSupplied: json['chapter_number_supplied'] as String? ?? '',
+      chapterNameAliases: _parseChapterStringList(json['chapter_name_aliases']),
+      allSuppliedChapterNames: _parseChapterStringList(
+        json['all_supplied_chapter_names'],
+      ),
       headingGroups: groups,
     );
   }
@@ -217,7 +216,9 @@ class ChapterDetail extends ChapterSummary {
     final List<BnsSectionSummary> sectionsList;
     if (rawSections is List) {
       sectionsList = rawSections
-          .map((item) => BnsSectionSummary.fromJson(item as Map<String, dynamic>))
+          .map(
+            (item) => BnsSectionSummary.fromJson(item as Map<String, dynamic>),
+          )
           .toList();
     } else {
       sectionsList = const [];
@@ -225,7 +226,8 @@ class ChapterDetail extends ChapterSummary {
 
     // Determine section range if not provided
     String? computedRange = summary.sectionRange;
-    if ((computedRange == null || computedRange.isEmpty) && sectionsList.isNotEmpty) {
+    if ((computedRange == null || computedRange.isEmpty) &&
+        sectionsList.isNotEmpty) {
       final first = sectionsList.first.sectionNumber;
       final last = sectionsList.last.sectionNumber;
       if (first == last) {
@@ -291,4 +293,3 @@ class ChaptersListResponse {
     );
   }
 }
-

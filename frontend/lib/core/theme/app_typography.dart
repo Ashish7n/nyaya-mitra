@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Typography configuration for Nyaya Mitra (LexIndia-AI).
+/// Typography configuration for Nyaya Mitra.
 /// Couples bundled PlayfairDisplay / Lora editorial serif faces for headings
 /// and statutory titles with bundled NotoSansTelugu for guaranteed Telugu coverage.
 abstract class AppTypography {
-  static const String displaySerifFamily = 'PlayfairDisplay';
-  static const String bodySerifFamily = 'Lora';
+  static const String displaySerifFamily = 'Inter';
+  static const String bodySerifFamily = 'Inter';
   static const String teluguFamily = 'NotoSansTelugu';
 
   static const List<String> fontFallbacks = [
@@ -35,7 +35,9 @@ abstract class AppTypography {
     Color? color,
   }) {
     final theme = Theme.of(context);
-    final base = isPrimary ? theme.textTheme.titleMedium : theme.textTheme.bodySmall;
+    final base = isPrimary
+        ? theme.textTheme.titleMedium
+        : theme.textTheme.bodySmall;
     return (base ?? const TextStyle()).copyWith(
       fontFamily: teluguFamily,
       fontSize: isPrimary ? 16.5 : 13,
@@ -51,7 +53,7 @@ abstract class AppTypography {
     return TextStyle(
       fontFamily: displaySerifFamily,
       fontSize: 18.5,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w900,
       letterSpacing: 0.1,
       height: 1.15,
       color: color,
@@ -65,7 +67,7 @@ abstract class AppTypography {
     return (theme.textTheme.headlineMedium ?? const TextStyle()).copyWith(
       fontFamily: displaySerifFamily,
       fontSize: 31,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w900,
       letterSpacing: -0.45,
       height: 1.12,
       color: color,
@@ -79,7 +81,7 @@ abstract class AppTypography {
     return (theme.textTheme.titleLarge ?? const TextStyle()).copyWith(
       fontFamily: displaySerifFamily,
       fontSize: 20.5,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w900,
       letterSpacing: -0.25,
       height: 1.2,
       color: color,
@@ -91,7 +93,7 @@ abstract class AppTypography {
   static TextStyle editorialSerifHeading(
     BuildContext context, {
     double fontSize = 15.5,
-    FontWeight fontWeight = FontWeight.w700,
+    FontWeight fontWeight = FontWeight.w900,
     Color? color,
   }) {
     return TextStyle(
@@ -110,7 +112,7 @@ abstract class AppTypography {
       displaySmall: TextStyle(
         fontFamily: displaySerifFamily,
         fontSize: 28,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w900,
         letterSpacing: -0.5,
         height: 1.2,
         color: textPrimary,
@@ -119,7 +121,7 @@ abstract class AppTypography {
       headlineMedium: TextStyle(
         fontFamily: displaySerifFamily,
         fontSize: 24,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w900,
         letterSpacing: -0.3,
         height: 1.25,
         color: textPrimary,
@@ -137,7 +139,7 @@ abstract class AppTypography {
       titleLarge: TextStyle(
         fontFamily: bodySerifFamily,
         fontSize: 17.5,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w900,
         letterSpacing: -0.1,
         height: 1.35,
         color: textPrimary,

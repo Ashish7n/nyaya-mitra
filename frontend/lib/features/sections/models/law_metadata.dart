@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 
-/// Structured metadata describing one of the three criminal statutes supported by LexIndia-AI.
+/// Structured metadata describing one of the three criminal statutes supported by Nyaya Mitra.
 class LawMetadata {
   final String actCode;
   final String shortName;
@@ -48,7 +48,8 @@ class LawMetadata {
     enactmentYear: 2023,
     subtitle: 'Indian Penal Code replacement',
     replacedAct: 'Indian Penal Code, 1860',
-    description: "India's substantive criminal law dealing with offences and punishments.",
+    description:
+        "India's substantive criminal law dealing with offences and punishments.",
     totalChapters: 20,
     totalSections: 358,
     hasTelugu: true,
@@ -67,7 +68,8 @@ class LawMetadata {
     enactmentYear: 2023,
     subtitle: 'Criminal Procedure Code replacement',
     replacedAct: 'Code of Criminal Procedure, 1973',
-    description: 'Legislation governing criminal procedure and the administration of criminal justice.',
+    description:
+        'Legislation governing criminal procedure and the administration of criminal justice.',
     totalChapters: 39,
     totalSections: 531,
     hasTelugu: false,
@@ -109,4 +111,3 @@ class LawMetadata {
     return bns;
   }
 }
-

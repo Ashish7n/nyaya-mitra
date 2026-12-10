@@ -217,8 +217,9 @@ class BnsSectionDetail extends BnsSectionSummary {
   dynamic get previousSection => previousSectionNumber;
   dynamic get nextSection => nextSectionNumber;
 
-  String get resolvedChapterNameTe =>
-      chapterNameTe.trim().isNotEmpty ? chapterNameTe : (chapterHeadingTe ?? '');
+  String get resolvedChapterNameTe => chapterNameTe.trim().isNotEmpty
+      ? chapterNameTe
+      : (chapterHeadingTe ?? '');
 
   factory BnsSectionDetail.fromJson(Map<String, dynamic> json) {
     final summary = BnsSectionSummary.fromJson(json);
@@ -316,9 +317,7 @@ class BnsLanguageSection {
     } else {
       final str = rawNumber.toString().trim();
       if (str.isEmpty || !RegExp(r'^\d+[a-zA-Z]*$').hasMatch(str)) {
-        throw MalformedResponseException(
-          'Invalid section_number: $rawNumber',
-        );
+        throw MalformedResponseException('Invalid section_number: $rawNumber');
       }
       final parsedInt = int.tryParse(str);
       number = parsedInt ?? str;

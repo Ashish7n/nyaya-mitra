@@ -167,23 +167,23 @@ void main() {
 
     test('overrideBaseUrl strips trailing slashes and whitespace', () {
       final config = AppConfig.development(
-        overrideBaseUrl: '  https://api.lexindia.example.com///  ',
+        overrideBaseUrl: '  https://api.nyayamitra.example.com///  ',
       );
-      expect(config.baseUrl, 'https://api.lexindia.example.com');
+      expect(config.baseUrl, 'https://api.nyayamitra.example.com');
     });
 
     test('buildUri formats endpoints and query parameters properly', () {
-      const config = AppConfig(baseUrl: 'https://api.lexindia.example.com');
+      const config = AppConfig(baseUrl: 'https://api.nyayamitra.example.com');
       final uriWithoutSlash = config.buildUri('sections/1');
       expect(
         uriWithoutSlash.toString(),
-        'https://api.lexindia.example.com/sections/1',
+        'https://api.nyayamitra.example.com/sections/1',
       );
 
       final uriWithSlash = config.buildUri('/sections/1');
       expect(
         uriWithSlash.toString(),
-        'https://api.lexindia.example.com/sections/1',
+        'https://api.nyayamitra.example.com/sections/1',
       );
 
       final uriWithParams = config.buildUri('/sections/', {
