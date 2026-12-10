@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/core/storage/local_storage_service.dart';
-import 'package:lexindia_frontend/features/bookmarks/controllers/bookmark_controller.dart';
-import 'package:lexindia_frontend/features/history/controllers/history_controller.dart';
-import 'package:lexindia_frontend/features/sections/screens/section_detail_screen.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
+import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
+import 'package:nyaya_mitra/features/history/controllers/history_controller.dart';
+import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -153,8 +153,8 @@ void main() {
         expect(historyController.history.length, 1);
         expect(historyController.history[0].sectionNumber, 42);
 
-        // Tap Next (Section 43)
-        await tester.tap(find.text('Next (Section 43)'));
+        // Tap Next
+        await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
 
         expect(historyController.history.length, 2);
@@ -183,13 +183,13 @@ void main() {
         expect(historyController.history[0].sectionNumber, 42);
 
         // Navigate to 43
-        await tester.tap(find.text('Next (Section 43)'));
+        await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
         expect(historyController.history[0].sectionNumber, 43);
         expect(historyController.history[1].sectionNumber, 42);
 
         // Navigate back to 42 using Previous button
-        await tester.tap(find.text('Previous (Section 42)'));
+        await tester.tap(find.text('Previous'));
         await tester.pumpAndSettle();
 
         // 42 must be promoted to the top, still total 2 items
@@ -287,12 +287,12 @@ void main() {
         await tester.pumpAndSettle();
 
         // Screen still renders legal text and heading without crashing
-        expect(find.text('BNS Section 42'), findsOneWidget);
+        expect(find.text('SECTION 42'), findsOneWidget);
         expect(
           find.text(
             'Acts done by several persons in furtherance of common intention',
           ),
-          findsOneWidget,
+          findsWidgets,
         );
       },
     );

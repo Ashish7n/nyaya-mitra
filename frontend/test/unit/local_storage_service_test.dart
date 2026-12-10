@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexindia_frontend/core/storage/local_storage_service.dart';
-import 'package:lexindia_frontend/core/storage/storage_keys.dart';
+import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
+import 'package:nyaya_mitra/core/storage/storage_keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -119,7 +119,7 @@ void main() {
       for (final key in keys) {
         expect(StorageKeys.allKeys.contains(key), isTrue);
         expect(key.isNotEmpty, isTrue);
-        expect(key.startsWith('lexindia_'), isTrue);
+        expect(key.startsWith('nyaya_mitra_'), isTrue);
       }
     });
   });

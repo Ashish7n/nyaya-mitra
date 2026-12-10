@@ -3,15 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/core/storage/local_storage_service.dart';
-import 'package:lexindia_frontend/features/bookmarks/controllers/bookmark_controller.dart';
-import 'package:lexindia_frontend/features/browse/screens/explore_laws_screen.dart';
-import 'package:lexindia_frontend/features/history/controllers/history_controller.dart';
-import 'package:lexindia_frontend/features/home/screens/home_screen.dart';
-import 'package:lexindia_frontend/features/sections/screens/section_detail_screen.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
+import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
+import 'package:nyaya_mitra/features/browse/screens/explore_laws_screen.dart';
+import 'package:nyaya_mitra/features/history/controllers/history_controller.dart';
+import 'package:nyaya_mitra/features/home/screens/home_screen.dart';
+import 'package:nyaya_mitra/features/sections/navigation/section_nav.dart';
+import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -407,7 +408,8 @@ void main() {
         }
 
         // 4. Search in ExploreLawsScreen
-        if (path == '/sections' && request.url.queryParameters['search'] != null) {
+        if (path == '/sections' &&
+            request.url.queryParameters['search'] != null) {
           final query = request.url.queryParameters['search']!;
           return utf8Response('''
           {
@@ -437,300 +439,333 @@ void main() {
       repository = SectionRepository(apiClient: apiClient);
     });
 
-    testWidgets('HomeScreen renders Nyaya Mitra branding and all three law cards', (
-      tester,
-    ) async {
-      await tester.runAsync(() async {
-        await bookmarkController.initialize();
-        await historyController.initialize();
-      });
+    testWidgets(
+      'HomeScreen renders Nyaya Mitra branding and all three law cards',
+      (tester) async {
+        await tester.runAsync(() async {
+          await bookmarkController.initialize();
+          await historyController.initialize();
+        });
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: HomeScreen(
-            bookmarkController: bookmarkController,
-            historyController: historyController,
-            sectionRepository: repository,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: HomeScreen(
+              bookmarkController: bookmarkController,
+              historyController: historyController,
+              sectionRepository: repository,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Brand Identity
-      expect(find.text('న్యాయమిత్ర'), findsOneWidget);
-      expect(find.text('NYAYA MITRA'), findsOneWidget);
-      expect(find.text('Your Guide to New Indian Laws'), findsOneWidget);
+        // Brand Identity / Home Header
+        expect(find.text('Home'), findsOneWidget);
+        expect(
+          find.text('Indian criminal law, clearly explained.'),
+          findsOneWidget,
+        );
 
-      // Three Law Cards
-      expect(find.byKey(const Key('law_card_bns')), findsOneWidget);
-      expect(find.byKey(const Key('law_card_bnss')), findsOneWidget);
-      expect(find.byKey(const Key('law_card_bsa')), findsOneWidget);
+        // Three Law Cards
+        expect(find.byKey(const Key('home_law_card_bns')), findsOneWidget);
+        expect(find.byKey(const Key('home_law_card_bnss')), findsOneWidget);
+        expect(find.byKey(const Key('home_law_card_bsa')), findsOneWidget);
 
-      expect(find.text('Bharatiya Nyaya Sanhita (BNS)'), findsOneWidget);
-      expect(find.text('Indian Penal Code replacement'), findsOneWidget);
-      expect(find.text('20 Chapters · 358 Sections'), findsOneWidget);
+        expect(find.text('Bharatiya Nyaya Sanhita, 2023'), findsOneWidget);
+        expect(find.text('Replaces Indian Penal Code, 1860'), findsOneWidget);
+        expect(find.text('20 chapters · 358 sections'), findsOneWidget);
 
-      expect(find.text('Bharatiya Nagarik Suraksha Sanhita (BNSS)'), findsOneWidget);
-      expect(find.text('Criminal Procedure Code replacement'), findsOneWidget);
-      expect(find.text('39 Chapters · 531 Sections'), findsOneWidget);
+        expect(
+          find.text('Bharatiya Nagarik Suraksha Sanhita, 2023'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Replaces Code of Criminal Procedure, 1973'),
+          findsOneWidget,
+        );
+        expect(find.text('39 chapters · 531 sections'), findsOneWidget);
 
-      expect(find.text('Bharatiya Sakshya Adhiniyam (BSA)'), findsOneWidget);
-      expect(find.text('Indian Evidence Act replacement'), findsOneWidget);
-      expect(find.text('12 Chapters · 170 Sections'), findsOneWidget);
-    });
+        expect(find.text('Bharatiya Sakshya Adhiniyam, 2023'), findsOneWidget);
+        expect(find.text('Replaces Indian Evidence Act, 1872'), findsOneWidget);
+        expect(find.text('12 chapters · 170 sections'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Tapping BNSS card on Home navigates to ExploreLawsScreen with BNSS selected', (
-      tester,
-    ) async {
-      await tester.runAsync(() async {
-        await bookmarkController.initialize();
-        await historyController.initialize();
-      });
+    testWidgets(
+      'Tapping BNSS card on Home navigates to ExploreLawsScreen with BNSS selected',
+      (tester) async {
+        await tester.runAsync(() async {
+          await bookmarkController.initialize();
+          await historyController.initialize();
+        });
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: HomeScreen(
-            bookmarkController: bookmarkController,
-            historyController: historyController,
-            sectionRepository: repository,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: HomeScreen(
+              bookmarkController: bookmarkController,
+              historyController: historyController,
+              sectionRepository: repository,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Ensure BNSS card is visible in scrollview then tap it
-      await tester.ensureVisible(find.byKey(const Key('law_card_bnss')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('law_card_bnss')));
-      await tester.pumpAndSettle();
+        // Ensure BNSS card is visible in scrollview then tap it
+        await tester.ensureVisible(find.byKey(const Key('home_law_card_bnss')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('home_law_card_bnss')));
+        await tester.pumpAndSettle();
 
-      // Now on ExploreLawsScreen with BNSS selected
-      expect(find.byType(ExploreLawsScreen), findsOneWidget);
-      expect(find.text('Replaces: Code of Criminal Procedure, 1973'), findsOneWidget);
-      expect(find.text('Search sections, provisions or topics...'), findsOneWidget);
-      expect(find.text('Scope: BNSS'), findsOneWidget);
-      expect(find.byKey(const Key('chapter_number_badge_1')), findsOneWidget);
-      expect(find.text('PRELIMINARY'), findsOneWidget);
-      expect(find.byKey(const Key('chapter_number_badge_2')), findsOneWidget);
-      expect(find.text('CONSTITUTION OF CRIMINAL COURTS'), findsOneWidget);
-    });
+        // Now on ExploreLawsScreen with BNSS selected
+        expect(find.byType(ExploreLawsScreen), findsOneWidget);
+        expect(find.byKey(const Key('law_banner_bnss')), findsOneWidget);
+        expect(find.text('Code of Criminal Procedure, 1973'), findsOneWidget);
+        expect(
+          find.text('Search sections, provisions or topics...'),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('chapter_number_badge_1')), findsOneWidget);
+        expect(find.text('PRELIMINARY'), findsOneWidget);
+        expect(find.byKey(const Key('chapter_number_badge_2')), findsOneWidget);
+        expect(find.text('CONSTITUTION OF CRIMINAL COURTS'), findsOneWidget);
+      },
+    );
 
-    testWidgets('ExploreLawsScreen allows switching tabs between BNS, BNSS, and BSA', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ExploreLawsScreen(
-            initialAct: 'bns',
-            repository: repository,
+    testWidgets(
+      'ExploreLawsScreen allows switching tabs between BNS, BNSS, and BSA',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: ExploreLawsScreen(initialAct: 'bns', repository: repository),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // BNS selected
-      expect(find.text('Search sections, provisions or topics...'), findsOneWidget);
-      expect(find.text('Scope: BNS'), findsOneWidget);
-      expect(find.text('PRELIMINARY'), findsOneWidget);
-      expect(find.text('OF PUNISHMENTS'), findsOneWidget);
+        // BNS selected
+        expect(
+          find.text('Search sections, provisions or topics...'),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('law_banner_bns')), findsOneWidget);
+        expect(find.text('PRELIMINARY'), findsOneWidget);
+        expect(find.text('OF PUNISHMENTS'), findsOneWidget);
 
-      // Switch to BSA tab
-      await tester.tap(find.byKey(const Key('explore_tab_bsa')));
-      await tester.pumpAndSettle();
+        // Switch to BSA tab
+        await tester.tap(find.byKey(const Key('explore_tab_bsa')));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Search sections, provisions or topics...'), findsOneWidget);
-      expect(find.text('Scope: BSA'), findsOneWidget);
-      expect(find.text('Replaces: Indian Evidence Act, 1872'), findsOneWidget);
-      expect(find.text('12'), findsOneWidget);
-      expect(find.text('Chapters'), findsOneWidget);
-      expect(find.text('170'), findsOneWidget);
-      expect(find.text('Sections'), findsOneWidget);
-    });
+        expect(
+          find.text('Search sections, provisions or topics...'),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('law_banner_bsa')), findsOneWidget);
+        expect(find.text('Indian Evidence Act, 1872'), findsOneWidget);
+        expect(find.text('12'), findsOneWidget);
+        expect(find.text('Chapters'), findsOneWidget);
+        expect(find.text('170'), findsOneWidget);
+        expect(find.text('Sections'), findsOneWidget);
+      },
+    );
 
-    testWidgets('ExploreLawsScreen accordion expands one chapter and collapses previous', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ExploreLawsScreen(
-            initialAct: 'bns',
-            repository: repository,
+    testWidgets(
+      'ExploreLawsScreen accordion expands one chapter and collapses previous',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: ExploreLawsScreen(initialAct: 'bns', repository: repository),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Initially sections are not visible
-      expect(find.text('General explanations and expressions'), findsNothing);
+        // Initially sections are not visible
+        expect(find.text('General explanations and expressions'), findsNothing);
 
-      // Tap Chapter 1
-      await tester.ensureVisible(find.byKey(const Key('chapter_card_1')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('chapter_card_1')));
-      await tester.pumpAndSettle();
+        // Tap Chapter 1
+        await tester.ensureVisible(find.byKey(const Key('chapter_card_1')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('chapter_card_1')));
+        await tester.pumpAndSettle();
 
-      // Sections in Chapter 1 now visible
-      expect(find.text('General explanations and expressions'), findsOneWidget);
-      expect(find.text('Short title, calm and commencement'), findsOneWidget);
+        // Sections in Chapter 1 now visible
+        expect(
+          find.text('General explanations and expressions'),
+          findsOneWidget,
+        );
+        expect(find.text('Short title, calm and commencement'), findsOneWidget);
 
-      // Ensure Chapter 2 is visible in scrollview then tap it
-      await tester.ensureVisible(find.byKey(const Key('chapter_card_2')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('chapter_card_2')));
-      await tester.pumpAndSettle();
+        // Ensure Chapter 2 is visible in scrollview then tap it
+        await tester.ensureVisible(find.byKey(const Key('chapter_card_2')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('chapter_card_2')));
+        await tester.pumpAndSettle();
 
-      // Chapter 2 sections visible, Chapter 1 collapsed
-      expect(find.text('Punishments'), findsOneWidget);
-      expect(find.text('General explanations and expressions'), findsNothing);
-    });
+        // Chapter 2 sections visible, Chapter 1 collapsed
+        expect(find.text('Punishments'), findsOneWidget);
+        expect(find.text('General explanations and expressions'), findsNothing);
+      },
+    );
 
-    testWidgets('SectionDetailScreen displays breadcrumb and navigates across chapter boundary', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: SectionDetailScreen(
-            act: 'bns',
-            sectionNumber: '3',
-            repository: repository,
-            bookmarkController: bookmarkController,
-            historyController: historyController,
+    testWidgets(
+      'SectionDetailScreen displays breadcrumb and navigates across chapter boundary',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SectionDetailScreen(
+              act: 'bns',
+              sectionNumber: '3',
+              repository: repository,
+              bookmarkController: bookmarkController,
+              historyController: historyController,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Breadcrumb includes Act and Chapter
-      expect(find.textContaining('BNS / Chapter 1'), findsOneWidget);
-      expect(find.text('General explanations and expressions'), findsOneWidget);
+        // Chapter info includes Act title and Chapter 1
+        expect(find.text('Bharatiya Nyaya Sanhita, 2023'), findsOneWidget);
+        expect(find.text('Chapter 1 · PRELIMINARY'), findsOneWidget);
+        expect(find.text('General explanations and expressions'), findsWidgets);
 
-      // Tap Next button (crosses boundary into Chapter 2, Section 4)
-      await tester.tap(find.byKey(const Key('next_section_button')));
-      await tester.pumpAndSettle();
+        // Tap Next button (crosses boundary into Chapter 2, Section 4)
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
 
-      // Now at Section 4
-      expect(find.textContaining('BNS / Chapter 2'), findsOneWidget);
-      expect(find.text('Punishments'), findsOneWidget);
-    });
+        // Now at Section 4
+        expect(find.text('Chapter 2 · OF PUNISHMENTS'), findsOneWidget);
+        expect(find.text('Punishments'), findsWidgets);
+      },
+    );
 
-    testWidgets('SectionDetailScreen disables Next at terminal section (BNS 358, BSA 170)', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: SectionDetailScreen(
-            act: 'bns',
-            sectionNumber: '358',
-            repository: repository,
-            bookmarkController: bookmarkController,
-            historyController: historyController,
+    testWidgets(
+      'SectionDetailScreen disables Next at terminal section (BNS 358, BSA 170)',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SectionDetailScreen(
+              act: 'bns',
+              sectionNumber: '358',
+              repository: repository,
+              bookmarkController: bookmarkController,
+              historyController: historyController,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Next button is disabled
-      final nextButtonFinder = find.byKey(const Key('next_section_button'));
-      expect(nextButtonFinder, findsOneWidget);
-      final nextButton = tester.widget<OutlinedButton>(nextButtonFinder);
-      expect(nextButton.onPressed, isNull);
+        // Next button is disabled
+        final bnsNav = tester.widget<SectionNavButtons>(
+          find.byKey(const Key('section_nav_buttons')),
+        );
+        expect(bnsNav.tones.next, NavTone.disabled);
+        expect(bnsNav.onNext, isNull);
 
-      // Open BSA terminal section (170)
-      await tester.pumpWidget(
-        MaterialApp(
-          home: SectionDetailScreen(
-            act: 'bsa',
-            sectionNumber: '170',
-            repository: repository,
-            bookmarkController: bookmarkController,
-            historyController: historyController,
+        // Open BSA terminal section (170)
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SectionDetailScreen(
+              act: 'bsa',
+              sectionNumber: '170',
+              repository: repository,
+              bookmarkController: bookmarkController,
+              historyController: historyController,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      final bsaNextButtonFinder = find.byKey(const Key('next_section_button'));
-      expect(bsaNextButtonFinder, findsOneWidget);
-      final bsaNextButton = tester.widget<OutlinedButton>(bsaNextButtonFinder);
-      expect(bsaNextButton.onPressed, isNull);
-    });
+        final bsaNav = tester.widget<SectionNavButtons>(
+          find.byKey(const Key('section_nav_buttons')),
+        );
+        expect(bsaNav.tones.next, NavTone.disabled);
+        expect(bsaNav.onNext, isNull);
+      },
+    );
 
-    testWidgets('BNSS SectionDetailScreen crosses chapter boundary from Section 5 to 6', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: SectionDetailScreen(
-            act: 'bnss',
-            sectionNumber: '5',
-            repository: repository,
-            bookmarkController: bookmarkController,
-            historyController: historyController,
+    testWidgets(
+      'BNSS SectionDetailScreen crosses chapter boundary from Section 5 to 6',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SectionDetailScreen(
+              act: 'bnss',
+              sectionNumber: '5',
+              repository: repository,
+              bookmarkController: bookmarkController,
+              historyController: historyController,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.textContaining('BNSS / Chapter 1'), findsOneWidget);
-      expect(find.text('Trial of offences under Bharatiya Nyaya Sanhita'), findsOneWidget);
+        expect(find.text('Chapter 1 · PRELIMINARY'), findsOneWidget);
+        expect(
+          find.text('Trial of offences under Bharatiya Nyaya Sanhita'),
+          findsWidgets,
+        );
 
-      // Tap Next button -> crosses from Chapter 1 to Chapter 2
-      await tester.tap(find.byKey(const Key('next_section_button')));
-      await tester.pumpAndSettle();
+        // Tap Next button -> crosses from Chapter 1 to Chapter 2
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
 
-      expect(find.textContaining('BNSS / Chapter 2'), findsOneWidget);
-      expect(find.text('Classes of Criminal Courts'), findsOneWidget);
-    });
+        expect(
+          find.text('Chapter 2 · CONSTITUTION OF CRIMINAL COURTS'),
+          findsOneWidget,
+        );
+        expect(find.text('Classes of Criminal Courts'), findsWidgets);
+      },
+    );
 
-    testWidgets('BNS Telugu toggle displays translated text while BNSS shows untranslated notice', (
-      tester,
-    ) async {
-      // 1. BNS translated provision
-      await tester.pumpWidget(
-        MaterialApp(
-          home: SectionDetailScreen(
-            key: const Key('bns_detail_screen'),
-            act: 'bns',
-            sectionNumber: '3',
-            repository: repository,
-            bookmarkController: bookmarkController,
-            historyController: historyController,
+    testWidgets(
+      'BNS Telugu toggle displays translated text while BNSS shows untranslated notice',
+      (tester) async {
+        // 1. BNS translated provision
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SectionDetailScreen(
+              key: const Key('bns_detail_screen'),
+              act: 'bns',
+              sectionNumber: '3',
+              repository: repository,
+              bookmarkController: bookmarkController,
+              historyController: historyController,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Tap Telugu segment in language switcher
-      await tester.tap(find.text('తెలుగు (Telugu)'));
-      await tester.pumpAndSettle();
+        // Tap Telugu segment in language switcher
+        await tester.tap(find.text('తెలుగు (Telugu)'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('సాధారణ వివరణలు'), findsOneWidget);
+        expect(find.text('సాధారణ వివరణలు'), findsOneWidget);
 
-      // 2. BNSS untranslated provision
-      await tester.pumpWidget(
-        MaterialApp(
-          home: SectionDetailScreen(
-            key: const Key('bnss_detail_screen'),
-            act: 'bnss',
-            sectionNumber: '5',
-            repository: repository,
-            bookmarkController: bookmarkController,
-            historyController: historyController,
+        // 2. BNSS untranslated provision
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SectionDetailScreen(
+              key: const Key('bnss_detail_screen'),
+              act: 'bnss',
+              sectionNumber: '5',
+              repository: repository,
+              bookmarkController: bookmarkController,
+              historyController: historyController,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Switch to Telugu on BNSS
-      await tester.tap(find.text('తెలుగు (Telugu)'));
-      await tester.pumpAndSettle();
+        // Switch to Telugu on BNSS
+        await tester.tap(find.text('తెలుగు (Telugu)'));
+        await tester.pumpAndSettle();
 
-      // Untranslated notice is shown
-      expect(
-        find.text('Telugu translation is not yet available for this section.'),
-        findsOneWidget,
-      );
-      expect(find.text('View English Provision'), findsOneWidget);
-    });
+        // Untranslated notice is shown
+        expect(
+          find.text(
+            'Telugu translation is not yet available for this section.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('View English Provision'), findsOneWidget);
+      },
+    );
   });
 }

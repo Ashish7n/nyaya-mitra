@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/features/bookmarks/controllers/bookmark_controller.dart';
-import 'package:lexindia_frontend/features/bookmarks/models/bookmarked_section.dart';
-import 'package:lexindia_frontend/features/history/controllers/history_controller.dart';
-import 'package:lexindia_frontend/features/history/models/history_item.dart';
-import 'package:lexindia_frontend/features/sections/models/bns_section.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
+import 'package:nyaya_mitra/features/bookmarks/models/bookmarked_section.dart';
+import 'package:nyaya_mitra/features/history/controllers/history_controller.dart';
+import 'package:nyaya_mitra/features/history/models/history_item.dart';
+import 'package:nyaya_mitra/features/sections/models/bns_section.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -126,42 +126,53 @@ void main() {
 
       await controller.addBookmark(bookmark);
       expect(controller.isBookmarked('107A'), isTrue);
-      expect(controller.getBookmark('107A')?.headingEn, 'Alphanumeric Bookmark');
+      expect(
+        controller.getBookmark('107A')?.headingEn,
+        'Alphanumeric Bookmark',
+      );
 
       await controller.removeBookmark('107A');
       expect(controller.isBookmarked('107A'), isFalse);
     });
 
-    test('HistoryController handles alphanumeric section numbers and deduplication', () async {
-      SharedPreferences.setMockInitialValues({});
-      final controller = HistoryController();
-      await controller.initialize();
+    test(
+      'HistoryController handles alphanumeric section numbers and deduplication',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final controller = HistoryController();
+        await controller.initialize();
 
-      final item1 = HistoryItem(
-        sectionNumber: '107A',
-        headingEn: 'Alphanumeric History',
-        lastViewedAt: DateTime.now(),
-      );
+        final item1 = HistoryItem(
+          sectionNumber: '107A',
+          headingEn: 'Alphanumeric History',
+          lastViewedAt: DateTime.now(),
+        );
 
-      await controller.recordVisit(item1);
-      expect(controller.count, 1);
-      expect(controller.getHistoryItem('107A'), isNotNull);
+        await controller.recordVisit(item1);
+        expect(controller.count, 1);
+        expect(controller.getHistoryItem('107A'), isNotNull);
 
-      // Re-visit moves to top
-      final item2 = HistoryItem(
-        sectionNumber: '107A',
-        headingEn: 'Alphanumeric History Revisit',
-        lastViewedAt: DateTime.now().add(const Duration(seconds: 1)),
-      );
-      await controller.recordVisit(item2);
-      expect(controller.count, 1);
-      expect(controller.history.first.headingEn, 'Alphanumeric History Revisit');
-    });
+        // Re-visit moves to top
+        final item2 = HistoryItem(
+          sectionNumber: '107A',
+          headingEn: 'Alphanumeric History Revisit',
+          lastViewedAt: DateTime.now().add(const Duration(seconds: 1)),
+        );
+        await controller.recordVisit(item2);
+        expect(controller.count, 1);
+        expect(
+          controller.history.first.headingEn,
+          'Alphanumeric History Revisit',
+        );
+      },
+    );
 
-    test('SectionRepository fetches alphanumeric section detail and language endpoint', () async {
-      final mockClient = MockClient((request) async {
-        if (request.url.path == '/sections/107A') {
-          return utf8Response('''
+    test(
+      'SectionRepository fetches alphanumeric section detail and language endpoint',
+      () async {
+        final mockClient = MockClient((request) async {
+          if (request.url.path == '/sections/107A') {
+            return utf8Response('''
           {
             "section_number": "107A",
             "heading_en": "Special provision on theft",
@@ -173,9 +184,9 @@ void main() {
             "updated_at": "2026-11-04 12:00:00"
           }
           ''', 200);
-        }
-        if (request.url.path == '/sections/107A/language/en') {
-          return utf8Response('''
+          }
+          if (request.url.path == '/sections/107A/language/en') {
+            return utf8Response('''
           {
             "section_number": "107A",
             "language": "en",
@@ -183,26 +194,30 @@ void main() {
             "text": "Text..."
           }
           ''', 200);
-        }
-        return http.Response('Not Found', 404);
-      });
+          }
+          return http.Response('Not Found', 404);
+        });
 
-      final apiClient = ApiClient(client: mockClient, config: testConfig);
-      final repository = SectionRepository(apiClient: apiClient);
+        final apiClient = ApiClient(client: mockClient, config: testConfig);
+        final repository = SectionRepository(apiClient: apiClient);
 
-      final detail = await repository.getSectionDetail('107A');
-      expect(detail.sectionNumber, '107A');
-      expect(detail.headingEn, 'Special provision on theft');
+        final detail = await repository.getSectionDetail('107A');
+        expect(detail.sectionNumber, '107A');
+        expect(detail.headingEn, 'Special provision on theft');
 
-      final langSection = await repository.getSectionByLanguage('107A', 'en');
-      expect(langSection.sectionNumber, '107A');
-      expect(langSection.language, 'en');
-    });
+        final langSection = await repository.getSectionByLanguage('107A', 'en');
+        expect(langSection.sectionNumber, '107A');
+        expect(langSection.language, 'en');
+      },
+    );
 
-    test('SectionRepository withAct sends act query parameter for non-BNS acts', () async {
-      final mockClient = MockClient((request) async {
-        if (request.url.path == '/sections/1' && request.url.queryParameters['act'] == 'bnss') {
-          return utf8Response('''
+    test(
+      'SectionRepository withAct sends act query parameter for non-BNS acts',
+      () async {
+        final mockClient = MockClient((request) async {
+          if (request.url.path == '/sections/1' &&
+              request.url.queryParameters['act'] == 'bnss') {
+            return utf8Response('''
           {
             "section_number": 1,
             "heading_en": "BNSS Short title",
@@ -214,17 +229,19 @@ void main() {
             "updated_at": "2026-11-04 12:00:00"
           }
           ''', 200);
-        }
-        return http.Response('Not Found', 404);
-      });
+          }
+          return http.Response('Not Found', 404);
+        });
 
-      final apiClient = ApiClient(client: mockClient, config: testConfig);
-      final bnssRepository = SectionRepository(apiClient: apiClient).withAct('bnss');
+        final apiClient = ApiClient(client: mockClient, config: testConfig);
+        final bnssRepository = SectionRepository(
+          apiClient: apiClient,
+        ).withAct('bnss');
 
-      final detail = await bnssRepository.getSectionDetail(1);
-      expect(detail.sectionNumber, 1);
-      expect(detail.headingEn, 'BNSS Short title');
-    });
+        final detail = await bnssRepository.getSectionDetail(1);
+        expect(detail.sectionNumber, 1);
+        expect(detail.headingEn, 'BNSS Short title');
+      },
+    );
   });
 }
-

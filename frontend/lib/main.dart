@@ -14,7 +14,7 @@ void main() async {
   ]);
 
   runApp(
-    LexIndiaApp(
+    NyayaMitraApp(
       themeController: themeController,
       languageController: languageController,
     ),

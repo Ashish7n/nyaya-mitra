@@ -138,9 +138,8 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
     duration: const Duration(milliseconds: 800),
     value: 1,
   );
-  late final Animation<double> _opacity = _c.drive(
-    Tween(begin: 0.55, end: 1.0),
-  );
+  late final Animation<double> _opacity =
+      _c.drive(Tween(begin: 0.55, end: 1.0));
 
   @override
   void didChangeDependencies() {

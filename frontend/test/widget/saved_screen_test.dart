@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/core/storage/local_storage_service.dart';
-import 'package:lexindia_frontend/core/storage/storage_keys.dart';
-import 'package:lexindia_frontend/features/bookmarks/controllers/bookmark_controller.dart';
-import 'package:lexindia_frontend/features/bookmarks/models/bookmarked_section.dart';
-import 'package:lexindia_frontend/features/saved/screens/saved_screen.dart';
-import 'package:lexindia_frontend/features/sections/screens/section_detail_screen.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
-import 'package:lexindia_frontend/shared/widgets/editorial_card.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
+import 'package:nyaya_mitra/core/storage/storage_keys.dart';
+import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
+import 'package:nyaya_mitra/features/bookmarks/models/bookmarked_section.dart';
+import 'package:nyaya_mitra/features/saved/screens/saved_screen.dart';
+import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/shared/widgets/editorial_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -120,7 +120,20 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('1 saved'), findsOneWidget);
-        expect(find.text('Section 42'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('saved_card_bns_42')),
+            matching: find.text('42'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('saved_card_bns_42')),
+            matching: find.text('BNS'),
+          ),
+          findsOneWidget,
+        );
         expect(
           find.text('Acts done in furtherance of common intention'),
           findsOneWidget,
@@ -360,7 +373,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Section 100'), findsOneWidget);
+        expect(find.byKey(const Key('saved_card_bns_100')), findsOneWidget);
       },
     );
 
@@ -376,9 +389,7 @@ void main() {
 
         expect(find.text('No bookmarks yet!'), findsOneWidget);
         expect(
-          find.text(
-            'Explore laws and save important sections for quick access.',
-          ),
+          find.text('Save a section and it will appear here, grouped by law.'),
           findsOneWidget,
         );
         expect(
@@ -386,7 +397,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Explore Laws'), findsOneWidget);
-        expect(find.byType(EditorialCard), findsOneWidget);
+        expect(find.byType(EditorialCard), findsNothing);
         expect(find.byKey(const Key('bookmarks_group_bns')), findsNothing);
       },
     );
@@ -436,7 +447,7 @@ void main() {
         await tester.pumpWidget(createTestApp());
         await tester.pumpAndSettle();
 
-        expect(find.text('Section 42'), findsOneWidget);
+        expect(find.byKey(const Key('saved_card_bns_42')), findsOneWidget);
         expect(find.text('No bookmarks yet!'), findsNothing);
 
         final removeButton = find.byKey(const Key('remove_bookmark_bns_42'));
@@ -453,7 +464,7 @@ void main() {
           find.byKey(const Key('bookmarks_explore_laws_cta')),
           findsOneWidget,
         );
-        expect(find.text('Section 42'), findsNothing);
+        expect(find.byKey(const Key('saved_card_bns_42')), findsNothing);
         expect(
           find.text('BNS Section 42 removed from bookmarks'),
           findsOneWidget,
@@ -491,7 +502,7 @@ void main() {
         await tester.pumpWidget(createTestApp(controller: errorController));
         await tester.pumpAndSettle();
 
-        expect(find.text('Section 42'), findsOneWidget);
+        expect(find.byKey(const Key('saved_card_bns_42')), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('remove_bookmark_bns_42')));
         await tester.pump();
@@ -510,7 +521,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Retry'), findsOneWidget);
-        expect(find.text('Section 42'), findsOneWidget);
+        expect(find.byKey(const Key('saved_card_bns_42')), findsOneWidget);
         expect(errorController.isBookmarked(42), isTrue);
 
         await tester.pump(const Duration(seconds: 4));
@@ -544,7 +555,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(SectionDetailScreen), findsOneWidget);
-        expect(find.text('BNSS Section 42'), findsOneWidget);
+        expect(
+          find.text('Bharatiya Nagarik Suraksha Sanhita, 2023'),
+          findsOneWidget,
+        );
+        expect(find.text('SECTION 42'), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(AppBar),
@@ -584,7 +599,7 @@ void main() {
         await tester.pump();
 
         expect(find.text('No bookmarks yet!'), findsNothing);
-        expect(find.text('Section 99'), findsOneWidget);
+        expect(find.byKey(const Key('saved_card_bns_99')), findsOneWidget);
         expect(find.text('External section'), findsOneWidget);
         expect(
           find.descendant(
@@ -622,7 +637,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Section 10'), findsOneWidget);
+        expect(find.byKey(const Key('saved_card_bns_10')), findsOneWidget);
         expect(find.text('Offline Section Heading'), findsOneWidget);
       },
     );
@@ -655,7 +670,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('bookmarks_group_bns')), findsOneWidget);
-        expect(find.text('Section 300'), findsOneWidget);
+        expect(find.byKey(const Key('saved_card_bns_300')), findsOneWidget);
         expect(find.text('Murder provision'), findsOneWidget);
         expect(
           find.descendant(

@@ -1,18 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lexindia_frontend/core/theme/theme_controller.dart';
-import 'package:lexindia_frontend/features/browse/screens/browse_screen.dart';
-import 'package:lexindia_frontend/features/home/screens/home_screen.dart';
-import 'package:lexindia_frontend/features/saved/screens/saved_screen.dart';
-import 'package:lexindia_frontend/features/sections/models/bns_section.dart';
-import 'package:lexindia_frontend/features/sections/screens/section_detail_screen.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
-import 'package:lexindia_frontend/features/settings/screens/about_screen.dart';
-import 'package:lexindia_frontend/features/settings/screens/settings_screen.dart';
+import 'package:nyaya_mitra/core/theme/theme_controller.dart';
+import 'package:nyaya_mitra/features/browse/screens/explore_laws_screen.dart';
+import 'package:nyaya_mitra/features/home/screens/home_screen.dart';
+import 'package:nyaya_mitra/features/saved/screens/saved_screen.dart';
+import 'package:nyaya_mitra/features/sections/models/bns_section.dart';
+import 'package:nyaya_mitra/features/sections/models/chapter.dart';
+import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/features/settings/screens/about_screen.dart';
+import 'package:nyaya_mitra/features/settings/screens/settings_screen.dart';
 
 class FakeResponsiveSectionRepository extends Fake
     implements SectionRepository {
+  @override
+  String get act => 'bns';
+
+  @override
+  SectionRepository withAct(String newAct) => this;
+
+  @override
+  Future<List<ChapterSummary>> getChapters({String? targetAct}) async {
+    return const [
+      ChapterSummary(
+        actCode: 'bns',
+        chapterNumber: 1,
+        headingEn: 'PRELIMINARY',
+        headingTe: 'ప్రారంభం',
+        totalSections: 3,
+        sectionRange: 'Sections 1–3',
+      ),
+    ];
+  }
+
   @override
   Future<PaginatedSectionsResponse> getSections({
     int page = 1,
@@ -50,9 +71,10 @@ class FakeResponsiveSectionRepository extends Fake
   }
 
   @override
-  Future<BnsSectionDetail> getSectionDetail(int sectionNumber) async {
+  Future<BnsSectionDetail> getSectionDetail(dynamic sectionNumber) async {
+    final parsedNum = int.tryParse(sectionNumber.toString()) ?? sectionNumber;
     return BnsSectionDetail(
-      sectionNumber: sectionNumber,
+      sectionNumber: parsedNum,
       headingEn:
           'Punishment for murder and aggravated culpable homicide under Bharatiya Nyaya Sanhita, 2023',
       textEn:
@@ -69,7 +91,7 @@ class FakeResponsiveSectionRepository extends Fake
 
   @override
   Future<BnsLanguageSection> getSectionByLanguage(
-    int sectionNumber,
+    dynamic sectionNumber,
     String language,
   ) async {
     if (language == 'te') {
@@ -139,7 +161,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(SectionDetailScreen), findsOneWidget);
-        expect(find.text('BNS Section 103'), findsOneWidget);
+        expect(find.text('SECTION 103'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -166,13 +188,13 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        expect(find.textContaining('భారతీయ న్యాయ సంహిత'), findsOneWidget);
+        expect(find.textContaining('భారతీయ న్యాయ సంహిత'), findsWidgets);
         expect(tester.takeException(), isNull);
       },
     );
 
     testWidgets(
-      'BrowseScreen renders at 320px narrow mobile width without pagination overflow',
+      'ExploreLawsScreen renders at 320px narrow mobile width without overflow',
       (tester) async {
         tester.view.physicalSize = const Size(320, 640);
         tester.view.devicePixelRatio = 1.0;
@@ -181,23 +203,21 @@ void main() {
 
         await tester.pumpWidget(
           createTestApp(
-            BrowseScreen(repository: fakeRepo),
+            ExploreLawsScreen(repository: fakeRepo),
             size: const Size(320, 640),
           ),
         );
 
         await tester.pumpAndSettle();
 
-        expect(find.byType(BrowseScreen), findsOneWidget);
-        expect(find.text('Browse BNS'), findsOneWidget);
-        expect(find.text('Previous'), findsOneWidget);
-        expect(find.text('Next'), findsOneWidget);
+        expect(find.byType(ExploreLawsScreen), findsOneWidget);
+        expect(find.text('Explore Laws'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
 
     testWidgets(
-      'BrowseScreen renders at 320px with 1.5x text scale without overflow',
+      'ExploreLawsScreen renders at 320px with 1.5x text scale without overflow',
       (tester) async {
         tester.view.physicalSize = const Size(320, 640);
         tester.view.devicePixelRatio = 1.0;
@@ -206,7 +226,7 @@ void main() {
 
         await tester.pumpWidget(
           createTestApp(
-            BrowseScreen(repository: fakeRepo),
+            ExploreLawsScreen(repository: fakeRepo),
             size: const Size(320, 640),
             textScale: 1.5,
           ),
@@ -214,7 +234,7 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        expect(find.byType(BrowseScreen), findsOneWidget);
+        expect(find.byType(ExploreLawsScreen), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -233,8 +253,8 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        expect(find.text('Nyaya Mitra'), findsOneWidget);
-        expect(find.text('Find Legal Provision'), findsOneWidget);
+        expect(find.text('Home'), findsOneWidget);
+        expect(find.text('Explore Indian Laws'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -308,7 +328,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SectionDetailScreen), findsOneWidget);
-      expect(find.text('BNS Section 103'), findsOneWidget);
+      expect(find.text('SECTION 103'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

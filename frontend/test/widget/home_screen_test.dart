@@ -3,20 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/core/storage/local_storage_service.dart';
-import 'package:lexindia_frontend/core/theme/theme_controller.dart';
-import 'package:lexindia_frontend/features/bookmarks/controllers/bookmark_controller.dart';
-import 'package:lexindia_frontend/features/bookmarks/models/bookmarked_section.dart';
-import 'package:lexindia_frontend/features/browse/screens/explore_laws_screen.dart';
-import 'package:lexindia_frontend/features/history/controllers/history_controller.dart';
-import 'package:lexindia_frontend/features/history/models/history_item.dart';
-import 'package:lexindia_frontend/features/home/screens/home_screen.dart';
-import 'package:lexindia_frontend/features/saved/screens/saved_screen.dart';
-import 'package:lexindia_frontend/features/sections/screens/section_detail_screen.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
-import 'package:lexindia_frontend/navigation/main_navigation.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
+import 'package:nyaya_mitra/core/theme/theme_controller.dart';
+import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
+import 'package:nyaya_mitra/features/bookmarks/models/bookmarked_section.dart';
+import 'package:nyaya_mitra/features/browse/screens/explore_laws_screen.dart';
+import 'package:nyaya_mitra/features/history/controllers/history_controller.dart';
+import 'package:nyaya_mitra/features/history/models/history_item.dart';
+import 'package:nyaya_mitra/features/home/screens/home_screen.dart';
+import 'package:nyaya_mitra/features/saved/screens/saved_screen.dart';
+import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/navigation/main_navigation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -116,27 +116,21 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // 1. App Identity
-        expect(find.text('BHARATIYA NYAYA SANHITA, 2023'), findsOneWidget);
-        expect(find.text('Legal Reference Application'), findsOneWidget);
+        // 1. App Identity & Law Cards
+        expect(find.text('Home'), findsOneWidget);
         expect(
-          find.text('Legal information reference only. Not legal advice.'),
+          find.text('Indian criminal law, clearly explained.'),
           findsOneWidget,
         );
+        expect(find.byKey(const Key('home_law_card_bns')), findsOneWidget);
+        expect(find.byKey(const Key('home_law_card_bnss')), findsOneWidget);
+        expect(find.byKey(const Key('home_law_card_bsa')), findsOneWidget);
 
-        // 2. Search Field
-        expect(find.byKey(const Key('home_search_input')), findsOneWidget);
-        expect(
-          find.byKey(const Key('home_search_submit_button')),
-          findsOneWidget,
-        );
-
-        // 3. Browse Shortcut
-        expect(find.text('Browse 358 BNS Sections'), findsOneWidget);
-
-        // 4. Empty States
-        expect(find.text('No recently viewed provisions'), findsOneWidget);
-        expect(find.text('No saved provisions'), findsOneWidget);
+        // 2. Empty States
+        expect(find.byKey(const Key('home_empty_history')), findsOneWidget);
+        expect(find.text('Your reading journey starts here'), findsOneWidget);
+        expect(find.byKey(const Key('home_empty_saved')), findsOneWidget);
+        expect(find.text('No saved provisions yet'), findsOneWidget);
       },
     );
 
@@ -171,24 +165,16 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Should display recent count badge '5 recent'
-        expect(find.text('5 recent'), findsOneWidget);
-
-        // Most recent 5: 7, 6, 5, 4, 3 with 'BNS SECTION X' badges
-        expect(find.byKey(const Key('recent_section_card_7')), findsOneWidget);
-        expect(find.text('BNS SECTION 7'), findsOneWidget);
-        expect(find.byKey(const Key('recent_section_card_6')), findsOneWidget);
-        expect(find.text('BNS SECTION 6'), findsOneWidget);
-        expect(find.byKey(const Key('recent_section_card_5')), findsOneWidget);
-        expect(find.text('BNS SECTION 5'), findsOneWidget);
-        expect(find.byKey(const Key('recent_section_card_4')), findsOneWidget);
-        expect(find.text('BNS SECTION 4'), findsOneWidget);
-        expect(find.byKey(const Key('recent_section_card_3')), findsOneWidget);
-        expect(find.text('BNS SECTION 3'), findsOneWidget);
+        // Most recent 5: 7, 6, 5, 4, 3 with act + section number rows
+        expect(find.byKey(const Key('recent_bns_7')), findsOneWidget);
+        expect(find.byKey(const Key('recent_bns_6')), findsOneWidget);
+        expect(find.byKey(const Key('recent_bns_5')), findsOneWidget);
+        expect(find.byKey(const Key('recent_bns_4')), findsOneWidget);
+        expect(find.byKey(const Key('recent_bns_3')), findsOneWidget);
 
         // Sections 1 and 2 must not be shown on Home (capped at 5)
-        expect(find.byKey(const Key('recent_section_card_2')), findsNothing);
-        expect(find.byKey(const Key('recent_section_card_1')), findsNothing);
+        expect(find.byKey(const Key('recent_bns_2')), findsNothing);
+        expect(find.byKey(const Key('recent_bns_1')), findsNothing);
       },
     );
 
@@ -221,7 +207,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('English Only Heading'), findsOneWidget);
-      expect(find.byKey(const Key('recent_section_card_99')), findsOneWidget);
+      expect(find.byKey(const Key('recent_bns_99')), findsOneWidget);
     });
 
     testWidgets('Saved summary displays correct singular and plural wording', (
@@ -244,7 +230,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // 0 bookmarks
-      expect(find.text('No saved provisions'), findsOneWidget);
+      expect(find.byKey(const Key('home_empty_saved')), findsOneWidget);
+      expect(find.text('No saved provisions yet'), findsOneWidget);
 
       // 1 bookmark
       await tester.runAsync(() async {
@@ -257,7 +244,8 @@ void main() {
         );
       });
       await tester.pumpAndSettle();
-      expect(find.text('1 provision saved'), findsOneWidget);
+      expect(find.byKey(const Key('saved_bns_42')), findsOneWidget);
+      expect(find.text('Common intention'), findsOneWidget);
 
       // 2 bookmarks
       await tester.runAsync(() async {
@@ -270,7 +258,8 @@ void main() {
         );
       });
       await tester.pumpAndSettle();
-      expect(find.text('2 provisions saved'), findsOneWidget);
+      expect(find.byKey(const Key('saved_bns_42')), findsOneWidget);
+      expect(find.byKey(const Key('saved_bns_43')), findsOneWidget);
     });
 
     testWidgets('Narrow viewport does not overflow', (tester) async {
@@ -309,86 +298,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('recent_section_card_100')), findsOneWidget);
-    });
-
-    testWidgets('Submitting search query invokes callback with trimmed text', (
-      tester,
-    ) async {
-      String? searchedQuery;
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: HomeScreen(
-            bookmarkController: bookmarkController,
-            historyController: historyController,
-            sectionRepository: repository,
-            onSearchSubmitted: (q) => searchedQuery = q,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Enter search query
-      await tester.enterText(
-        find.byKey(const Key('home_search_input')),
-        '  42  ',
-      );
-      await tester.tap(find.byKey(const Key('home_search_submit_button')));
-      await tester.pumpAndSettle();
-
-      expect(searchedQuery, '42');
-    });
-
-    testWidgets('Submitting via keyboard action triggers search callback', (
-      tester,
-    ) async {
-      String? searchedQuery;
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: HomeScreen(
-            bookmarkController: bookmarkController,
-            historyController: historyController,
-            sectionRepository: repository,
-            onSearchSubmitted: (q) => searchedQuery = q,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.enterText(
-        find.byKey(const Key('home_search_input')),
-        'theft',
-      );
-      await tester.testTextInput.receiveAction(TextInputAction.search);
-      await tester.pumpAndSettle();
-
-      expect(searchedQuery, 'theft');
-    });
-
-    testWidgets('Blank search submission does not invoke callback', (
-      tester,
-    ) async {
-      String? searchedQuery;
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: HomeScreen(
-            bookmarkController: bookmarkController,
-            historyController: historyController,
-            sectionRepository: repository,
-            onSearchSubmitted: (q) => searchedQuery = q,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.enterText(find.byKey(const Key('home_search_input')), '   ');
-      await tester.tap(find.byKey(const Key('home_search_submit_button')));
-      await tester.pumpAndSettle();
-
-      expect(searchedQuery, isNull);
+      expect(find.byKey(const Key('recent_bns_100')), findsOneWidget);
     });
 
     testWidgets('Tapping recent section item opens SectionDetailScreen', (
@@ -419,57 +329,48 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Ensure visible in SingleChildScrollView then tap on recent section card 42
-      await tester.ensureVisible(
-        find.byKey(const Key('recent_section_card_42')),
-      );
+      // Ensure visible in SingleChildScrollView then tap on recent section 42
+      await tester.ensureVisible(find.byKey(const Key('recent_bns_42')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('recent_section_card_42')));
+      await tester.tap(find.byKey(const Key('recent_bns_42')));
       await tester.pumpAndSettle();
 
       expect(find.byType(SectionDetailScreen), findsOneWidget);
-      expect(find.text('BNS Section 42'), findsWidgets);
+      expect(find.text('SECTION 42'), findsOneWidget);
     });
 
-    testWidgets('MainNavigation integration: Search from Home opens Browse', (
-      tester,
-    ) async {
-      await tester.runAsync(() async {
-        await bookmarkController.initialize();
-        await historyController.initialize();
-      });
-      final themeController = ThemeController();
+    testWidgets(
+      'MainNavigation integration: Law card opens ExploreLawsScreen with BNS selected',
+      (tester) async {
+        await tester.runAsync(() async {
+          await bookmarkController.initialize();
+          await historyController.initialize();
+        });
+        final themeController = ThemeController();
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: MainNavigation(
-            themeController: themeController,
-            bookmarkController: bookmarkController,
-            historyController: historyController,
-            sectionRepository: repository,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MainNavigation(
+              themeController: themeController,
+              bookmarkController: bookmarkController,
+              historyController: historyController,
+              sectionRepository: repository,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Verify currently on Home
-      expect(find.byType(HomeScreen), findsOneWidget);
+        expect(find.byType(HomeScreen), findsOneWidget);
 
-      // Search for '42'
-      await tester.enterText(find.byKey(const Key('home_search_input')), '42');
-      await tester.tap(find.byKey(const Key('home_search_submit_button')));
-      await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key('home_law_card_bns')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('home_law_card_bns')));
+        await tester.pumpAndSettle();
 
-      // Should now have navigated to ExploreLaws screen with query prefilled
-      expect(find.byType(ExploreLawsScreen), findsOneWidget);
-      final searchField = tester.widget<TextField>(
-        find.descendant(
-          of: find.byType(ExploreLawsScreen),
-          matching: find.byType(TextField),
-        ),
-      );
-      expect(searchField.controller?.text, '42');
-    });
+        expect(find.byType(ExploreLawsScreen), findsOneWidget);
+        expect(find.byKey(const Key('law_banner_bns')), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'MainNavigation integration: Saved shortcut opens SavedScreen',
@@ -501,12 +402,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Ensure visible then tap Open button in Saved section
-        await tester.ensureVisible(
-          find.byKey(const Key('home_open_saved_button')),
-        );
+        // Tap View All shortcut in Recently Saved Provisions
+        await tester.ensureVisible(find.text('View All').last);
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('home_open_saved_button')));
+        await tester.tap(find.text('View All').last);
         await tester.pumpAndSettle();
 
         // Should now be on SavedScreen (My Bookmarks)
@@ -554,7 +453,7 @@ void main() {
     });
 
     testWidgets(
-      'Recently viewed badges format section numbers as BNS SECTION X',
+      'Recently viewed rows display act code and section number in row order',
       (tester) async {
         await tester.runAsync(() async {
           await historyController.initialize();
@@ -591,15 +490,27 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('BNS SECTION 34'), findsOneWidget);
-        expect(find.text('BNS SECTION 33'), findsOneWidget);
-        expect(find.textContaining('Section 34'), findsNothing);
-        expect(find.textContaining('Section 33'), findsNothing);
+        final recent34 = find.byKey(const Key('recent_bns_34'));
+        final recent33 = find.byKey(const Key('recent_bns_33'));
+        expect(recent34, findsOneWidget);
+        expect(recent33, findsOneWidget);
+        expect(
+          tester.getTopLeft(recent34).dy,
+          lessThan(tester.getTopLeft(recent33).dy),
+        );
+        expect(
+          find.descendant(of: recent34, matching: find.text('BNS')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: recent34, matching: find.text('34')),
+          findsOneWidget,
+        );
       },
     );
 
     testWidgets(
-      'Saved preview chips handle matching section numbers across BNS, BNSS, and BSA without duplicate key errors',
+      'Saved rows handle matching section numbers across BNS, BNSS, and BSA without duplicate key errors',
       (tester) async {
         await tester.runAsync(() async {
           await historyController.initialize();
@@ -643,21 +554,12 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(
-          find.byKey(const Key('saved_preview_chip_bns_1')),
-          findsOneWidget,
-        );
-        expect(
-          find.byKey(const Key('saved_preview_chip_bnss_1')),
-          findsOneWidget,
-        );
-        expect(
-          find.byKey(const Key('saved_preview_chip_bsa_1')),
-          findsOneWidget,
-        );
-        expect(find.text('BNS Section 1'), findsOneWidget);
-        expect(find.text('BNSS Section 1'), findsOneWidget);
-        expect(find.text('BSA Section 1'), findsOneWidget);
+        expect(find.byKey(const Key('saved_bns_1')), findsOneWidget);
+        expect(find.byKey(const Key('saved_bnss_1')), findsOneWidget);
+        expect(find.byKey(const Key('saved_bsa_1')), findsOneWidget);
+        expect(find.text('Short title (BNS)'), findsOneWidget);
+        expect(find.text('Short title (BNSS)'), findsOneWidget);
+        expect(find.text('Short title (BSA)'), findsOneWidget);
       },
     );
   });

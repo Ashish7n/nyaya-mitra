@@ -1,3 +1,4 @@
+import '../../shared/widgets/theme_fade.dart';
 import 'package:flutter/material.dart';
 import '../storage/local_storage_service.dart';
 import '../storage/storage_keys.dart';
@@ -54,6 +55,7 @@ class ThemeController extends ChangeNotifier {
     _userExplicitlyModified = true;
     if (_themeMode == mode) return;
 
+    await ThemeFade.prepare();
     _themeMode = mode;
     notifyListeners();
 

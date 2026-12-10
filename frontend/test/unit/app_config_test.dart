@@ -1,15 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
 
 void main() {
   group('AppConfig Environment-Based Configuration Unit Tests', () {
-    test('explicit overrideBaseUrl takes precedence in AppConfig.development', () {
-      final config = AppConfig.development(
-        overrideBaseUrl: 'http://192.168.29.180:8000',
-      );
-      expect(config.baseUrl, 'http://192.168.29.180:8000');
-      expect(config.timeout, const Duration(seconds: 10));
-    });
+    test(
+      'explicit overrideBaseUrl takes precedence in AppConfig.development',
+      () {
+        final config = AppConfig.development(
+          overrideBaseUrl: 'http://192.168.29.180:8000',
+        );
+        expect(config.baseUrl, 'http://192.168.29.180:8000');
+        expect(config.timeout, const Duration(seconds: 10));
+      },
+    );
 
     test('URL normalization trims whitespace and strips trailing slashes', () {
       expect(
@@ -21,8 +24,8 @@ void main() {
         'http://192.168.29.180:8000',
       );
       expect(
-        AppConfig.normalizeUrl('  https://api.nyayamitra.in/api/v1/  '),
-        'https://api.nyayamitra.in/api/v1',
+        AppConfig.normalizeUrl('  https://api.example.com/api/v1/  '),
+        'https://api.example.com/api/v1',
       );
     });
 
@@ -38,10 +41,7 @@ void main() {
 
       // Preserves existing leading slash
       final uriWithSlash = config.buildUri('/sections/1');
-      expect(
-        uriWithSlash.toString(),
-        'http://192.168.29.180:8000/sections/1',
-      );
+      expect(uriWithSlash.toString(), 'http://192.168.29.180:8000/sections/1');
 
       // Serializes query parameters, drops null entries
       final uriWithParams = config.buildUri('/sections/', {
@@ -58,7 +58,10 @@ void main() {
         'page_size': '50',
         'search': 'arrest',
       });
-      expect(uriWithParams.queryParameters.containsKey('ignored_param'), isFalse);
+      expect(
+        uriWithParams.queryParameters.containsKey('ignored_param'),
+        isFalse,
+      );
     });
 
     test('AppConfig.physicalPhone constructs valid LAN backend URL', () {
@@ -85,18 +88,21 @@ void main() {
       expect(customPortConfig.baseUrl, 'http://10.0.2.2:9000');
     });
 
-    test('AppConfig.development provides default development URL and timeout', () {
-      final config = AppConfig.development();
-      expect(config.baseUrl, isNotEmpty);
-      expect(config.baseUrl.startsWith('http://'), isTrue);
-      expect(config.timeout, const Duration(seconds: 10));
-    });
+    test(
+      'AppConfig.development provides default development URL and timeout',
+      () {
+        final config = AppConfig.development();
+        expect(config.baseUrl, isNotEmpty);
+        expect(config.baseUrl.startsWith('http://'), isTrue);
+        expect(config.timeout, const Duration(seconds: 10));
+      },
+    );
 
     test('AppConfig.production accepts valid HTTPS domain', () {
       final config = AppConfig.production(
-        overrideBaseUrl: 'https://api.nyayamitra.in',
+        overrideBaseUrl: 'https://api.example.com',
       );
-      expect(config.baseUrl, 'https://api.nyayamitra.in');
+      expect(config.baseUrl, 'https://api.example.com');
     });
 
     test('AppConfig.production throws StateError when no URL is provided', () {
@@ -114,9 +120,7 @@ void main() {
 
     test('AppConfig.production rejects insecure plain HTTP URLs', () {
       expect(
-        () => AppConfig.production(
-          overrideBaseUrl: 'http://api.nyayamitra.in',
-        ),
+        () => AppConfig.production(overrideBaseUrl: 'http://api.example.com'),
         throwsA(
           isA<ArgumentError>().having(
             (e) => e.message,
@@ -129,69 +133,67 @@ void main() {
 
     test('AppConfig.production rejects localhost and loopback addresses', () {
       expect(
-        () => AppConfig.production(
-          overrideBaseUrl: 'https://localhost:8000',
-        ),
+        () => AppConfig.production(overrideBaseUrl: 'https://localhost:8000'),
         throwsA(
           isA<ArgumentError>().having(
             (e) => e.message,
             'message',
-            contains('Production API base URL cannot point to a local development address'),
+            contains(
+              'Production API base URL cannot point to a local development address',
+            ),
           ),
         ),
       );
 
       expect(
-        () => AppConfig.production(
-          overrideBaseUrl: 'https://127.0.0.1:8000',
-        ),
+        () => AppConfig.production(overrideBaseUrl: 'https://127.0.0.1:8000'),
         throwsA(
           isA<ArgumentError>().having(
             (e) => e.message,
             'message',
-            contains('Production API base URL cannot point to a local development address'),
+            contains(
+              'Production API base URL cannot point to a local development address',
+            ),
           ),
         ),
       );
     });
 
-    test('AppConfig.production rejects emulator alias and RFC-1918 LAN IPs', () {
-      // Emulator alias
-      expect(
-        () => AppConfig.production(
-          overrideBaseUrl: 'https://10.0.2.2:8000',
-        ),
-        throwsA(isA<ArgumentError>()),
-      );
+    test(
+      'AppConfig.production rejects emulator alias and RFC-1918 LAN IPs',
+      () {
+        // Emulator alias
+        expect(
+          () => AppConfig.production(overrideBaseUrl: 'https://10.0.2.2:8000'),
+          throwsA(isA<ArgumentError>()),
+        );
 
-      // 192.168.x.x LAN IP
-      expect(
-        () => AppConfig.production(
-          overrideBaseUrl: 'https://192.168.29.180:8000',
-        ),
-        throwsA(isA<ArgumentError>()),
-      );
+        // 192.168.x.x LAN IP
+        expect(
+          () => AppConfig.production(
+            overrideBaseUrl: 'https://192.168.29.180:8000',
+          ),
+          throwsA(isA<ArgumentError>()),
+        );
 
-      // 10.x.x.x LAN IP
-      expect(
-        () => AppConfig.production(
-          overrideBaseUrl: 'https://10.1.2.3:8000',
-        ),
-        throwsA(isA<ArgumentError>()),
-      );
+        // 10.x.x.x LAN IP
+        expect(
+          () => AppConfig.production(overrideBaseUrl: 'https://10.1.2.3:8000'),
+          throwsA(isA<ArgumentError>()),
+        );
 
-      // 172.16-31.x.x LAN IP
-      expect(
-        () => AppConfig.production(
-          overrideBaseUrl: 'https://172.20.10.5:8000',
-        ),
-        throwsA(isA<ArgumentError>()),
-      );
-    });
+        // 172.16-31.x.x LAN IP
+        expect(
+          () =>
+              AppConfig.production(overrideBaseUrl: 'https://172.20.10.5:8000'),
+          throwsA(isA<ArgumentError>()),
+        );
+      },
+    );
 
     test('validateUrl rejects invalid or non-HTTP schemes', () {
       expect(
-        () => AppConfig.validateUrl('ftp://api.nyayamitra.in'),
+        () => AppConfig.validateUrl('ftp://api.example.com'),
         throwsA(
           isA<ArgumentError>().having(
             (e) => e.message,
@@ -214,4 +216,3 @@ void main() {
     });
   });
 }
-

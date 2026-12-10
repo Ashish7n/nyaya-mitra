@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:lexindia_frontend/app.dart';
-import 'package:lexindia_frontend/core/theme/theme_controller.dart';
-import 'package:lexindia_frontend/features/home/screens/home_screen.dart';
-import 'package:lexindia_frontend/features/browse/screens/explore_laws_screen.dart';
-import 'package:lexindia_frontend/features/saved/screens/saved_screen.dart';
-import 'package:lexindia_frontend/features/settings/screens/settings_screen.dart';
+import 'package:nyaya_mitra/app.dart';
+import 'package:nyaya_mitra/core/theme/theme_controller.dart';
+import 'package:nyaya_mitra/features/home/screens/home_screen.dart';
+import 'package:nyaya_mitra/features/browse/screens/explore_laws_screen.dart';
+import 'package:nyaya_mitra/features/saved/screens/saved_screen.dart';
+import 'package:nyaya_mitra/features/settings/screens/settings_screen.dart';
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 
 void main() {
   group('Phase 2 Navigation & Theme Shell Tests', () {
@@ -35,51 +35,77 @@ void main() {
       );
 
       await tester.pumpWidget(
-        LexIndiaApp(themeController: themeController, sectionRepository: repo),
+        NyayaMitraApp(
+          themeController: themeController,
+          sectionRepository: repo,
+        ),
       );
       await tester.pumpAndSettle();
 
       // 1. Initial screen should be Home
-      expect(find.text('Nyaya Mitra'), findsOneWidget);
+      expect(find.text('Home'), findsWidgets);
       expect(find.byType(HomeScreen), findsOneWidget);
-      expect(find.text('BHARATIYA NYAYA SANHITA, 2023'), findsOneWidget);
+      expect(find.text('Bharatiya Nyaya Sanhita, 2023'), findsOneWidget);
 
       // Verify all 4 navigation labels exist in approved order
-      expect(find.text('Home'), findsOneWidget);
-      expect(find.text('Explore'), findsOneWidget);
-      expect(find.text('Bookmarks'), findsOneWidget);
-      expect(find.text('Settings'), findsOneWidget);
+      final navBarFinder = find.byType(NavigationBar);
+      expect(
+        find.descendant(of: navBarFinder, matching: find.text('Home')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: navBarFinder, matching: find.text('Explore')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: navBarFinder, matching: find.text('Bookmarks')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: navBarFinder, matching: find.text('Settings')),
+        findsOneWidget,
+      );
       expect(find.text('History'), findsNothing);
       expect(find.text('Search'), findsNothing);
 
       // 2. Navigate to Explore
-      await tester.tap(find.text('Explore'));
+      await tester.tap(
+        find.descendant(of: navBarFinder, matching: find.text('Explore')),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(ExploreLawsScreen), findsOneWidget);
       expect(find.text('Explore Laws'), findsOneWidget);
 
       // 3. Navigate to Bookmarks
-      await tester.tap(find.text('Bookmarks'));
+      await tester.tap(
+        find.descendant(of: navBarFinder, matching: find.text('Bookmarks')),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(SavedScreen), findsOneWidget);
       expect(find.text('My Bookmarks'), findsOneWidget);
       expect(find.text('No bookmarks yet!'), findsOneWidget);
 
       // 4. Navigate to Settings
-      await tester.tap(find.text('Settings'));
+      await tester.tap(
+        find.descendant(of: navBarFinder, matching: find.text('Settings')),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
       expect(find.text('System Default'), findsOneWidget);
-      expect(find.text('Light Mode'), findsOneWidget);
-      expect(find.text('Dark Mode'), findsOneWidget);
+      expect(find.text('Light'), findsOneWidget);
+      expect(find.text('Dark'), findsOneWidget);
 
-      // 5. Navigate back to Home via shortcut in Home
-      await tester.tap(find.text('Home'));
+      // 5. Navigate back to Home via bottom nav and tap BNS card
+      await tester.tap(
+        find.descendant(of: navBarFinder, matching: find.text('Home')),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(HomeScreen), findsOneWidget);
 
-      // Tap Browse shortcut button in HomeScreen
-      await tester.tap(find.text('Browse 358 BNS Sections'));
+      // Tap BNS card in HomeScreen to switch to Explore
+      await tester.ensureVisible(find.byKey(const Key('home_law_card_bns')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('home_law_card_bns')));
       await tester.pumpAndSettle();
       expect(find.byType(ExploreLawsScreen), findsOneWidget);
     });
@@ -103,7 +129,10 @@ void main() {
       );
 
       await tester.pumpWidget(
-        LexIndiaApp(themeController: themeController, sectionRepository: repo),
+        NyayaMitraApp(
+          themeController: themeController,
+          sectionRepository: repo,
+        ),
       );
       await tester.pumpAndSettle();
 

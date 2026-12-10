@@ -1,4 +1,4 @@
-import 'dart:ui' show FontFeature;
+import '../../../shared/widgets/delayed_appear.dart';
 import 'package:flutter/material.dart';
 import '../../../core/language/language_controller.dart';
 import '../../../core/theme/app_colors.dart';
@@ -139,11 +139,10 @@ class _SavedScreenState extends State<SavedScreen> {
     int n(dynamic v) => int.tryParse(v.toString()) ?? 0;
     final out = <({String act, dynamic number})>[];
     for (final act in const ['bns', 'bnss', 'bsa']) {
-      final items =
-          _bookmarkController.bookmarks
-              .where((b) => b.actCode.trim().toLowerCase() == act)
-              .toList()
-            ..sort((a, b) => n(a.sectionNumber).compareTo(n(b.sectionNumber)));
+      final items = _bookmarkController.bookmarks
+          .where((b) => b.actCode.trim().toLowerCase() == act)
+          .toList()
+        ..sort((a, b) => n(a.sectionNumber).compareTo(n(b.sectionNumber)));
       for (final b in items) {
         out.add((act: act, number: b.sectionNumber));
       }
@@ -443,12 +442,11 @@ class _SavedScreenState extends State<SavedScreen> {
     required int totalCount,
   }) {
     if (_bookmarkController.isLoading && !_bookmarkController.isInitialized) {
-      return const SingleChildScrollView(
-        padding: EdgeInsets.only(top: 10, bottom: 24),
-        child: EditorialSkeletonList(
-          itemCount: 4,
-          compact: true,
-          showBook: true,
+      return const DelayedAppear(
+        delay: Duration(milliseconds: 300),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(top: 10, bottom: 24),
+          child: EditorialSkeletonList(itemCount: 4, compact: true, showBook: true),
         ),
       );
     }
@@ -552,7 +550,8 @@ class _SavedScreenState extends State<SavedScreen> {
                         const SizedBox(width: 10),
                         Flexible(
                           child: Text(
-                            LawMetadata.forAct(actCode).officialTitle
+                            LawMetadata.forAct(actCode)
+                                .officialTitle
                                 .replaceFirst('Bharatiya ', '')
                                 .split(',')
                                 .first,
@@ -759,10 +758,8 @@ class _SavedScreenState extends State<SavedScreen> {
             Text(
               'No bookmarks yet!',
               textAlign: TextAlign.center,
-              style: AppTypography.legislationHeadline(
-                context,
-                color: ink,
-              ).copyWith(fontSize: 24, fontWeight: FontWeight.w900),
+              style: AppTypography.legislationHeadline(context, color: ink)
+                  .copyWith(fontSize: 24, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 8),
             Text(
@@ -819,8 +816,9 @@ class _OpenBookPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final sx = size.width / 150;
     final sy = size.height / 100;
-    Path scale(Path p) =>
-        p.transform((Matrix4.identity()..scale(sx, sy)).storage);
+    Path scale(Path p) => p.transform(
+          (Matrix4.identity()..scaleByDouble(sx, sy, 1.0, 1.0)).storage,
+        );
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5

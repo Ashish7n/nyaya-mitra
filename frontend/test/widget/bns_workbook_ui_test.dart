@@ -4,16 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexindia_frontend/core/config/app_config.dart';
-import 'package:lexindia_frontend/core/network/api_client.dart';
-import 'package:lexindia_frontend/core/theme/theme_controller.dart';
-import 'package:lexindia_frontend/features/browse/screens/browse_screen.dart';
-import 'package:lexindia_frontend/features/browse/screens/explore_laws_screen.dart';
-import 'package:lexindia_frontend/features/sections/models/bns_section.dart';
-import 'package:lexindia_frontend/features/sections/screens/section_detail_screen.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
-import 'package:lexindia_frontend/features/sections/widgets/section_card.dart';
-import 'package:lexindia_frontend/navigation/main_navigation.dart';
+import 'package:nyaya_mitra/core/config/app_config.dart';
+import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/core/theme/theme_controller.dart';
+import 'package:nyaya_mitra/features/browse/screens/explore_laws_screen.dart';
+import 'package:nyaya_mitra/features/sections/navigation/section_nav.dart';
+import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/navigation/main_navigation.dart';
 
 void main() {
   const testConfig = AppConfig(baseUrl: 'http://testserver:8000');
@@ -27,90 +25,6 @@ void main() {
   }
 
   group('BNS Workbook UI Integration Tests', () {
-    testWidgets(
-      'SectionCard displays English section headings only even when Telugu heading is present',
-      (tester) async {
-        const sec325 = BnsSectionSummary(
-          actCode: 'bns',
-          sectionNumber: 325,
-          headingEn: 'Mischief by killing or maiming animal',
-          textEn: 'Whoever commits mischief...',
-          headingTe: 'జంతువులను కావాలని చంపడం లేదా అంగవైకల్యం కలిగించడం.',
-          textTe: 'BNS సెక్షన్-325 వచనం...',
-          translationStatus: 'translated',
-          chapterNumber: 17,
-          chapterNameTe: 'అరాచకాలు ',
-          relatedIpcSections: ['428', '429'],
-          ipcOriginal: '428429',
-        );
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: SectionCard(section: sec325, onTap: () {}),
-            ),
-          ),
-        );
-
-        expect(find.text('BNS Section 325'), findsOneWidget);
-        expect(
-          find.text('Mischief by killing or maiming animal'),
-          findsOneWidget,
-        );
-        expect(
-          find.text('జంతువులను కావాలని చంపడం లేదా అంగవైకల్యం కలిగించడం.'),
-          findsNothing,
-        );
-        expect(find.text('అరాచకాలు '), findsNothing);
-      },
-    );
-
-    testWidgets('BrowseScreen search results show English-only section cards', (
-      tester,
-    ) async {
-      final mockClient = MockClient((request) async {
-        return utf8Response('''
-          {
-            "total": 1,
-            "page": 1,
-            "page_size": 20,
-            "total_pages": 1,
-            "sections": [
-              {
-                "section_number": 325,
-                "heading_en": "Mischief by killing or maiming animal",
-                "text_en": "325. Full text...",
-                "heading_te": "జంతువులను చంపడం తెలుగు శీర్షిక",
-                "text_te": "తెలుగు వచనం",
-                "translation_status": "translated",
-                "chapter_number": "17",
-                "chapter_name_te": "అరాచకాలు ",
-                "keywords": ["Cruelty to Animals"],
-                "related_ipc_sections": ["428", "429"],
-                "ipc_original": "428429",
-                "is_new_provision": false
-              }
-            ]
-          }
-          ''', 200);
-      });
-
-      final repository = SectionRepository(
-        apiClient: ApiClient(client: mockClient, config: testConfig),
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(home: BrowseScreen(repository: repository)),
-      );
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text('Mischief by killing or maiming animal'),
-        findsOneWidget,
-      );
-      expect(find.text('జంతువులను చంపడం తెలుగు శీర్షిక'), findsNothing);
-    });
-
     testWidgets(
       'ExploreLawsScreen keeps chapter cards English-only, shows Chapter 16, and displays main & additional Telugu headings with exact section groups',
       (tester) async {
@@ -766,7 +680,7 @@ void main() {
         // English statutory heading & text visible
         expect(
           find.text('Mischief by killing or maiming animal'),
-          findsOneWidget,
+          findsWidgets,
         );
         expect(
           find.text(
@@ -787,15 +701,14 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(find.text('అరాచకాలు'), findsOneWidget);
 
         // Related IPC section numbers displayed as 428, 429 — never raw 428429
         expect(find.text('Related IPC Sections:'), findsOneWidget);
         expect(find.text('428, 429'), findsOneWidget);
         expect(find.textContaining('428429'), findsNothing);
 
-        // Keywords rendered cleanly
-        expect(find.text('Cruelty to Animals'), findsOneWidget);
+        // Internal keywords remain hidden
+        expect(find.text('Cruelty to Animals'), findsNothing);
 
         // Switch language toggle to Telugu -> English reference remains displayed too
         await tester.tap(find.text('తెలుగు (Telugu)'));
@@ -804,7 +717,7 @@ void main() {
         expect(find.text('ENGLISH STATUTORY TEXT'), findsOneWidget);
         expect(
           find.text('Mischief by killing or maiming animal'),
-          findsOneWidget,
+          findsWidgets,
         );
         expect(
           find.text(
@@ -827,7 +740,7 @@ void main() {
 
         expect(
           find.text('Abetment outside India for offence in India'),
-          findsOneWidget,
+          findsWidgets,
         );
         expect(find.text('BNS సెక్షన్ 48 తెలుగు చట్ట వచనం.'), findsOneWidget);
         expect(find.text('TELUGU TEXT / TRANSLATION'), findsOneWidget);
@@ -849,7 +762,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Repeal and savings'), findsOneWidget);
+        expect(find.text('Repeal and savings'), findsWidgets);
         expect(find.text('BNS సెక్షన్-358 తెలుగు చట్ట వచనం.'), findsOneWidget);
         expect(find.text('Related IPC Sections:'), findsNothing);
         expect(
@@ -857,10 +770,13 @@ void main() {
           findsNothing,
         );
         expect(find.textContaining('వర్తించదు'), findsNothing);
-        expect(find.text('Previous (Section 357)'), findsOneWidget);
-        expect(find.text('Next'), findsOneWidget);
+        final nav358 = tester.widget<SectionNavButtons>(
+          find.byKey(const Key('section_nav_buttons')),
+        );
+        expect(nav358.tones.previous, NavTone.normal);
+        expect(nav358.tones.next, NavTone.disabled);
 
-        // Verify Section 203 displays its specific Chapter 12 Telugu heading in breadcrumb
+        // Verify Section 203 displays its Chapter 12 metadata, Telugu content & IPC 169
         await tester.pumpWidget(
           MaterialApp(
             home: SectionDetailScreen(
@@ -872,13 +788,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        expect(find.text('SECTION 203'), findsOneWidget);
         expect(
-          find.byKey(const Key('section_detail_chapter_name_te')),
-          findsOneWidget,
-        );
-        expect(
-          find.text('ప్రభుత్వ ఉద్యోగులకు సంబంధించిన నేరాలు'),
-          findsOneWidget,
+          find.text('Public servant unlawfully buying or bidding for property'),
+          findsWidgets,
         );
         expect(find.text('169'), findsOneWidget);
       },

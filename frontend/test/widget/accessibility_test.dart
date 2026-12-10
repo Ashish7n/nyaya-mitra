@@ -1,20 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:nyaya_mitra/shared/widgets/error_view.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexindia_frontend/core/language/language_controller.dart';
-import 'package:lexindia_frontend/core/theme/app_theme.dart';
-import 'package:lexindia_frontend/core/theme/theme_controller.dart';
-import 'package:lexindia_frontend/features/bookmarks/controllers/bookmark_controller.dart';
-import 'package:lexindia_frontend/features/bookmarks/models/bookmarked_section.dart';
-import 'package:lexindia_frontend/features/browse/screens/browse_screen.dart';
-import 'package:lexindia_frontend/features/home/screens/home_screen.dart';
-import 'package:lexindia_frontend/features/saved/screens/saved_screen.dart';
-import 'package:lexindia_frontend/features/sections/models/bns_section.dart';
-import 'package:lexindia_frontend/features/sections/screens/section_detail_screen.dart';
-import 'package:lexindia_frontend/features/sections/services/section_repository.dart';
-import 'package:lexindia_frontend/navigation/main_navigation.dart';
-import 'package:lexindia_frontend/shared/widgets/error_view.dart';
+import 'package:nyaya_mitra/core/language/language_controller.dart';
+import 'package:nyaya_mitra/core/theme/app_theme.dart';
+import 'package:nyaya_mitra/core/theme/theme_controller.dart';
+import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
+import 'package:nyaya_mitra/features/bookmarks/models/bookmarked_section.dart';
+import 'package:nyaya_mitra/features/browse/screens/explore_laws_screen.dart';
+import 'package:nyaya_mitra/features/sections/models/bns_section.dart';
+import 'package:nyaya_mitra/features/sections/models/chapter.dart';
+import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
+import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
+import 'package:nyaya_mitra/navigation/main_navigation.dart';
+import 'package:nyaya_mitra/features/saved/screens/saved_screen.dart';
 
 class FakeA11ySectionRepository extends Fake implements SectionRepository {
+  @override
+  String get act => 'bns';
+
+  @override
+  SectionRepository withAct(String newAct) => this;
+
+  @override
+  Future<List<ChapterSummary>> getChapters({String? targetAct}) async {
+    return const [
+      ChapterSummary(
+        actCode: 'bns',
+        chapterNumber: 1,
+        headingEn: 'PRELIMINARY',
+        headingTe: 'ప్రారంభం',
+        totalSections: 3,
+        sectionRange: 'Sections 1–3',
+      ),
+    ];
+  }
+
   @override
   Future<PaginatedSectionsResponse> getSections({
     int page = 1,
@@ -40,9 +60,10 @@ class FakeA11ySectionRepository extends Fake implements SectionRepository {
   }
 
   @override
-  Future<BnsSectionDetail> getSectionDetail(int sectionNumber) async {
+  Future<BnsSectionDetail> getSectionDetail(dynamic sectionNumber) async {
+    final parsedNum = int.tryParse(sectionNumber.toString()) ?? sectionNumber;
     return BnsSectionDetail(
-      sectionNumber: sectionNumber,
+      sectionNumber: parsedNum,
       headingEn: 'Special law definition',
       textEn: 'A special law is a law applicable to a particular subject.',
       headingTe: 'ప్రత్యేక చట్టము',
@@ -54,7 +75,7 @@ class FakeA11ySectionRepository extends Fake implements SectionRepository {
 
   @override
   Future<BnsLanguageSection> getSectionByLanguage(
-    int sectionNumber,
+    dynamic sectionNumber,
     String language,
   ) async {
     return const BnsLanguageSection(
@@ -138,46 +159,56 @@ void main() {
         final copyButton = tester.widget<IconButton>(copyFinder);
         expect(copyButton.tooltip, 'Copy provision');
 
-        // Previous and Next navigation buttons have tooltips and min touch target height >= 48
-        final prevFinder = find.byKey(const Key('previous_section_button'));
-        expect(prevFinder, findsOneWidget);
-        final prevSize = tester.getSize(prevFinder);
-        expect(prevSize.height, greaterThanOrEqualTo(48.0));
+        // Previous and Next navigation buttons expose semantic labels and min touch target height >= 48
+        final navFinder = find.byKey(const Key('section_nav_buttons'));
+        expect(navFinder, findsOneWidget);
+        final prevSemantics = find.byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              w.properties.button == true &&
+              w.properties.label == 'Previous',
+        );
+        expect(prevSemantics, findsOneWidget);
+        expect(
+          tester.getSize(prevSemantics).height,
+          greaterThanOrEqualTo(48.0),
+        );
 
-        final nextFinder = find.byKey(const Key('next_section_button'));
-        expect(nextFinder, findsOneWidget);
-        final nextSize = tester.getSize(nextFinder);
-        expect(nextSize.height, greaterThanOrEqualTo(48.0));
+        final nextSemantics = find.byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              w.properties.button == true &&
+              w.properties.label == 'Next',
+        );
+        expect(nextSemantics, findsOneWidget);
+        expect(
+          tester.getSize(nextSemantics).height,
+          greaterThanOrEqualTo(48.0),
+        );
       },
     );
 
     testWidgets(
-      'BrowseScreen pagination and search clear controls meet accessibility touch target sizing',
+      'ExploreLawsScreen law tabs and search clear control meet accessibility touch target sizing',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(home: BrowseScreen(repository: fakeRepo)),
+          MaterialApp(home: ExploreLawsScreen(repository: fakeRepo)),
         );
 
         await tester.pumpAndSettle();
 
-        // Previous and Next page buttons have minimum height >= 48
-        final prevPageFinder = find.byKey(
-          const Key('browse_previous_page_button'),
-        );
-        expect(prevPageFinder, findsOneWidget);
-        final prevPageSize = tester.getSize(prevPageFinder);
-        expect(prevPageSize.height, greaterThanOrEqualTo(48.0));
-
-        final nextPageFinder = find.byKey(const Key('browse_next_page_button'));
-        expect(nextPageFinder, findsOneWidget);
-        final nextPageSize = tester.getSize(nextPageFinder);
-        expect(nextPageSize.height, greaterThanOrEqualTo(48.0));
+        // Law tabs have height >= 44 and clear semantic labels
+        final bnsTabFinder = find.byKey(const Key('explore_tab_bns'));
+        expect(bnsTabFinder, findsOneWidget);
+        expect(tester.getSize(bnsTabFinder).height, greaterThanOrEqualTo(44.0));
 
         // Type in search bar to show clear button and verify its touch target
         await tester.enterText(find.byType(TextField), 'theft');
         await tester.pumpAndSettle();
 
-        final clearFinder = find.byKey(const Key('browse_search_clear_button'));
+        final clearFinder = find.byKey(
+          const Key('explore_search_clear_button'),
+        );
         expect(clearFinder, findsOneWidget);
         final clearSize = tester.getSize(clearFinder);
         expect(clearSize.width, greaterThanOrEqualTo(48.0));
@@ -207,35 +238,6 @@ void main() {
 
         final removeButton = tester.widget<IconButton>(removeFinder);
         expect(removeButton.tooltip, contains('Remove BNS Section 21'));
-      },
-    );
-
-    testWidgets(
-      'HomeScreen search controls have accessible tooltips and touch targets',
-      (tester) async {
-        await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
-
-        await tester.pumpAndSettle();
-
-        // Submit search button has accessible touch target
-        final submitFinder = find.byKey(const Key('home_search_submit_button'));
-        expect(submitFinder, findsOneWidget);
-        final submitSize = tester.getSize(submitFinder);
-        expect(submitSize.width, greaterThanOrEqualTo(48.0));
-        expect(submitSize.height, greaterThanOrEqualTo(48.0));
-
-        // Enter search text and check clear button
-        await tester.enterText(
-          find.byKey(const Key('home_search_input')),
-          'murder',
-        );
-        await tester.pumpAndSettle();
-
-        final clearFinder = find.byKey(const Key('home_search_clear_button'));
-        expect(clearFinder, findsOneWidget);
-        final clearSize = tester.getSize(clearFinder);
-        expect(clearSize.width, greaterThanOrEqualTo(48.0));
-        expect(clearSize.height, greaterThanOrEqualTo(48.0));
       },
     );
 

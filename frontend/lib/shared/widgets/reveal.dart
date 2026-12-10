@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'tab_active.dart';
 import '../../core/theme/app_motion.dart';
 
 /// Fade plus a small upward move. Items start 60 ms apart (order * 60 ms),
@@ -36,6 +37,7 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_c.isAnimating || _c.isCompleted || _timer != null) return;
+    if (!TabActive.of(context)) return;
     if (!widget.enabled || AppMotion.reduced(context)) {
       _c.value = 1;
     } else {
@@ -54,12 +56,14 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => FadeTransition(
-    opacity: _t,
-    child: SlideTransition(
-      position: _t.drive(Tween(begin: const Offset(0, 0.03), end: Offset.zero)),
-      child: widget.child,
-    ),
-  );
+        opacity: _t,
+        child: SlideTransition(
+          position: _t.drive(
+            Tween(begin: const Offset(0, 0.03), end: Offset.zero),
+          ),
+          child: widget.child,
+        ),
+      );
 }
 
 /// Remembers whether Home's entrance has played this session.

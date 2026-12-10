@@ -63,11 +63,7 @@ class _Book extends CustomPainter {
       ..quadraticBezierTo((mid + edge) / 2, 0, edge, 3)
       ..lineTo(edge, h - 5)
       ..quadraticBezierTo((mid + edge) / 2, h - 8, mid, h - 1);
-    canvas.drawLine(
-      Offset(mid, 4),
-      Offset(mid, h - 1),
-      line..strokeWidth = 2.2,
-    );
+    canvas.drawLine(Offset(mid, 4), Offset(mid, h - 1), line..strokeWidth = 2.2);
     line.strokeWidth = 1.6;
     canvas.drawPath(page(1), line);
     canvas.drawPath(page(size.width - 1), line);

@@ -11,7 +11,7 @@ LAWS_DIR = DATA_DIR / "laws"
 # Canonical path to original translated BNS dataset
 BNS_LEGACY_JSON_PATH = LAWS_DIR / "bns" / "sections_legacy_translations.json"
 JSON_PATH = BNS_LEGACY_JSON_PATH
-DATABASE_PATH = DATA_DIR / "lexindia.db"
+DATABASE_PATH = DATA_DIR / "nyaya_mitra.db"
 
 
 def get_connection():

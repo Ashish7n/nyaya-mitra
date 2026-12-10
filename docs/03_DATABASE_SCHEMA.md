@@ -2,7 +2,7 @@
 
 ## Database
 
-SQLite at `backend/data/lexindia.db`. Known table: `bns_sections`.
+SQLite at `backend/data/nyaya_mitra.db`. Known table: `bns_sections`.
 Verify the live schema with `PRAGMA table_info(bns_sections)` before
 migrations.
 
@@ -37,7 +37,7 @@ An index on `translation_status` was reported.
 
 -   `translated`: marked as translated; this alone does not mean legally
     reviewed.
-Latest verified counts in `backend/data/lexindia.db`:
+Latest verified counts in `backend/data/nyaya_mitra.db`:
 - Total sections: 358
 - Translated: 315 (with Telugu characters in both heading and body)
 - Not translated: 43 (Sections 316–358)

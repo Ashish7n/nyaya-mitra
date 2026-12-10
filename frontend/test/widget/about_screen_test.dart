@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexindia_frontend/core/theme/app_theme.dart';
-import 'package:lexindia_frontend/features/settings/screens/about_screen.dart';
+import 'package:nyaya_mitra/core/theme/app_theme.dart';
+import 'package:nyaya_mitra/features/settings/screens/about_screen.dart';
 
 void main() {
   group('AboutScreen Widget Tests', () {

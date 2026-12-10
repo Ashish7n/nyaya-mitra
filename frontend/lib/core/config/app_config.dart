@@ -44,7 +44,7 @@ import 'dart:io' as io;
 ///
 /// 6. HOW PRODUCTION USES HTTPS INSTEAD OF A LOCAL IP:
 ///    Production builds must connect to an authoritative, TLS-encrypted domain
-///    (e.g., `https://api.nyayamitra.in`). In release mode (`kReleaseMode`),
+///    (e.g., `https://api.example.com`). In release mode (`kReleaseMode`),
 ///    `AppConfig.production()` strictly verifies that:
 ///      a) An explicit HTTPS URL is provided via `API_BASE_URL`.
 ///      b) The URL does not use plain HTTP.
@@ -202,7 +202,7 @@ class AppConfig {
       throw ArgumentError.value(
         url,
         'baseUrl',
-        'Invalid API base URL. Expected a valid URL with scheme and host (e.g., http://192.168.29.180:8000 or https://api.nyayamitra.in).',
+        'Invalid API base URL. Expected a valid URL with scheme and host (e.g., http://192.168.29.180:8000 or https://api.example.com).',
       );
     }
 
@@ -230,7 +230,7 @@ class AppConfig {
           url,
           'baseUrl',
           'Production API base URL cannot point to a local development address ($host). '
-              'Please specify the authoritative production domain (e.g. https://api.nyayamitra.in).',
+              'Please specify the authoritative production domain (e.g. https://api.example.com).',
         );
       }
     }

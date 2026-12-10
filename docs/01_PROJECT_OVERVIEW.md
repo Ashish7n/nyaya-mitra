@@ -38,7 +38,7 @@ implemented and tested.
 
 ## Current data snapshot
 
-The SQLite legal reference database (`lexindia.db`) contains 358 BNS sections:
+The SQLite legal reference database (`nyaya_mitra.db`) contains 358 BNS sections:
 - 315 marked `translated` (with Telugu characters in both heading and body).
 - 43 marked `not_translated` (Sections 316–358, providing truthful untranslated notice and English fallback in the UI).
 - 0 marked `failed`.

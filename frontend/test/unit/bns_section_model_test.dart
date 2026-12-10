@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexindia_frontend/core/network/api_exceptions.dart';
-import 'package:lexindia_frontend/features/sections/models/bns_section.dart';
+import 'package:nyaya_mitra/core/network/api_exceptions.dart';
+import 'package:nyaya_mitra/features/sections/models/bns_section.dart';
 
 void main() {
   group('BnsSectionSummary', () {

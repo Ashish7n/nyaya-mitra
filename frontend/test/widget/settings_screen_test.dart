@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexindia_frontend/core/language/language_controller.dart';
-import 'package:lexindia_frontend/core/storage/local_storage_service.dart';
-import 'package:lexindia_frontend/core/theme/app_theme.dart';
-import 'package:lexindia_frontend/core/theme/theme_controller.dart';
-import 'package:lexindia_frontend/features/settings/screens/about_screen.dart';
-import 'package:lexindia_frontend/features/settings/screens/settings_screen.dart';
+import 'package:nyaya_mitra/core/language/language_controller.dart';
+import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
+import 'package:nyaya_mitra/core/theme/app_theme.dart';
+import 'package:nyaya_mitra/core/theme/theme_controller.dart';
+import 'package:nyaya_mitra/features/settings/screens/about_screen.dart';
+import 'package:nyaya_mitra/features/settings/screens/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -40,20 +40,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('APPEARANCE'), findsOneWidget);
+      expect(find.text('Appearance'), findsOneWidget);
       expect(find.text('System Default'), findsOneWidget);
-      expect(find.text('Light Mode'), findsOneWidget);
-      expect(find.text('Dark Mode'), findsOneWidget);
+      expect(find.text('Light'), findsOneWidget);
+      expect(find.text('Dark'), findsOneWidget);
 
-      expect(find.text('READING PREFERENCE'), findsOneWidget);
-      expect(find.text('English (Default)'), findsOneWidget);
+      expect(find.text('Language'), findsOneWidget);
+      expect(find.text('English'), findsOneWidget);
       expect(find.text('తెలుగు (Telugu)'), findsOneWidget);
 
-      expect(find.text('LEGAL & PROVENANCE'), findsOneWidget);
+      expect(find.text('Legal'), findsOneWidget);
       expect(find.text('About Nyaya Mitra'), findsOneWidget);
-      expect(find.text('Legal Information Disclaimer'), findsOneWidget);
-      expect(find.text('Source Material'), findsOneWidget);
-      expect(find.text('Application Version'), findsOneWidget);
+      expect(find.text('Legal disclaimer'), findsOneWidget);
+      expect(find.text('Statutory source'), findsOneWidget);
+      expect(find.text('About'), findsOneWidget);
     });
 
     testWidgets('tapping theme mode options updates ThemeController', (
