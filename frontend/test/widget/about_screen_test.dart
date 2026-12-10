@@ -11,8 +11,8 @@ void main() {
         await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
         await tester.pumpAndSettle();
 
-        expect(find.text('About LexIndia-AI'), findsOneWidget);
-        expect(find.text('LexIndia-AI'), findsOneWidget);
+        expect(find.text('About Nyaya Mitra'), findsOneWidget);
+        expect(find.text('Nyaya Mitra'), findsOneWidget);
         expect(find.text('Version v0.1.0'), findsOneWidget);
         expect(find.text('Statutory Source Material'), findsOneWidget);
         expect(
@@ -95,7 +95,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('LexIndia-AI'), findsOneWidget);
+      expect(find.text('Nyaya Mitra'), findsOneWidget);
       expect(find.text('Legal Information Disclaimer'), findsOneWidget);
     });
   });

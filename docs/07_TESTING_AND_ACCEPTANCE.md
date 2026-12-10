@@ -1,4 +1,4 @@
-# LexIndia-AI --- Testing and Acceptance
+# Nyaya Mitra --- Testing and Acceptance
 
 ## Current known status (Phase 8 Verified)
 

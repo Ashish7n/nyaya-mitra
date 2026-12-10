@@ -1,5 +1,5 @@
 """
-LexIndia-AI Legal Translation Engine.
+Nyaya Mitra Legal Translation Engine.
 
 Translates statutory provisions (BNS, BNSS, BSA) from English to Telugu
 using the Groq LLM API with chunking, retry backoff, Telugu character validation,
@@ -319,7 +319,7 @@ def run_translation(
 
     total = len(sections)
     print(f"\n=======================================================")
-    print(f"LexIndia-AI Legal Translation Engine")
+    print(f"Nyaya Mitra Legal Translation Engine")
     print(f"Act: {act_name} ({act_code.upper()})")
     print(f"Total sections loaded: {total}")
     print(f"SQLite DB available: {DB_PATH.exists()} ({len(db_translations)} act sections in DB)")
@@ -431,7 +431,7 @@ def run_translation(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="LexIndia-AI Statutory Legal Translation Engine (BNS, BNSS, BSA)"
+        description="Nyaya Mitra Statutory Legal Translation Engine (BNS, BNSS, BSA)"
     )
     parser.add_argument(
         "--act",

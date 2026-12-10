@@ -6,7 +6,7 @@ import '../../../core/theme/app_colors.dart';
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  static const String appName = 'LexIndia-AI';
+  static const String appName = 'Nyaya Mitra';
   static const String appVersion = 'v0.1.0';
   static const String statuteName =
       'Bharatiya Nyaya Sanhita, 2023 (Act No. 45 of 2023)';
@@ -20,7 +20,7 @@ class AboutScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('About LexIndia-AI'),
+        title: const Text('About Nyaya Mitra'),
         leading: IconButton(
           key: const Key('about_back_button'),
           icon: const Icon(Icons.arrow_back),
@@ -215,7 +215,7 @@ class AboutScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Telugu translations in LexIndia-AI are draft reference texts intended to aid reading comprehension and accessibility. They have NOT been officially certified or gazetted as authorized judicial translations by the Government of India or the Official Languages Wing.',
+              'Telugu translations in Nyaya Mitra are draft reference texts intended to aid reading comprehension and accessibility. They have NOT been officially certified or gazetted as authorized judicial translations by the Government of India or the Official Languages Wing.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: isDark
                     ? AppColors.darkTextSecondary
@@ -291,7 +291,7 @@ class AboutScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'LexIndia-AI is an independent informational reference tool developed solely for educational lookup and study. It does NOT constitute legal advice, advocate representation, or statutory counsel.',
+              'Nyaya Mitra is an independent informational reference tool developed solely for educational lookup and study. It does NOT constitute legal advice, advocate representation, or statutory counsel.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: isDark
                     ? AppColors.darkTextSecondary

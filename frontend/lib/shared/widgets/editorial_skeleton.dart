@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_motion.dart';
+import 'book_loader.dart';
 import 'editorial_card.dart';
 
 /// Restrained editorial skeleton cards preserving layout shape during loading
@@ -7,12 +9,14 @@ import 'editorial_card.dart';
 class EditorialSkeletonList extends StatelessWidget {
   final int itemCount;
   final bool compact;
+  final bool showBook;
   final EdgeInsetsGeometry padding;
 
   const EditorialSkeletonList({
     super.key,
     this.itemCount = 4,
     this.compact = false,
+    this.showBook = false,
     this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
   });
 
@@ -23,13 +27,15 @@ class EditorialSkeletonList extends StatelessWidget {
         ? AppColors.darkSurfaceVariant
         : AppColors.lightSurfaceVariant;
 
-    return Padding(
+    final skeleton = Padding(
       padding: padding,
       child: Column(
         children: List.generate(itemCount, (index) {
           return EditorialCard(
             margin: const EdgeInsets.only(bottom: 10),
-            padding: EdgeInsets.all(compact ? 14 : 16),
+            padding: compact
+                ? const EdgeInsets.all(14)
+                : const EdgeInsets.symmetric(horizontal: 13, vertical: 12.5),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -83,5 +89,77 @@ class EditorialSkeletonList extends StatelessWidget {
         }),
       ),
     );
+
+    final pulsing = _Pulse(child: skeleton);
+    if (!showBook) return pulsing;
+    // The book sits over the placeholders, so it never shifts the layout.
+    return Stack(
+      children: [
+        pulsing,
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 24,
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+              decoration: BoxDecoration(
+                color: AppColors.lightSurface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.champagneBorder),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x2214243B),
+                    blurRadius: 14,
+                    offset: Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const BookLoader(),
+            ),
+          ),
+        ),
+      ],
+    );
   }
+}
+
+class _Pulse extends StatefulWidget {
+  const _Pulse({required this.child});
+  final Widget child;
+
+  @override
+  State<_Pulse> createState() => _PulseState();
+}
+
+class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+    value: 1,
+  );
+  late final Animation<double> _opacity = _c.drive(
+    Tween(begin: 0.55, end: 1.0),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AppMotion.reduced(context)) {
+      _c.stop();
+      _c.value = 1;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: _opacity, child: widget.child);
 }

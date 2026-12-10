@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'dart:io' as io;
 
-/// Centralized, environment-aware API configuration for LexIndia-AI.
+/// Centralized, environment-aware API configuration for Nyaya Mitra.
 ///
 /// ============================================================================
 /// ARCHITECTURAL GUIDE FOR DEVELOPERS: NETWORKING & ENVIRONMENTS
@@ -44,7 +44,7 @@ import 'dart:io' as io;
 ///
 /// 6. HOW PRODUCTION USES HTTPS INSTEAD OF A LOCAL IP:
 ///    Production builds must connect to an authoritative, TLS-encrypted domain
-///    (e.g., `https://api.lexindia.in`). In release mode (`kReleaseMode`),
+///    (e.g., `https://api.nyayamitra.in`). In release mode (`kReleaseMode`),
 ///    `AppConfig.production()` strictly verifies that:
 ///      a) An explicit HTTPS URL is provided via `API_BASE_URL`.
 ///      b) The URL does not use plain HTTP.
@@ -67,7 +67,7 @@ class AppConfig {
     this.timeout = const Duration(seconds: 10),
   });
 
-  /// Primary environment-aware entry point for LexIndia-AI.
+  /// Primary environment-aware entry point for Nyaya Mitra.
   ///
   /// In release mode (`kReleaseMode`), delegates to [AppConfig.production] to
   /// guarantee that development addresses or missing HTTPS URLs never reach users.
@@ -137,10 +137,7 @@ class AppConfig {
     int port = 8000,
     Duration timeout = const Duration(seconds: 10),
   }) {
-    return AppConfig(
-      baseUrl: 'http://10.0.2.2:$port',
-      timeout: timeout,
-    );
+    return AppConfig(baseUrl: 'http://10.0.2.2:$port', timeout: timeout);
   }
 
   /// Named factory explicitly configured for physical phone development over LAN.
@@ -167,7 +164,8 @@ class AppConfig {
     String? overrideBaseUrl,
     Duration timeout = const Duration(seconds: 10),
   }) {
-    final rawUrl = (overrideBaseUrl != null && overrideBaseUrl.trim().isNotEmpty)
+    final rawUrl =
+        (overrideBaseUrl != null && overrideBaseUrl.trim().isNotEmpty)
         ? overrideBaseUrl
         : const String.fromEnvironment('API_BASE_URL');
 
@@ -204,7 +202,7 @@ class AppConfig {
       throw ArgumentError.value(
         url,
         'baseUrl',
-        'Invalid API base URL. Expected a valid URL with scheme and host (e.g., http://192.168.29.180:8000 or https://api.lexindia.in).',
+        'Invalid API base URL. Expected a valid URL with scheme and host (e.g., http://192.168.29.180:8000 or https://api.nyayamitra.in).',
       );
     }
 
@@ -232,7 +230,7 @@ class AppConfig {
           url,
           'baseUrl',
           'Production API base URL cannot point to a local development address ($host). '
-          'Please specify the authoritative production domain (e.g. https://api.lexindia.in).',
+              'Please specify the authoritative production domain (e.g. https://api.nyayamitra.in).',
         );
       }
     }

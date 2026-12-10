@@ -233,7 +233,7 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        expect(find.text('LexIndia-AI'), findsOneWidget);
+        expect(find.text('Nyaya Mitra'), findsOneWidget);
         expect(find.text('Find Legal Provision'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
@@ -285,7 +285,7 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        expect(find.text('About LexIndia-AI'), findsOneWidget);
+        expect(find.text('About Nyaya Mitra'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

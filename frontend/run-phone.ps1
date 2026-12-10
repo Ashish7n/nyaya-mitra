@@ -16,7 +16,7 @@ $ErrorActionPreference = "Stop"
 # ---------------------------------------------------------------------
 
 if ($Help) {
-    Write-Host "LexIndia-AI Physical Android Launcher"
+    Write-Host "Nyaya Mitra Physical Android Launcher"
     Write-Host ""
     Write-Host "Usage:"
     Write-Host "  .\run-phone.ps1"
@@ -29,7 +29,7 @@ if ($Help) {
 
 Clear-Host
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "       LexIndia-AI - Physical Android Launcher" -ForegroundColor Cyan
+Write-Host "       Nyaya Mitra - Physical Android Launcher" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 
 # ---------------------------------------------------------------------
@@ -296,7 +296,7 @@ else {
 # ---------------------------------------------------------------------
 
 Write-Host ""
-Write-Host "[5/5] Starting LexIndia-AI..." -ForegroundColor Yellow
+Write-Host "[5/5] Starting Nyaya Mitra..." -ForegroundColor Yellow
 
 Write-Host "Backend: $backendUrl" -ForegroundColor Cyan
 

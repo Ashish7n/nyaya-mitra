@@ -1,403 +1,145 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../shared/widgets/editorial_card.dart';
+import '../../../shared/widgets/typewriter_text.dart';
 import '../../sections/models/law_metadata.dart';
 
-/// Reference-driven Legislation Information Panel displayed on Explore Laws.
-/// Features the State Emblem of India engraving panel on the left, serif law
-/// headline, enactment & replacement metadata, scope description, and an
-/// integrated 3-column statistics bar (Chapters | Sections | Languages).
+/// Law information card. Identical layout for BNS, BNSS and BSA; only the
+/// data changes.
 class LawBanner extends StatelessWidget {
   final LawMetadata law;
 
-  const LawBanner({
-    super.key,
-    required this.law,
-  });
+  const LawBanner({super.key, required this.law});
+
+  // Same for all three laws; not stored in LawMetadata yet. Verify against
+  // the official notification.
+  static const String _inForce = '1 July 2024';
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    const fg = Color(0xFFFBF8F1);
+    const sub = Color(0xFFDCE2EC);
+    const label = Color(0xFFC5CEDC);
+    const font = AppTypography.displaySerifFamily;
 
-    return EditorialCard(
-      key: Key('law_banner_${law.actCode}'),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      borderRadius: 16,
-      borderColor:
-          isDark ? AppColors.darkBorder : AppColors.champagneBorder,
-      borderWidth: 0.95,
-      child: Container(
-        margin: const EdgeInsets.all(2.5),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(13.5),
-          border: Border.all(
-            color: isDark
-                ? AppColors.darkDivider.withValues(alpha: 0.7)
-                : AppColors.champagneBorder.withValues(alpha: 0.42),
-            width: 0.75,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isCompact = constraints.maxWidth < 330;
-              final emblemWidth = isCompact ? 68.0 : 86.0;
-              final emblemHeight = isCompact ? 80.0 : 98.0;
-
-              return Padding(
-                padding: EdgeInsets.fromLTRB(
-                  isCompact ? 12 : 14,
-                  14,
-                  isCompact ? 12 : 16,
-                  14,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Official Indian National Emblem Container
-                    Container(
-                      key: Key('law_emblem_${law.actCode}'),
-                      width: emblemWidth,
-                      height: emblemHeight,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: isDark
-                            ? null
-                            : const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Color(0xFFFAF3E4),
-                                  Color(0xFFF3E6CB),
-                                ],
-                              ),
-                        color: isDark ? AppColors.darkSurfaceVariant : null,
-                        borderRadius: BorderRadius.circular(11),
-                        border: Border.all(
-                          color: isDark
-                              ? AppColors.darkBorder
-                              : AppColors.champagneBorder,
-                          width: 0.9,
-                        ),
-                      ),
-                      child: Center(
-                        child: Image.asset(
-                          'assets/images/emblem_of_india.png',
-                          fit: BoxFit.contain,
-                          color: isDark
-                              ? AppColors.darkTextPrimary.withValues(alpha: 0.9)
-                              : AppColors.legalNavy.withValues(alpha: 0.88),
-                          semanticLabel: 'State Emblem of India',
-                          errorBuilder: (context, _, __) => Icon(
-                            Icons.account_balance_rounded,
-                            size: 34,
-                            color: isDark
-                                ? AppColors.antiqueGoldLight
-                                : AppColors.legalNavy,
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: isCompact ? 12 : 15),
-
-                    // Law Headline, Enactment & Replacement Info, Scope Summary
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            law.officialTitle,
-                            style: AppTypography.legislationHeadline(
-                              context,
-                              color: isDark
-                                  ? AppColors.darkTextPrimary
-                                  : AppColors.legalNavy,
-                            ).copyWith(fontSize: isCompact ? 17.5 : 20),
-                          ),
-                          const SizedBox(height: 7),
-                          if (constraints.maxWidth >= 460)
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.calendar_today_outlined,
-                                  size: 12.5,
-                                  color: isDark
-                                      ? AppColors.antiqueGoldLight
-                                      : AppColors.champagneGoldText,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Enacted: ${law.enactmentYear}',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    fontSize: 11.8,
-                                    fontWeight: FontWeight.w600,
-                                    color: isDark
-                                        ? AppColors.darkTextSecondary
-                                        : AppColors.bodyText,
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                  ),
-                                  child: Text(
-                                    '|',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: isDark
-                                          ? AppColors.darkBorder
-                                          : AppColors.champagneBorder,
-                                    ),
-                                  ),
-                                ),
-                                Icon(
-                                  Icons.sync_alt_rounded,
-                                  size: 13,
-                                  color: isDark
-                                      ? AppColors.antiqueGoldLight
-                                      : AppColors.champagneGoldText,
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    'Replaces: ${law.replacedAct}',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      fontSize: 11.8,
-                                      fontWeight: FontWeight.w600,
-                                      color: isDark
-                                          ? AppColors.darkTextSecondary
-                                          : AppColors.bodyText,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          else ...[
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.calendar_today_outlined,
-                                  size: 12.5,
-                                  color: isDark
-                                      ? AppColors.antiqueGoldLight
-                                      : AppColors.champagneGoldText,
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  'Enacted: ${law.enactmentYear}',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    fontSize: 11.8,
-                                    fontWeight: FontWeight.w600,
-                                    color: isDark
-                                        ? AppColors.darkTextSecondary
-                                        : AppColors.bodyText,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 3),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 1.5),
-                                  child: Icon(
-                                    Icons.sync_alt_rounded,
-                                    size: 13,
-                                    color: isDark
-                                        ? AppColors.antiqueGoldLight
-                                        : AppColors.champagneGoldText,
-                                  ),
-                                ),
-                                const SizedBox(width: 5),
-                                Expanded(
-                                  child: Text(
-                                    'Replaces: ${law.replacedAct}',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      fontSize: 11.8,
-                                      fontWeight: FontWeight.w600,
-                                      height: 1.25,
-                                      color: isDark
-                                          ? AppColors.darkTextSecondary
-                                          : AppColors.bodyText,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                          const SizedBox(height: 8),
-                          Text(
-                            law.description,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontSize: 12.8,
-                              height: 1.42,
-                              color: isDark
-                                  ? AppColors.darkTextSecondary
-                                  : AppColors.lightTextSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-
-          // Warm Cream Integrated 3-Column Statistics Strip
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? AppColors.darkSurfaceVariant.withValues(alpha: 0.72)
-                  : AppColors.editorialPanelFooter,
-              border: Border(
-                top: BorderSide(
-                  color: isDark
-                      ? AppColors.darkDivider
-                      : AppColors.subtleOutlineLight,
-                  width: 0.9,
-                ),
-              ),
+    Widget fact(String k, String v, {bool telugu = false}) => Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Color(0xFF3A4A66))),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 0),
+          Text(
+            k,
+            style: const TextStyle(
+              fontFamily: font,
+              fontSize: 12,
+              color: label,
             ),
-            child: IntrinsicHeight(
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 9,
-                    child: Semantics(
-                      label: '${law.totalChapters} Chapters',
-                      child: _buildStatBlock(
-                        icon: Icons.menu_book_rounded,
-                        primary: '${law.totalChapters}',
-                        secondary: 'Chapters',
-                        isDark: isDark,
-                      ),
-                    ),
-                  ),
-                  _buildVerticalHairline(isDark),
-                  Expanded(
-                    flex: 9,
-                    child: Semantics(
-                      label: '${law.totalSections} Sections',
-                      child: _buildStatBlock(
-                        icon: Icons.article_outlined,
-                        primary: '${law.totalSections}',
-                        secondary: 'Sections',
-                        isDark: isDark,
-                      ),
-                    ),
-                  ),
-                  _buildVerticalHairline(isDark),
-                  Expanded(
-                    flex: 13,
-                    child: Semantics(
-                      label: law.hasTelugu
-                          ? 'Languages: Telugu & English'
-                          : 'Languages: English Only',
-                      child: _buildStatBlock(
-                        icon: Icons.language_outlined,
-                        primary: 'Languages',
-                        secondary:
-                            law.hasTelugu ? 'Telugu & English' : 'English Only',
-                        isDark: isDark,
-                        smallPrimary: true,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            v,
+            style: const TextStyle(
+              fontFamily: font,
+              fontSize: 15,
+              height: 1.5,
+              fontWeight: FontWeight.w600,
+              color: fg,
+              fontFamilyFallback: AppTypography.fontFallbacks,
             ),
           ),
         ],
       ),
-      ),
     );
-  }
 
-  Widget _buildVerticalHairline(bool isDark) {
-    return Container(
-      width: 1,
-      margin: const EdgeInsets.symmetric(vertical: 2),
-      color: isDark
-          ? AppColors.darkBorder
-          : AppColors.champagneBorder.withValues(alpha: 0.7),
-    );
-  }
-
-  Widget _buildStatBlock({
-    required IconData icon,
-    required String primary,
-    required String secondary,
-    required bool isDark,
-    bool smallPrimary = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+    Widget stat(int n, String k) => Expanded(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(
-              icon,
-              size: 16,
-              color: isDark
-                  ? AppColors.antiqueGoldLight
-                  : AppColors.legalNavy.withValues(alpha: 0.88),
+          Text(
+            '$n',
+            style: const TextStyle(
+              fontFamily: font,
+              fontSize: 40,
+              height: 1.1,
+              fontWeight: FontWeight.w900,
+              color: AppColors.antiqueGold,
             ),
           ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  primary,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: smallPrimary
-                        ? null
-                        : AppTypography.displaySerifFamily,
-                    fontSize: smallPrimary ? 12.5 : 15,
-                    fontWeight: FontWeight.w700,
-                    height: 1.15,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.legalNavy,
-                    fontFamilyFallback: AppTypography.editorialSerifFallbacks,
-                  ),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  secondary,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 2,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    height: 1.2,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.bodyText,
-                  ),
-                ),
-              ],
+          Text(
+            k,
+            style: const TextStyle(fontFamily: font, fontSize: 13, color: fg),
+          ),
+        ],
+      ),
+    );
+
+    return Container(
+      key: Key('law_banner_${law.actCode}'),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 12),
+      decoration: BoxDecoration(
+        color: AppColors.legalNavy,
+        borderRadius: BorderRadius.circular(12),
+        border: const Border(
+          top: BorderSide(color: AppColors.antiqueGold, width: 6),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TypewriterText(
+            law.shortName,
+            id: 'banner_${law.actCode}_name',
+            style: const TextStyle(
+              fontFamily: font,
+              fontSize: 44,
+              height: 1.1,
+              letterSpacing: -1,
+              fontWeight: FontWeight.w900,
+              color: AppColors.antiqueGold,
             ),
+          ),
+          const SizedBox(height: 10),
+          TypewriterText(
+            law.officialTitle,
+            id: 'banner_${law.actCode}_title',
+            delay: const Duration(milliseconds: 160),
+            style: const TextStyle(
+              fontFamily: font,
+              fontSize: 22,
+              height: 1.3,
+              fontWeight: FontWeight.w900,
+              color: fg,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            law.description,
+            style: const TextStyle(
+              fontFamily: font,
+              fontSize: 14,
+              height: 1.7,
+              color: sub,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              stat(law.totalChapters, 'Chapters'),
+              stat(law.totalSections, 'Sections'),
+            ],
+          ),
+          const SizedBox(height: 22),
+          fact('Replaces', law.replacedAct),
+          fact('In force from', _inForce),
+          fact(
+            'Section text',
+            law.hasTelugu ? 'English and తెలుగు' : 'English',
           ),
         ],
       ),

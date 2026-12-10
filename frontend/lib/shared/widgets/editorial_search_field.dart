@@ -65,11 +65,8 @@ class _EditorialSearchFieldState extends State<EditorialSearchField> {
       margin: widget.margin,
       decoration: BoxDecoration(
         color: fillColor,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: borderColor,
-          width: _hasFocus ? 1.3 : 0.9,
-        ),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: borderColor, width: _hasFocus ? 1.3 : 0.9),
         boxShadow: isDark
             ? const []
             : [
@@ -90,7 +87,7 @@ class _EditorialSearchFieldState extends State<EditorialSearchField> {
             onSubmitted: widget.onSubmitted,
             textInputAction: TextInputAction.search,
             style: theme.textTheme.bodyMedium?.copyWith(
-              fontSize: 13.8,
+              fontSize: 14,
               color: isDark ? AppColors.darkTextPrimary : AppColors.legalNavy,
               fontWeight: FontWeight.w500,
             ),
@@ -99,7 +96,7 @@ class _EditorialSearchFieldState extends State<EditorialSearchField> {
               isDense: true,
               hintText: widget.hintText,
               hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 13.5,
+                fontSize: 14,
                 color: isDark
                     ? AppColors.darkTextSecondary
                     : AppColors.lightTextMuted,
@@ -111,11 +108,11 @@ class _EditorialSearchFieldState extends State<EditorialSearchField> {
                   size: 20,
                   color: _hasFocus
                       ? (isDark
-                          ? AppColors.antiqueGoldLight
-                          : AppColors.champagneGoldSolid)
+                            ? AppColors.antiqueGoldLight
+                            : AppColors.champagneGoldSolid)
                       : (isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.legalNavy.withValues(alpha: 0.78)),
+                            ? AppColors.darkTextSecondary
+                            : AppColors.legalNavy.withValues(alpha: 0.78)),
                 ),
               ),
               suffixIcon: value.text.isNotEmpty
@@ -137,7 +134,7 @@ class _EditorialSearchFieldState extends State<EditorialSearchField> {
               focusedBorder: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 14,
-                vertical: 13,
+                vertical: 14,
               ),
             ),
           );

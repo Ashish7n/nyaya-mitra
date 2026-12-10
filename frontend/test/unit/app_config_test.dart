@@ -21,8 +21,8 @@ void main() {
         'http://192.168.29.180:8000',
       );
       expect(
-        AppConfig.normalizeUrl('  https://api.lexindia.in/api/v1/  '),
-        'https://api.lexindia.in/api/v1',
+        AppConfig.normalizeUrl('  https://api.nyayamitra.in/api/v1/  '),
+        'https://api.nyayamitra.in/api/v1',
       );
     });
 
@@ -94,9 +94,9 @@ void main() {
 
     test('AppConfig.production accepts valid HTTPS domain', () {
       final config = AppConfig.production(
-        overrideBaseUrl: 'https://api.lexindia.in',
+        overrideBaseUrl: 'https://api.nyayamitra.in',
       );
-      expect(config.baseUrl, 'https://api.lexindia.in');
+      expect(config.baseUrl, 'https://api.nyayamitra.in');
     });
 
     test('AppConfig.production throws StateError when no URL is provided', () {
@@ -115,7 +115,7 @@ void main() {
     test('AppConfig.production rejects insecure plain HTTP URLs', () {
       expect(
         () => AppConfig.production(
-          overrideBaseUrl: 'http://api.lexindia.in',
+          overrideBaseUrl: 'http://api.nyayamitra.in',
         ),
         throwsA(
           isA<ArgumentError>().having(
@@ -191,7 +191,7 @@ void main() {
 
     test('validateUrl rejects invalid or non-HTTP schemes', () {
       expect(
-        () => AppConfig.validateUrl('ftp://api.lexindia.in'),
+        () => AppConfig.validateUrl('ftp://api.nyayamitra.in'),
         throwsA(
           isA<ArgumentError>().having(
             (e) => e.message,

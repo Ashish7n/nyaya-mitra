@@ -1,4 +1,4 @@
-/// Base exception for all API operations in LexIndia-AI.
+/// Base exception for all API operations in Nyaya Mitra.
 class ApiException implements Exception {
   final String message;
   final int? statusCode;

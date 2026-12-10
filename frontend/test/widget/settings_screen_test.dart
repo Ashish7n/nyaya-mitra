@@ -50,7 +50,7 @@ void main() {
       expect(find.text('తెలుగు (Telugu)'), findsOneWidget);
 
       expect(find.text('LEGAL & PROVENANCE'), findsOneWidget);
-      expect(find.text('About LexIndia-AI'), findsOneWidget);
+      expect(find.text('About Nyaya Mitra'), findsOneWidget);
       expect(find.text('Legal Information Disclaimer'), findsOneWidget);
       expect(find.text('Source Material'), findsOneWidget);
       expect(find.text('Application Version'), findsOneWidget);
@@ -127,7 +127,7 @@ void main() {
       expect(languageController.isEnglish, isTrue);
     });
 
-    testWidgets('tapping About LexIndia-AI navigates to AboutScreen', (
+    testWidgets('tapping About Nyaya Mitra navigates to AboutScreen', (
       tester,
     ) async {
       await tester.runAsync(() async {
@@ -152,7 +152,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AboutScreen), findsOneWidget);
-      expect(find.text('About LexIndia-AI'), findsOneWidget);
+      expect(find.text('About Nyaya Mitra'), findsOneWidget);
     });
 
     testWidgets(

@@ -1,8 +1,8 @@
-# LexIndia-AI --- Project Overview
+# Nyaya Mitra --- Project Overview
 
 ## Purpose
 
-LexIndia-AI is a Flutter mobile application for browsing and reading
+Nyaya Mitra is a Flutter mobile application for browsing and reading
 Bharatiya Nyaya Sanhita (BNS) provisions. A FastAPI backend serves
 section data from SQLite. The app is a legal-information reference, not
 a substitute for advice from a qualified legal professional.

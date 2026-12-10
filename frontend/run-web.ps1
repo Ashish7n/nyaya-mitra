@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Launcher for running LexIndia-AI in Web browser (Chrome/Edge) or Windows Desktop.
+    Launcher for running Nyaya Mitra in Web browser (Chrome/Edge) or Windows Desktop.
 
 .DESCRIPTION
     ============================================================================
-    LEXINDIA-AI WEB & DESKTOP LAUNCHER: NETWORKING GUIDE
+    NYAYA MITRA WEB & DESKTOP LAUNCHER: NETWORKING GUIDE
     ============================================================================
 
     1. WHY WEB AND DESKTOP USE 127.0.0.1:
@@ -32,7 +32,7 @@ param (
 $localUrl = "http://127.0.0.1:$Port"
 
 Write-Host "==================================================================" -ForegroundColor Cyan
-Write-Host "  LexIndia-AI — Web & Desktop Launcher ($Platform)" -ForegroundColor Cyan
+Write-Host "  Nyaya Mitra — Web & Desktop Launcher ($Platform)" -ForegroundColor Cyan
 Write-Host "==================================================================" -ForegroundColor Cyan
 Write-Host "  * Target Platform: $Platform" -ForegroundColor Gray
 Write-Host "  * Injected Backend URL: $localUrl" -ForegroundColor Cyan

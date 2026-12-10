@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
 import 'api_exceptions.dart';
 
-/// Reusable HTTP API client for LexIndia-AI.
+/// Reusable HTTP API client for Nyaya Mitra.
 /// Wraps [http.Client] with timeout handling, safe JSON parsing, and typed exception mapping.
 class ApiClient {
   final http.Client _client;

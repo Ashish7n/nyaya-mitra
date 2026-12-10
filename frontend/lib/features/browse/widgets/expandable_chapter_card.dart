@@ -38,12 +38,12 @@ class ExpandableChapterCard extends StatelessWidget {
 
     return EditorialCard(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5.5),
-      borderRadius: 14,
+      borderRadius: 8,
       borderWidth: 0.9,
       borderColor: isDark
           ? (isExpanded
-              ? AppColors.antiqueGoldLight.withValues(alpha: 0.45)
-              : AppColors.darkBorder)
+                ? AppColors.antiqueGoldLight.withValues(alpha: 0.45)
+                : AppColors.darkBorder)
           : AppColors.subtleOutlineLight,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,47 +53,42 @@ class ExpandableChapterCard extends StatelessWidget {
             key: Key('chapter_card_${chapter.chapterNumber}'),
             onTap: onToggle,
             borderRadius: BorderRadius.vertical(
-              top: const Radius.circular(14),
-              bottom: Radius.circular(isExpanded ? 0 : 14),
+              top: const Radius.circular(8),
+              bottom: Radius.circular(isExpanded ? 0 : 8),
             ),
             splashColor: AppColors.antiqueGold.withValues(alpha: 0.08),
             highlightColor: AppColors.antiqueGold.withValues(alpha: 0.04),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12.5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 13,
+                vertical: 12.5,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   // Warm Sand-Gold Chapter Number Square
                   Container(
                     key: Key('chapter_number_badge_${chapter.chapterNumber}'),
-                    constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: isDark ? null : AppColors.warmSandGradient,
-                      color: isDark ? AppColors.darkSurfaceVariant : null,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Center(
+                    constraints: const BoxConstraints(minWidth: 40),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
                       child: Text(
                         '${chapter.chapterNumber}',
                         style: TextStyle(
                           fontFamily: AppTypography.displaySerifFamily,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w900,
                           fontFeatures: const [FontFeature.tabularFigures()],
                           color: isDark
                               ? AppColors.antiqueGoldLight
-                              : AppColors.legalNavy,
+                              : AppColors.antiqueGold,
                           fontFamilyFallback:
                               AppTypography.editorialSerifFallbacks,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 13),
+                  const SizedBox(width: 10),
 
                   // Editorial Serif Chapter Title + Persistent Dynamic Section Range
                   Expanded(
@@ -104,8 +99,8 @@ class ExpandableChapterCard extends StatelessWidget {
                           chapter.headingEn,
                           style: AppTypography.editorialSerifHeading(
                             context,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                             color: isDark
                                 ? AppColors.darkTextPrimary
                                 : AppColors.legalNavy,
@@ -298,16 +293,15 @@ class ExpandableChapterCard extends StatelessWidget {
           'No provisions recorded for this chapter.',
           style: theme.textTheme.bodySmall?.copyWith(
             fontStyle: FontStyle.italic,
-            color: isDark
-                ? AppColors.darkTextMuted
-                : AppColors.lightTextMuted,
+            color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
           ),
         ),
       );
     }
 
     final groups = _partitionSectionsByHeading(sections!);
-    final showGroupHeaders = groups.length > 1 &&
+    final showGroupHeaders =
+        groups.length > 1 &&
         groups.every((group) => group.headingTe.trim().isNotEmpty);
 
     return Container(
@@ -319,7 +313,11 @@ class ExpandableChapterCard extends StatelessWidget {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (int groupIdx = 0; groupIdx < groups.length; groupIdx++) ...[
+                for (
+                  int groupIdx = 0;
+                  groupIdx < groups.length;
+                  groupIdx++
+                ) ...[
                   if (groupIdx > 0) const SizedBox(height: 6),
                   _buildGroupHeader(
                     context,
@@ -433,11 +431,11 @@ class ExpandableChapterCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: group.isPrimary
                   ? (isDark
-                      ? AppColors.antiqueGoldLight
-                      : AppColors.champagneGoldSolid)
+                        ? AppColors.antiqueGoldLight
+                        : AppColors.champagneGoldSolid)
                   : (isDark
-                      ? AppColors.darkTextMuted
-                      : AppColors.lightTextMuted),
+                        ? AppColors.darkTextMuted
+                        : AppColors.lightTextMuted),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -454,8 +452,8 @@ class ExpandableChapterCard extends StatelessWidget {
                 color: group.isPrimary
                     ? (isDark ? AppColors.darkTextPrimary : AppColors.legalNavy)
                     : (isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.bodyText),
+                          ? AppColors.darkTextSecondary
+                          : AppColors.bodyText),
               ).copyWith(fontSize: group.isPrimary ? 14 : 12.8),
             ),
           ),
@@ -490,13 +488,14 @@ class ExpandableChapterCard extends StatelessWidget {
     bool isDark,
   ) {
     return EditorialCard(
-      key: Key('chapter_${chapter.chapterNumber}_section_${section.sectionNumber}'),
+      key: Key(
+        'chapter_${chapter.chapterNumber}_section_${section.sectionNumber}',
+      ),
       margin: const EdgeInsets.only(bottom: 7.5),
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10.5),
       borderRadius: 10,
       borderWidth: 0.85,
-      borderColor:
-          isDark ? AppColors.darkBorder : AppColors.subtleOutlineLight,
+      borderColor: isDark ? AppColors.darkBorder : AppColors.subtleOutlineLight,
       boxShadow: isDark
           ? const []
           : const [

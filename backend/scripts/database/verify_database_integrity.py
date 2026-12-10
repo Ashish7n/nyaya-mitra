@@ -1,5 +1,5 @@
 """
-LexIndia-AI Database Integrity Verification Utility.
+Nyaya Mitra Database Integrity Verification Utility.
 
 Performs PRAGMA integrity checks, foreign key validation, schema checks,
 and verifies chapter and section counts across all three statutes.

@@ -1,4 +1,4 @@
-# LexIndia-AI --- Current Architecture
+# Nyaya Mitra --- Current Architecture
 
 ## Overview
 
@@ -10,7 +10,7 @@ translation status.
 ## Known project structure
 
 ``` text
-lexindia-ai/
+nyaya-mitra/
 ├── .venv/
 ├── backend/
 │   ├── main.py
@@ -36,7 +36,7 @@ it; do not assume it exists or that an integrity audit was completed.
 
 ## Backend
 
-`main.py` creates `FastAPI(title="LexIndia-AI API")`, exposes `GET /`,
+`main.py` creates `FastAPI(title="Nyaya Mitra API")`, exposes `GET /`,
 and includes the section router. The development command used from
 `backend/` is `python -m uvicorn main:app --reload`.
 

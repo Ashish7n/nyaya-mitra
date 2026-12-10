@@ -1,4 +1,4 @@
-# LexIndia-AI --- Functional Requirements
+# Nyaya Mitra --- Functional Requirements
 
 ## Home
 

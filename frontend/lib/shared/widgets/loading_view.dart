@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import 'book_loader.dart';
 
 /// Reusable loading indicator with optional status message.
 class LoadingView extends StatelessWidget {
@@ -18,16 +19,7 @@ class LoadingView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: 36,
-              height: 36,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.8,
-                color: isDark
-                    ? AppColors.antiqueGoldLight
-                    : AppColors.antiqueGold,
-              ),
-            ),
+            const BookLoader(),
             if (message != null && message!.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(

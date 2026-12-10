@@ -1,5 +1,5 @@
 """
-LexIndia-AI Legal Translation Audit Tool.
+Nyaya Mitra Legal Translation Audit Tool.
 
 Audits translated legal sections for completeness, linguistic validity,
 and data integrity across BNS, BNSS, and BSA statutes.
@@ -236,7 +236,7 @@ def audit_act(act_code: str, source: str = "db", save_csv: bool = True) -> Dict[
 
 def main():
     parser = argparse.ArgumentParser(
-        description="LexIndia-AI Statutory Legal Translation Audit Tool"
+        description="Nyaya Mitra Statutory Legal Translation Audit Tool"
     )
     parser.add_argument(
         "--act",
@@ -260,7 +260,7 @@ def main():
 
     acts_to_audit = ["bns", "bnss", "bsa"] if args.act == "all" else [args.act]
 
-    print("\nStarting LexIndia-AI Translation Audit across statutes...")
+    print("\nStarting Nyaya Mitra Translation Audit across statutes...")
     summaries = []
     for act in acts_to_audit:
         summaries.append(audit_act(act, source=args.source, save_csv=not args.no_csv))

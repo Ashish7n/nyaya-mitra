@@ -1,5 +1,5 @@
 """
-LexIndia-AI Legal PDF Extraction Engine.
+Nyaya Mitra Legal PDF Extraction Engine.
 
 Modular, chapter-aware extraction system for Indian statutory legislation PDFs.
 """

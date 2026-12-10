@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/language/language_controller.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../bookmarks/controllers/bookmark_controller.dart';
 import '../../browse/screens/explore_laws_screen.dart';
 import '../../history/controllers/history_controller.dart';
@@ -8,9 +9,14 @@ import '../../history/models/history_item.dart';
 import '../../sections/models/law_metadata.dart';
 import '../../sections/screens/section_detail_screen.dart';
 import '../../sections/services/section_repository.dart';
+import '../../../shared/widgets/reveal.dart';
+import '../../../shared/widgets/page_header.dart';
+import '../../history/screens/history_screen.dart';
+import '../widgets/home_hero.dart';
+import '../widgets/home_law_card.dart';
 import '../widgets/law_card.dart';
 
-/// Primary functional Home Dashboard for LexIndia-AI (Nyaya Mitra).
+/// Primary functional Home Dashboard for Nyaya Mitra.
 ///
 /// Features:
 /// - Nyaya Mitra brand identity with bilingual (Telugu/English) scales of justice emblem.
@@ -62,6 +68,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => HomeEntrance.played = true,
+    );
     if (widget.bookmarkController != null) {
       _bookmarkController = widget.bookmarkController!;
       _ownsBookmarkController = false;
@@ -202,38 +211,76 @@ class _HomeScreenState extends State<HomeScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('LexIndia-AI')),
       body: ListenableBuilder(
         listenable: Listenable.merge([_bookmarkController, _historyController]),
         builder: (context, _) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 1. Reference-Matched Brand Identity Banner (NYAYA MITRA)
-                _buildNyayaMitraHeader(theme, isDark),
-                const SizedBox(height: 12),
+          return SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Reveal(
+                    order: 0,
+                    enabled: !HomeEntrance.played,
+                    child: _buildHomeHeading(theme, isDark),
+                  ),
+                  const SizedBox(height: 12),
+                  Reveal(
+                    order: 1,
+                    enabled: !HomeEntrance.played,
+                    child: const HomeHero(),
+                  ),
+                  const SizedBox(height: 28),
+                  Reveal(
+                    order: 2,
+                    enabled: !HomeEntrance.played,
+                    child: Text(
+                      'Explore Indian Laws',
+                      style: AppTypography.legislationHeadline(
+                        context,
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.legalNavy,
+                      ).copyWith(fontSize: 22, fontWeight: FontWeight.w900),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  for (final (i, law) in [
+                    LawMetadata.bns,
+                    LawMetadata.bnss,
+                    LawMetadata.bsa,
+                  ].indexed) ...[
+                    Reveal(
+                      order: 3 + i,
+                      enabled: !HomeEntrance.played,
+                      child: HomeLawCard(
+                        law: law,
+                        shade: i,
+                        onTap: () => _openLaw(law.actCode),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  const SizedBox(height: 12),
 
-                // 2. Universal Multi-Law Search Bar
-                _buildUniversalSearchBar(theme, isDark),
-                const SizedBox(height: 12),
+                  // 5. Recently Viewed Provisions Section (max 5)
+                  Reveal(
+                    order: 6,
+                    enabled: !HomeEntrance.played,
+                    child: _buildRecentSection(theme, isDark),
+                  ),
+                  const SizedBox(height: 24),
 
-                // 3. Quick Browse Shortcut (Preserves test compatibility)
-                _buildBrowseShortcut(theme, isDark),
-                const SizedBox(height: 18),
-
-                // 4. Three Distinct Law Cards
-                _buildThreeLawCards(theme, isDark),
-                const SizedBox(height: 24),
-
-                // 5. Recently Viewed Provisions Section (max 5)
-                _buildRecentSection(theme, isDark),
-                const SizedBox(height: 24),
-
-                // 6. Saved Provisions Summary Card
-                _buildSavedSection(theme, isDark),
-              ],
+                  // 6. Saved Provisions Summary Card
+                  Reveal(
+                    order: 7,
+                    enabled: !HomeEntrance.played,
+                    child: _buildSavedSection(theme, isDark),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -242,6 +289,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Reference-matched Header with scales emblem, Telugu script, and English Nyaya Mitra branding.
+  Widget _buildHomeHeading(ThemeData theme, bool isDark) {
+    return const PageHeader(
+      title: 'Home',
+      subtitle: 'Indian criminal law, clearly explained.',
+      horizontal: 2,
+    );
+  }
+
   Widget _buildNyayaMitraHeader(ThemeData theme, bool isDark) {
     return Container(
       width: double.infinity,
@@ -561,351 +616,243 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildRecentSection(ThemeData theme, bool isDark) {
-    final recentItems = _historyController.history.take(5).toList();
+  Widget _sectionHeading(
+    String text,
+    ThemeData theme,
+    bool isDark, {
+    VoidCallback? onViewAll,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(
+            text,
+            style: AppTypography.legislationHeadline(
+              context,
+              color: isDark ? AppColors.darkTextPrimary : AppColors.legalNavy,
+            ).copyWith(fontSize: 22, fontWeight: FontWeight.w900),
+          ),
+          if (onViewAll != null)
+            TextButton(
+              onPressed: onViewAll,
+              child: Text(
+                'View All',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: isDark
+                      ? AppColors.antiqueGoldLight
+                      : AppColors.antiqueGold,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 
+  Widget _provisionRow({
+    required Key key,
+    required String act,
+    required dynamic number,
+    required String heading,
+    required VoidCallback onTap,
+    required ThemeData theme,
+    required bool isDark,
+    bool saved = false,
+  }) {
+    final gold = isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold;
+    final line = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    return InkWell(
+      key: key,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: line)),
+        ),
+        child: Row(
+          children: [
+            if (saved)
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: Icon(Icons.bookmark, size: 16, color: gold),
+              ),
+            SizedBox(
+              width: 50,
+              child: Text(
+                act.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: gold,
+                ),
+              ),
+            ),
+            SizedBox(
+              width: 44,
+              child: Text(
+                '$number',
+                style: TextStyle(
+                  fontFamily: AppTypography.displaySerifFamily,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.legalNavy,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                heading,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRecentSection(ThemeData theme, bool isDark) {
+    final items = _historyController.history.take(5).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                'Recently Viewed',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (recentItems.isNotEmpty) ...[
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.darkSurfaceVariant
-                      : AppColors.lightSurfaceVariant,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '${recentItems.length} recent',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: isDark
-                        ? AppColors.antiqueGoldLight
-                        : AppColors.antiqueGold,
-                    fontWeight: FontWeight.w600,
+        _sectionHeading(
+          'Continue Reading',
+          theme,
+          isDark,
+          onViewAll: items.isEmpty
+              ? null
+              : () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => HistoryScreen(
+                      historyController: _historyController,
+                      bookmarkController: _bookmarkController,
+                      languageController: widget.languageController,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ],
         ),
-        const SizedBox(height: 10),
-        if (recentItems.isEmpty)
+        if (items.isEmpty)
           _buildEmptyHistoryCard(theme, isDark)
         else
-          ...recentItems.map(
-            (item) => _buildRecentItemCard(item, theme, isDark),
-          ),
+          ...items.map((i) => _buildRecentItemCard(i, theme, isDark)),
       ],
     );
   }
 
   Widget _buildEmptyHistoryCard(ThemeData theme, bool isDark) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-        child: Row(
-          children: [
-            Icon(
-              Icons.history,
-              size: 28,
-              color: isDark
-                  ? AppColors.darkTextMuted
-                  : AppColors.lightTextMuted,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'No recently viewed provisions',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Provisions you read will appear here for fast access.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.lightTextSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+    return Container(
+      key: const Key('home_empty_history'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+          ),
         ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Your reading journey starts here',
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: widget.onBrowsePressed ?? () => _openLaw('bns'),
+            child: const Text('Explore Laws'),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildRecentItemCard(HistoryItem item, ThemeData theme, bool isDark) {
-    final language = widget.languageController?.defaultLanguage ?? 'en';
-    final heading = item.getHeading(language);
-
-    final actUpper = item.actCode.toUpperCase();
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Card(
-        key: Key(
-          item.actCode == 'bns'
-              ? 'recent_section_card_${item.sectionNumber}'
-              : 'recent_section_card_${item.actCode}_${item.sectionNumber}',
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: () =>
-              _openSectionDetail(item.sectionNumber, act: item.actCode),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.darkSurfaceVariant
-                        : AppColors.lightSurfaceVariant,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    '$actUpper SECTION ${item.sectionNumber}',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                      color: isDark
-                          ? AppColors.antiqueGoldLight
-                          : AppColors.legalNavy,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        heading,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (item.hasTelugu && language == 'te') ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          item.headingEn,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: isDark
-                                ? AppColors.darkTextMuted
-                                : AppColors.lightTextMuted,
-                            fontSize: 11,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  Icons.arrow_forward_ios,
-                  size: 14,
-                  color: isDark
-                      ? AppColors.darkTextMuted
-                      : AppColors.lightTextMuted,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return _provisionRow(
+      key: Key('recent_${item.actCode}_${item.sectionNumber}'),
+      act: item.actCode,
+      number: item.sectionNumber,
+      heading: item.headingEn.trim().isNotEmpty
+          ? item.headingEn.trim()
+          : 'Section ${item.sectionNumber}',
+      onTap: () => _openSectionDetail(item.sectionNumber, act: item.actCode),
+      theme: theme,
+      isDark: isDark,
     );
   }
 
   Widget _buildSavedSection(ThemeData theme, bool isDark) {
-    final bookmarks = _bookmarkController.bookmarks;
-    final count = bookmarks.length;
-
+    final saved = _bookmarkController.bookmarks.toList()
+      ..sort((a, b) => b.bookmarkedAt.compareTo(a.bookmarkedAt));
+    final items = saved.take(5).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                'Saved Provisions',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+        _sectionHeading(
+          'Recently Saved Provisions',
+          theme,
+          isDark,
+          onViewAll: saved.isNotEmpty ? widget.onSavedPressed : null,
+        ),
+        if (items.isEmpty)
+          Container(
+            key: const Key('home_empty_saved'),
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(
+                  color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
-            if (count > 0 && widget.onSavedPressed != null) ...[
-              const SizedBox(width: 8),
-              TextButton.icon(
-                key: const Key('home_view_all_saved_button'),
-                icon: const Icon(Icons.arrow_forward, size: 14),
-                label: const Text('View All'),
-                onPressed: widget.onSavedPressed,
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 10),
-        Card(
-          key: const Key('home_saved_summary_card'),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: count == 0
-                ? Row(
-                    children: [
-                      Icon(
-                        Icons.bookmark_border,
-                        size: 28,
-                        color: isDark
-                            ? AppColors.darkTextMuted
-                            : AppColors.lightTextMuted,
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _formatSavedCount(0),
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Tap the bookmark icon on any section while reading to save it here for quick reference.',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: isDark
-                                    ? AppColors.darkTextMuted
-                                    : AppColors.lightTextMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: AppColors.antiqueGold.withValues(
-                                alpha: 0.15,
-                              ),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(
-                              Icons.bookmark,
-                              color: AppColors.antiqueGold,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _formatSavedCount(count),
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Access your pinned provisions anytime offline.',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: isDark
-                                        ? AppColors.darkTextSecondary
-                                        : AppColors.lightTextSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (widget.onSavedPressed != null)
-                            FilledButton.tonal(
-                              key: const Key('home_open_saved_button'),
-                              onPressed: widget.onSavedPressed,
-                              child: const Text('Open'),
-                            ),
-                        ],
-                      ),
-                      if (count > 0) ...[
-                        const SizedBox(height: 12),
-                        const Divider(),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          children: bookmarks.take(4).map((b) {
-                            final actCode = b.actCode.trim().toLowerCase();
-                            final actPrefix = actCode.toUpperCase();
-                            return ActionChip(
-                              key: Key(
-                                'saved_preview_chip_${actCode}_${b.sectionNumber}',
-                              ),
-                              avatar: const Icon(
-                                Icons.bookmark,
-                                size: 13,
-                                color: AppColors.antiqueGold,
-                              ),
-                              label: Text(
-                                '$actPrefix Section ${b.sectionNumber}',
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                              tooltip:
-                                  'Open $actPrefix Section ${b.sectionNumber}: ${b.headingEn}',
-                              onPressed: () => _openSectionDetail(
-                                b.sectionNumber,
-                                act: actCode,
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'No saved provisions yet',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
+                ),
+                TextButton(
+                  onPressed: widget.onBrowsePressed ?? () => _openLaw('bns'),
+                  child: const Text('Explore Laws'),
+                ),
+              ],
+            ),
+          )
+        else
+          ...items.map(
+            (b) => _provisionRow(
+              key: Key('saved_${b.actCode}_${b.sectionNumber}'),
+              act: b.actCode,
+              number: b.sectionNumber,
+              heading: b.headingEn.trim().isNotEmpty
+                  ? b.headingEn.trim()
+                  : 'Section ${b.sectionNumber}',
+              onTap: () => _openSectionDetail(b.sectionNumber, act: b.actCode),
+              theme: theme,
+              isDark: isDark,
+              saved: true,
+            ),
           ),
-        ),
       ],
     );
   }

@@ -1,4 +1,4 @@
-# LexIndia-AI --- API Contract
+# Nyaya Mitra --- API Contract
 
 ## Conventions
 
@@ -11,7 +11,7 @@ models. Examples below are illustrative.
 Basic backend status.
 
 ``` json
-{"message":"LexIndia-AI backend is running","status":"success"}
+{"message":"Nyaya Mitra backend is running","status":"success"}
 ```
 
 Expected status: `200`. This is not a full dependency-readiness check.

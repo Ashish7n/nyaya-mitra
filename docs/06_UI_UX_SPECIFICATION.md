@@ -1,4 +1,4 @@
-# LexIndia-AI --- UI/UX Specification
+# Nyaya Mitra --- UI/UX Specification
 
 ## Design direction
 

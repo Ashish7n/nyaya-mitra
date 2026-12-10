@@ -1,4 +1,4 @@
-# LexIndia-AI --- Database Schema
+# Nyaya Mitra --- Database Schema
 
 ## Database
 

@@ -7,7 +7,7 @@ import 'features/history/controllers/history_controller.dart';
 import 'features/sections/services/section_repository.dart';
 import 'navigation/main_navigation.dart';
 
-/// Root application widget for LexIndia-AI.
+/// Root application widget for Nyaya Mitra.
 /// Reactive to system, light, and dark theme changes via ThemeController.
 class LexIndiaApp extends StatelessWidget {
   final ThemeController themeController;
@@ -31,7 +31,7 @@ class LexIndiaApp extends StatelessWidget {
       listenable: themeController,
       builder: (context, _) {
         return MaterialApp(
-          title: 'LexIndia-AI',
+          title: 'Nyaya Mitra',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,

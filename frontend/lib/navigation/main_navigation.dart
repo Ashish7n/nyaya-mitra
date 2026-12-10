@@ -1,3 +1,4 @@
+import '../shared/widgets/tab_fade.dart';
 import 'package:flutter/material.dart';
 import '../core/language/language_controller.dart';
 import '../core/theme/app_colors.dart';
@@ -166,7 +167,10 @@ class _MainNavigationState extends State<MainNavigation> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: screens),
+      body: TabFade(
+        index: _currentIndex,
+        child: IndexedStack(index: _currentIndex, children: screens),
+      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkSurface : AppColors.editorialCream,
