@@ -19,12 +19,10 @@ from typing import Any
 
 import jwt
 import pytest
-from alembic import command
-from alembic.config import Config
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, select, text
+from sqlalchemy import select, text
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
@@ -35,10 +33,12 @@ from account_models import (  # noqa: E402
     AuthIdentity,
     SecurityEvent,
     User,
-    UserPreference,
     UserSession,
 )
-from account_service import finalize_user_deletion_idempotent, suspend_user_account  # noqa: E402
+from account_service import (  # noqa: E402
+    finalize_user_deletion_idempotent,
+    suspend_user_account,
+)
 from api_v1_routes import (  # noqa: E402
     AuthRateLimiter,
     get_google_verifier_dependency,
@@ -53,52 +53,13 @@ from jwt_tokens import (  # noqa: E402
     hash_refresh_token,
 )
 from main import app  # noqa: E402
-from pg_database import get_pg_engine, get_pg_session_factory, load_backend_env  # noqa: E402
+from pg_database import (  # noqa: E402
+    get_pg_engine,
+    get_pg_session_factory,
+)
 
 TEST_GOOGLE_CLIENT_ID = "test-web-client-12345.apps.googleusercontent.com"
-
-
-def _ensure_staging_env() -> None:
-    load_backend_env()
-    env = os.getenv("ENVIRONMENT", "").strip().lower()
-    if env != "staging":
-        raise RuntimeError(
-            f"Refusing to run destructive staging account tests in ENVIRONMENT='{env}'."
-        )
-
-
-def _reset_staging_accounts_and_sequence() -> None:
-    """Clean test rows and reset NM sequence back to 300 in staging only."""
-    _ensure_staging_env()
-    SessionFactory = get_pg_session_factory()
-    with SessionFactory() as db:
-        db.execute(delete(AccountDeletionRequest))
-        db.execute(delete(SecurityEvent))
-        db.execute(delete(UserSession))
-        db.execute(delete(AuthIdentity))
-        db.execute(delete(UserPreference))
-        db.execute(delete(User))
-        db.execute(text("ALTER SEQUENCE nm_account_id_seq RESTART WITH 300"))
-        db.commit()
-
-
-@pytest.fixture(scope="session", autouse=True)
-def verify_clean_migration_cycle():
-    """Verify Alembic migrations run cleanly from empty DB -> head -> base -> head."""
-    _ensure_staging_env()
-    alembic_cfg = Config(str(BACKEND_DIR / "alembic.ini"))
-    alembic_cfg.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
-
-    command.downgrade(alembic_cfg, "base")
-    command.upgrade(alembic_cfg, "head")
-    yield
-    _reset_staging_accounts_and_sequence()
-
-
-@pytest.fixture(autouse=True)
-def isolated_staging_db():
-    yield
-    _reset_staging_accounts_and_sequence()
+TEST_FRONTEND_URL = "https://staging.nyayamitra.example"
 
 
 @pytest.fixture
@@ -116,6 +77,13 @@ def staging_auth_settings() -> AuthSettings:
         access_token_expire_minutes=15,
         refresh_token_expire_days=30,
         deletion_reauth_max_age_seconds=300,
+        email_provider="resend",
+        email_api_key="test-resend-key-never-real",
+        email_from_address="security@nyayamitra.example",
+        email_from_name="Nyaya Mitra",
+        frontend_app_url=TEST_FRONTEND_URL,
+        verification_token_expire_hours=24,
+        password_reset_token_expire_minutes=60,
     )
 
 
@@ -139,19 +107,18 @@ def _build_test_client(
     claims_by_token: dict[str, dict[str, Any]],
     *,
     rate_limit_max: int = 200,
+    enforce_route_limits: bool = False,
 ) -> TestClient:
     verifier = _make_fake_google_verifier(claims_by_token)
-    limiter = AuthRateLimiter(max_requests=rate_limit_max, window_seconds=60)
+    limiter = AuthRateLimiter(
+        max_requests=rate_limit_max,
+        window_seconds=60,
+        enforce_route_limits=enforce_route_limits,
+    )
     app.dependency_overrides[get_auth_settings] = lambda: settings
     app.dependency_overrides[get_google_verifier_dependency] = lambda: verifier
     app.dependency_overrides[get_rate_limiter] = lambda: limiter
     return TestClient(app)
-
-
-@pytest.fixture(autouse=True)
-def clear_dependency_overrides():
-    yield
-    app.dependency_overrides.clear()
 
 
 def _valid_claims(
@@ -858,6 +825,8 @@ def test_public_telugu_endpoints_and_postgres_sqlite_isolation():
         "auth_identities",
         "user_sessions",
         "user_credentials",
+        "email_verification_tokens",
+        "password_reset_tokens",
         "user_preferences",
         "security_events",
         "account_deletion_requests",

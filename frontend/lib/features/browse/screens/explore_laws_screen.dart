@@ -1,3 +1,4 @@
+import '../../../core/utils/nav_guard.dart';
 import '../../../shared/widgets/reveal.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/utils/section_heading.dart';
@@ -143,14 +144,6 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
       _isLoadingChapterSections = false;
     });
 
-    if (_scrollController.hasClients && _scrollController.offset > 0) {
-      _scrollController.animateTo(
-        0,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOutCubic,
-      );
-    }
-
     _loadChaptersForAct(cleanAct);
   }
 
@@ -282,11 +275,9 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
     });
 
     try {
-      final response = await _repository.withAct(targetAct).searchRankedSections(
-        page: 1,
-        pageSize: 100,
-        search: clean,
-      );
+      final response = await _repository
+          .withAct(targetAct)
+          .searchRankedSections(page: 1, pageSize: 100, search: clean);
 
       if (!mounted ||
           generation != _searchGeneration ||
@@ -339,11 +330,13 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
     });
 
     try {
-      final response = await _repository.withAct(targetAct).searchRankedSections(
-        page: nextPage,
-        pageSize: 100,
-        search: _currentSearchQuery,
-      );
+      final response = await _repository
+          .withAct(targetAct)
+          .searchRankedSections(
+            page: nextPage,
+            pageSize: 100,
+            search: _currentSearchQuery,
+          );
 
       if (!mounted ||
           generation != _searchGeneration ||
@@ -385,10 +378,12 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
   }
 
   void _openSectionDetail(dynamic sectionNumber) {
-    Navigator.of(context).push(
+    NavGuard.push(
+      context,
       MaterialPageRoute(
         builder: (_) => SectionDetailScreen(
           sectionNumber: sectionNumber,
+          heroTag: 'sec_$sectionNumber',
           act: _selectedAct,
           repository: _repository,
           bookmarkController: widget.bookmarkController,
@@ -406,13 +401,15 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
     final activeLaw = LawMetadata.forAct(_selectedAct);
 
     return Scaffold(
-      backgroundColor:
-          isDark ? AppColors.darkBackground : AppColors.lightBackground,
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.lightBackground,
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
-          color:
-              isDark ? AppColors.antiqueGoldLight : AppColors.champagneGoldSolid,
+          color: isDark
+              ? AppColors.antiqueGoldLight
+              : AppColors.champagneGoldSolid,
           onRefresh: () async => _loadChaptersForAct(_selectedAct),
           child: ListView(
             controller: _scrollController,
@@ -435,9 +432,9 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                       // Reference Legislation Panel (with Emblem + 3-Col Stats Strip)
                       _hasEverLoaded
                           ? LawBanner(
-                        key: ValueKey('banner_${activeLaw.actCode}'),
-                        law: activeLaw,
-                      )
+                              key: ValueKey('banner_${activeLaw.actCode}'),
+                              law: activeLaw,
+                            )
                           : const DelayedAppear(
                               delay: Duration(milliseconds: 300),
                               child: LawCardSkeleton(),
@@ -446,15 +443,17 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                       // Pill Search Control matching Reference
                       _hasEverLoaded
                           ? EditorialSearchField(
-                        controller: _searchController,
-                        clearButtonKey:
-                            const Key('explore_search_clear_button'),
-                        hintText: 'Search sections, provisions or topics...',
-                        margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                        onChanged: _onSearchChanged,
-                        onSubmitted: _executeSearch,
-                        onClear: _clearSearch,
-                      )
+                              controller: _searchController,
+                              clearButtonKey: const Key(
+                                'explore_search_clear_button',
+                              ),
+                              hintText:
+                                  'Search sections, provisions or topics...',
+                              margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                              onChanged: _onSearchChanged,
+                              onSubmitted: _executeSearch,
+                              onClear: _clearSearch,
+                            )
                           : const DelayedAppear(
                               delay: Duration(milliseconds: 300),
                               child: SearchFieldSkeleton(),
@@ -544,20 +543,20 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
               Text(
                 'Browse the three Bharatiya Criminal Codes (BNS, BNSS, BSA) with verified statutory headings, bilingual BNS Telugu provisions, and exact section-number search.',
                 style: Theme.of(sheetCtx).textTheme.bodyMedium?.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.bodyText,
-                    ),
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.bodyText,
+                ),
               ),
               const SizedBox(height: 10),
               Text(
                 'Currently viewing: ${activeLaw.officialTitle} (${activeLaw.totalChapters} Chapters · ${activeLaw.totalSections} Sections)',
                 style: Theme.of(sheetCtx).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? AppColors.antiqueGoldLight
-                          : AppColors.champagneGoldText,
-                    ),
+                  fontWeight: FontWeight.w600,
+                  color: isDark
+                      ? AppColors.antiqueGoldLight
+                      : AppColors.champagneGoldText,
+                ),
               ),
             ],
           ),
@@ -591,7 +590,8 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                 child: AnimatedBuilder(
                   animation: _scrollController,
                   builder: (context, _) {
-                    final o = (_scrollController.hasClients &&
+                    final o =
+                        (_scrollController.hasClients &&
                             !AppMotion.reduced(context))
                         ? (_scrollController.offset * 0.2).clamp(0.0, 20.0)
                         : 0.0;
@@ -603,16 +603,16 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                           top: -20 + o,
                           height: 198,
                           child: Image.asset(
-                'assets/images/indian_parliament.jpg',
-                fit: BoxFit.cover,
-                alignment: const Alignment(-0.3, -0.2),
-                semanticLabel: 'New Parliament Building, New Delhi',
-                errorBuilder: (context, _, __) => Container(
-                  color: isDark
-                      ? AppColors.darkSurface
-                      : AppColors.editorialCream,
-                ),
-              ),
+                            'assets/images/indian_parliament.jpg',
+                            fit: BoxFit.cover,
+                            alignment: const Alignment(-0.3, -0.2),
+                            semanticLabel: 'New Parliament Building, New Delhi',
+                            errorBuilder: (context, _, __) => Container(
+                              color: isDark
+                                  ? AppColors.darkSurface
+                                  : AppColors.editorialCream,
+                            ),
+                          ),
                         ),
                       ],
                     );
@@ -630,10 +630,14 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                       padding: const EdgeInsets.only(right: 8),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(8),
-                        onTap: widget.onBack ??
+                        onTap:
+                            widget.onBack ??
                             () => Navigator.of(context).maybePop(),
-                        child: Icon(Icons.arrow_back_ios_new_rounded,
-                            size: 16, color: ink),
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 16,
+                          color: ink,
+                        ),
                       ),
                     )
                   : null,
@@ -712,7 +716,9 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                   child: Container(
                     key: const Key('explore_tab_indicator'),
                     decoration: BoxDecoration(
-                                            color: isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold,
+                      color: isDark
+                          ? AppColors.antiqueGoldLight
+                          : AppColors.antiqueGold,
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: isDark
                           ? const []
@@ -753,11 +759,11 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                                     letterSpacing: 0.4,
                                     color: laws[i].actCode == _selectedAct
                                         ? (isDark
-                                            ? AppColors.darkBackground
-                                            : AppColors.white)
+                                              ? AppColors.darkBackground
+                                              : AppColors.white)
                                         : (isDark
-                                            ? AppColors.darkTextPrimary
-                                            : AppColors.legalNavy),
+                                              ? AppColors.darkTextPrimary
+                                              : AppColors.legalNavy),
                                     fontFamilyFallback:
                                         AppTypography.editorialSerifFallbacks,
                                   ),
@@ -788,7 +794,11 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
         padding: EdgeInsets.only(top: 12),
         child: DelayedAppear(
           delay: Duration(milliseconds: 300),
-          child: EditorialSkeletonList(itemCount: 4, compact: true, showBook: true),
+          child: EditorialSkeletonList(
+            itemCount: 4,
+            compact: true,
+            showBook: true,
+          ),
         ),
       );
     }
@@ -838,10 +848,7 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                   ),
                 ),
               ),
-              TextButton(
-                onPressed: _clearSearch,
-                child: const Text('Clear'),
-              ),
+              TextButton(onPressed: _clearSearch, child: const Text('Clear')),
             ],
           ),
         ),
@@ -849,12 +856,14 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             children: _searchResults.map((section) {
-              return _FadeIn(_buildSearchResultCard(
-                theme: theme,
-                isDark: isDark,
-                activeLaw: activeLaw,
-                section: section,
-              ));
+              return _FadeIn(
+                _buildSearchResultCard(
+                  theme: theme,
+                  isDark: isDark,
+                  activeLaw: activeLaw,
+                  section: section,
+                ),
+              );
             }).toList(),
           ),
         ),
@@ -926,7 +935,8 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                       ? displaySectionHeading(section.headingEn)
                       : 'Section ${section.sectionNumber}',
                   query: _currentSearchQuery,
-                  baseStyle: theme.textTheme.titleSmall?.copyWith(
+                  baseStyle:
+                      theme.textTheme.titleSmall?.copyWith(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                         color: isDark
@@ -943,7 +953,8 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
                     text: snippet,
                     query: _currentSearchQuery,
                     maxLines: 2,
-                    baseStyle: theme.textTheme.bodySmall?.copyWith(
+                    baseStyle:
+                        theme.textTheme.bodySmall?.copyWith(
                           fontSize: 12,
                           height: 1.4,
                           color: isDark
@@ -1155,15 +1166,16 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
           return Reveal(
             order: entry.$1 < 8 ? entry.$1 : 8,
             child: ExpandableChapterCard(
-            chapter: chapter,
-            chapterDetail: _chapterDetailsCache[cacheKey],
-            isExpanded: isExpanded,
-            isLoadingSections:
-                isExpanded && _isLoadingChapterSections && sections == null,
-            sections: sections,
-            onToggle: () => _toggleChapterExpansion(chapter.chapterNumber),
-            onSectionTap: _openSectionDetail,
-          ));
+              chapter: chapter,
+              chapterDetail: _chapterDetailsCache[cacheKey],
+              isExpanded: isExpanded,
+              isLoadingSections:
+                  isExpanded && _isLoadingChapterSections && sections == null,
+              sections: sections,
+              onToggle: () => _toggleChapterExpansion(chapter.chapterNumber),
+              onSectionTap: _openSectionDetail,
+            ),
+          );
         }),
       ],
     );

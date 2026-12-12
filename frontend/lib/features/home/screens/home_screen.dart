@@ -1,3 +1,5 @@
+import '../../../core/utils/nav_guard.dart';
+import '../../../core/utils/section_heading.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/language/language_controller.dart';
@@ -167,7 +169,8 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    Navigator.of(context).push(
+    NavGuard.push(
+      context,
       MaterialPageRoute(
         builder: (_) => ExploreLawsScreen(
           initialAct: actCode,
@@ -181,7 +184,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openSectionDetail(dynamic sectionNumber, {String act = 'bns'}) {
-    Navigator.of(context).push(
+    NavGuard.push(
+      context,
       MaterialPageRoute(
         builder: (_) => SectionDetailScreen(
           sectionNumber: sectionNumber,
@@ -318,6 +322,11 @@ class _HomeScreenState extends State<HomeScreen> {
           if (onViewAll != null)
             TextButton(
               onPressed: onViewAll,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               child: Text(
                 'View All',
                 style: TextStyle(
@@ -420,7 +429,8 @@ class _HomeScreenState extends State<HomeScreen> {
           onViewAll: items.isEmpty
               ? null
               : () {
-                  Navigator.of(context).push(
+                  NavGuard.push(
+                    context,
                     MaterialPageRoute(
                       builder: (_) => HistoryScreen(
                         historyController: _historyController,
@@ -467,7 +477,7 @@ class _HomeScreenState extends State<HomeScreen> {
       act: item.actCode,
       number: item.sectionNumber,
       heading: item.headingEn.trim().isNotEmpty
-          ? item.headingEn.trim()
+          ? displaySectionHeading(item.headingEn)
           : 'Section ${item.sectionNumber}',
       onTap: () => _openSectionDetail(item.sectionNumber, act: item.actCode),
       theme: theme,
@@ -517,7 +527,7 @@ class _HomeScreenState extends State<HomeScreen> {
               act: bookmark.actCode,
               number: bookmark.sectionNumber,
               heading: bookmark.headingEn.trim().isNotEmpty
-                  ? bookmark.headingEn.trim()
+                  ? displaySectionHeading(bookmark.headingEn)
                   : 'Section ${bookmark.sectionNumber}',
               onTap: () => _openSectionDetail(
                 bookmark.sectionNumber,

@@ -5,6 +5,7 @@ param (
     [ValidateRange(1, 65535)]
     [int]$Port = 8000,
     [string]$DeviceId,
+    [string]$GoogleServerClientId,
     [switch]$SkipBackendCheck,
     [switch]$Help
 )
@@ -304,6 +305,10 @@ $flutterArgs = @(
     "run",
     "--dart-define=API_BASE_URL=$backendUrl"
 )
+
+if (-not [string]::IsNullOrWhiteSpace($GoogleServerClientId)) {
+    $flutterArgs += "--dart-define=GOOGLE_SERVER_CLIENT_ID=$GoogleServerClientId"
+}
 
 if ($targetDevice) {
     $flutterArgs += @("-d", $targetDevice)

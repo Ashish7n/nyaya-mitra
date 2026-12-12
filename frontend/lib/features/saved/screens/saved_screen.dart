@@ -1,3 +1,7 @@
+import '../../../core/utils/nav_guard.dart';
+import '../../../shared/widgets/entrance_slide.dart';
+import '../../../shared/widgets/reveal.dart';
+import '../../../core/utils/section_heading.dart';
 import '../../../shared/widgets/delayed_appear.dart';
 import 'package:flutter/material.dart';
 import '../../../core/language/language_controller.dart';
@@ -93,18 +97,22 @@ class _SavedScreenState extends State<SavedScreen> {
             children: [
               const Icon(
                 Icons.check_circle_outline,
-                color: Colors.white,
+                color: AppColors.legalNavy,
                 size: 18,
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   '$actPrefix Section ${bookmark.sectionNumber} removed from bookmarks',
+                  style: const TextStyle(
+                    color: AppColors.legalNavy,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
           ),
-          backgroundColor: AppColors.legalNavy,
+          backgroundColor: AppColors.ivory,
           duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
         ),
@@ -117,17 +125,29 @@ class _SavedScreenState extends State<SavedScreen> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.error_outline, color: Colors.white, size: 18),
+              const Icon(
+                Icons.error_outline,
+                color: AppColors.legalNavy,
+                size: 18,
+              ),
               const SizedBox(width: 8),
-              Expanded(child: Text('Failed to remove bookmark: $e')),
+              Expanded(
+                child: Text(
+                  'Failed to remove bookmark: $e',
+                  style: const TextStyle(
+                    color: AppColors.legalNavy,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ],
           ),
-          backgroundColor: AppColors.statusError,
+          backgroundColor: AppColors.ivory,
           duration: const Duration(seconds: 3),
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
             label: 'Retry',
-            textColor: Colors.white,
+            textColor: AppColors.antiqueGold,
             onPressed: () => _removeBookmark(bookmark),
           ),
         ),
@@ -153,7 +173,8 @@ class _SavedScreenState extends State<SavedScreen> {
 
   void _openSectionDetail(BookmarkedSection bookmark) {
     final actCode = bookmark.actCode.trim().toLowerCase();
-    Navigator.of(context).push(
+    NavGuard.push(
+      context,
       MaterialPageRoute(
         builder: (_) => SectionDetailScreen(
           sectionNumber: bookmark.sectionNumber,
@@ -173,7 +194,8 @@ class _SavedScreenState extends State<SavedScreen> {
       widget.onBrowsePressed!();
       return;
     }
-    Navigator.of(context).push(
+    NavGuard.push(
+      context,
       MaterialPageRoute(
         builder: (_) => ExploreLawsScreen(
           repository: _repository,
@@ -259,7 +281,7 @@ class _SavedScreenState extends State<SavedScreen> {
                       child: const Icon(
                         Icons.balance_rounded,
                         size: 24,
-                        color: Colors.white,
+                        color: AppColors.legalNavy,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -401,11 +423,7 @@ class _SavedScreenState extends State<SavedScreen> {
                 delay: Duration(milliseconds: 300),
                 child: Padding(
                   padding: EdgeInsets.only(top: 10, bottom: 24),
-                  child: EditorialSkeletonList(
-                    itemCount: 4,
-                    compact: true,
-                    showBook: true,
-                  ),
+                  child: BookmarkGroupsSkeleton(),
                 ),
               ),
             ),
@@ -443,7 +461,10 @@ class _SavedScreenState extends State<SavedScreen> {
             alignment: Alignment.center,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
-              child: _buildPremiumEmptyState(context, theme, isDark),
+              child: EntranceSlide(
+                id: 'bookmarks_empty',
+                child: _buildPremiumEmptyState(context, theme, isDark),
+              ),
             ),
           ),
         ),
@@ -463,13 +484,16 @@ class _SavedScreenState extends State<SavedScreen> {
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 760),
-                child: _buildLawGroup(
-                  context: context,
-                  theme: theme,
-                  isDark: isDark,
-                  actCode: entry.key,
-                  items: entry.value,
-                  isLastGroup: groupIndex == entries.length - 1,
+                child: Reveal(
+                  order: groupIndex,
+                  child: _buildLawGroup(
+                    context: context,
+                    theme: theme,
+                    isDark: isDark,
+                    actCode: entry.key,
+                    items: entry.value,
+                    isLastGroup: groupIndex == entries.length - 1,
+                  ),
                 ),
               ),
             );
@@ -639,91 +663,103 @@ class _SavedScreenState extends State<SavedScreen> {
   }) {
     final actPrefix = bookmark.actCode.trim().toUpperCase();
     final headingText = bookmark.headingEn.trim().isNotEmpty
-        ? bookmark.headingEn.trim()
+        ? displaySectionHeading(bookmark.headingEn)
         : 'Section ${bookmark.sectionNumber}';
 
-    return EditorialCard(
-      key: Key('saved_card_${bookmark.actCode}_${bookmark.sectionNumber}'),
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.fromLTRB(12, 11, 6, 11),
-      borderRadius: 8,
-      borderWidth: 0.85,
-      onTap: () => _openSectionDetail(bookmark),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 48,
-            child: Text(
-              bookmark.sectionNumber.toString(),
-              maxLines: 1,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: AppTypography.displaySerifFamily,
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                height: 1.0,
-                fontFeatures: const [FontFeature.tabularFigures()],
-                color: isDark
-                    ? AppColors.antiqueGoldLight
-                    : AppColors.antiqueGold,
+    return _AnimatedBookmarkItem(
+      key: ValueKey('bm_${bookmark.actCode}_${bookmark.sectionNumber}'),
+      onRemove: () => _removeBookmark(bookmark),
+      builder: (context, remove, removing) => EditorialCard(
+        key: Key('saved_card_${bookmark.actCode}_${bookmark.sectionNumber}'),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(12, 11, 6, 11),
+        borderRadius: 8,
+        borderWidth: 0.85,
+        onTap: () => _openSectionDetail(bookmark),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 48,
+              child: Text(
+                bookmark.sectionNumber.toString(),
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppTypography.displaySerifFamily,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  height: 1.0,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: isDark
+                      ? AppColors.antiqueGoldLight
+                      : AppColors.antiqueGold,
+                ),
               ),
             ),
-          ),
 
-          const SizedBox(width: 6),
+            const SizedBox(width: 6),
 
-          // English heading + law label
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  headingText,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    height: 1.4,
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.legalNavy,
+            // English heading + law label
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    headingText,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.legalNavy,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  actPrefix,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
+                  const SizedBox(height: 3),
+                  Text(
+                    actPrefix,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 4),
+            const SizedBox(width: 4),
 
-          // Solid Antique Gold Bookmark Action (48x48 accessible target)
-          IconButton(
-            key: Key(
-              'remove_bookmark_${bookmark.actCode}_${bookmark.sectionNumber}',
+            // Solid Antique Gold Bookmark Action (48x48 accessible target)
+            IconButton(
+              key: Key(
+                'remove_bookmark_${bookmark.actCode}_${bookmark.sectionNumber}',
+              ),
+              icon: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                transitionBuilder: (child, anim) =>
+                    ScaleTransition(scale: anim, child: child),
+                child: Icon(
+                  removing
+                      ? Icons.bookmark_border_rounded
+                      : Icons.bookmark_rounded,
+                  key: ValueKey(removing),
+                  size: 23,
+                  color: isDark
+                      ? AppColors.antiqueGoldLight
+                      : AppColors.champagneGoldSolid,
+                ),
+              ),
+              tooltip: 'Remove $actPrefix Section ${bookmark.sectionNumber}',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: removing ? null : remove,
             ),
-            icon: Icon(
-              Icons.bookmark_rounded,
-              size: 23,
-              color: isDark
-                  ? AppColors.antiqueGoldLight
-                  : AppColors.champagneGoldSolid,
-            ),
-            tooltip: 'Remove $actPrefix Section ${bookmark.sectionNumber}',
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            onPressed: () => _removeBookmark(bookmark),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -846,4 +882,83 @@ class _OpenBookPainter extends CustomPainter {
   @override
   bool shouldRepaint(_OpenBookPainter old) =>
       old.ink != ink || old.gold != gold;
+}
+
+/// Bookmark card with an entrance and an animated removal: the icon turns to
+/// an outline, then the row fades and collapses before it is really removed.
+class _AnimatedBookmarkItem extends StatefulWidget {
+  const _AnimatedBookmarkItem({
+    super.key,
+    required this.onRemove,
+    required this.builder,
+  });
+
+  final Future<void> Function() onRemove;
+  final Widget Function(
+    BuildContext context,
+    VoidCallback remove,
+    bool removing,
+  )
+  builder;
+
+  @override
+  State<_AnimatedBookmarkItem> createState() => _AnimatedBookmarkItemState();
+}
+
+class _AnimatedBookmarkItemState extends State<_AnimatedBookmarkItem>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 240),
+  );
+  bool _removing = false;
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _c.value = 1;
+    } else {
+      _c.forward();
+    }
+  }
+
+  Future<void> _remove() async {
+    if (_removing) return;
+    setState(() => _removing = true);
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (!reduced) {
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      if (!mounted) return;
+      await _c.reverse();
+      if (!mounted) return;
+    }
+    await widget.onRemove();
+    if (!mounted) return;
+    // Only reached when removal failed (a removed row is no longer built).
+    setState(() => _removing = false);
+    _c.forward();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = CurvedAnimation(parent: _c, curve: Curves.easeInOutCubic);
+    return SizeTransition(
+      sizeFactor: t,
+      axisAlignment: -1,
+      child: FadeTransition(
+        opacity: t,
+        child: widget.builder(context, _remove, _removing),
+      ),
+    );
+  }
 }

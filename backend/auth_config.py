@@ -1,20 +1,19 @@
-"""Authentication and JWT configuration for Nyaya Mitra.
-
-Fails closed when required Google OAuth or RS256 key configuration is absent
-or invalid. Never invents fallback secrets or OAuth client IDs.
-"""
+"""Authentication, JWT, email delivery, and verification-link configuration."""
 
 from __future__ import annotations
 
+import ipaddress
 import os
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlencode, urlparse
 
 from pg_database import load_backend_env
 
 _BACKEND_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _BACKEND_DIR.parent
+_LOCAL_FRONTEND_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
 class AuthConfigurationError(RuntimeError):
@@ -32,6 +31,46 @@ def _resolve_existing_path(raw_path: str) -> Path:
     return (_REPO_ROOT / candidate).resolve()
 
 
+def normalize_and_validate_frontend_url(raw_url: str, *, environment: str) -> str:
+    """Validate controlled FRONTEND_APP_URL without accepting arbitrary redirects."""
+    cleaned = (raw_url or "").strip().rstrip("/")
+    if not cleaned:
+        return ""
+
+    parsed = urlparse(cleaned)
+    scheme = (parsed.scheme or "").lower()
+    host = (parsed.hostname or "").strip().lower()
+
+    if scheme not in {"http", "https"} or not host:
+        raise AuthConfigurationError(
+            "FRONTEND_APP_URL must be an explicit http(s) origin."
+        )
+    if parsed.query or parsed.fragment or parsed.username or parsed.password:
+        raise AuthConfigurationError(
+            "FRONTEND_APP_URL must not contain query parameters, fragments, or credentials."
+        )
+
+    if environment == "production":
+        if scheme != "https":
+            raise AuthConfigurationError(
+                "Production FRONTEND_APP_URL must use HTTPS."
+            )
+        if host in _LOCAL_FRONTEND_HOSTS or host == "10.0.2.2":
+            raise AuthConfigurationError(
+                "Production FRONTEND_APP_URL cannot point to localhost or local addresses."
+            )
+        try:
+            ip = ipaddress.ip_address(host)
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+                raise AuthConfigurationError(
+                    "Production FRONTEND_APP_URL cannot point to private IP ranges."
+                )
+        except ValueError:
+            pass
+
+    return cleaned
+
+
 @dataclass(frozen=True)
 class AuthSettings:
     environment: str
@@ -45,6 +84,13 @@ class AuthSettings:
     access_token_expire_minutes: int
     refresh_token_expire_days: int
     deletion_reauth_max_age_seconds: int = 300
+    email_provider: str = ""
+    email_api_key: str = ""
+    email_from_address: str = ""
+    email_from_name: str = "Nyaya Mitra"
+    frontend_app_url: str = ""
+    verification_token_expire_hours: int = 24
+    password_reset_token_expire_minutes: int = 60
 
     def require_google_client_ids(self) -> tuple[str, ...]:
         if not self.google_client_ids:
@@ -52,6 +98,30 @@ class AuthSettings:
                 "GOOGLE_CLIENT_ID is not configured on the backend."
             )
         return self.google_client_ids
+
+    def require_frontend_app_url(self) -> str:
+        validated = normalize_and_validate_frontend_url(
+            self.frontend_app_url, environment=self.environment
+        )
+        if not validated:
+            raise AuthConfigurationError(
+                "FRONTEND_APP_URL is not configured on the backend."
+            )
+        return validated
+
+    def build_verification_link(self, raw_token: str) -> str:
+        base = self.require_frontend_app_url()
+        query = urlencode({"action": "verify-email", "token": raw_token})
+        if base.endswith("/action"):
+            return f"{base}?{query}"
+        return f"{base}/?{query}"
+
+    def build_password_reset_link(self, raw_token: str) -> str:
+        base = self.require_frontend_app_url()
+        query = urlencode({"action": "reset-password", "token": raw_token})
+        if base.endswith("/action"):
+            return f"{base}?{query}"
+        return f"{base}/?{query}"
 
     def load_private_key_pem(self) -> str:
         if self.jwt_private_key_pem.strip():
@@ -87,6 +157,8 @@ def get_auth_settings() -> AuthSettings:
     """Load and validate authentication settings from backend/.env and environment."""
     load_backend_env()
 
+    environment = (os.getenv("ENVIRONMENT", "staging").strip() or "staging").lower()
+
     raw_clients = os.getenv("GOOGLE_CLIENT_ID", "").strip()
     extra_clients = os.getenv("GOOGLE_ALLOWED_CLIENT_IDS", "").strip()
     client_list: list[str] = []
@@ -100,13 +172,21 @@ def get_auth_settings() -> AuthSettings:
 
     access_mins = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "15"))
     refresh_days = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "30"))
-    if access_mins <= 0 or refresh_days <= 0:
+    verify_hours = int(os.getenv("EMAIL_VERIFICATION_EXPIRE_HOURS", "24"))
+    reset_mins = int(os.getenv("PASSWORD_RESET_EXPIRE_MINUTES", "60"))
+    if access_mins <= 0 or refresh_days <= 0 or verify_hours <= 0 or reset_mins <= 0:
         raise AuthConfigurationError(
             "Token expiration values must be positive integers."
         )
 
+    frontend_url = os.getenv("FRONTEND_APP_URL", "").strip()
+    if frontend_url:
+        frontend_url = normalize_and_validate_frontend_url(
+            frontend_url, environment=environment
+        )
+
     return AuthSettings(
-        environment=(os.getenv("ENVIRONMENT", "staging").strip() or "staging").lower(),
+        environment=environment,
         google_client_ids=tuple(client_list),
         jwt_private_key_path=os.getenv("JWT_PRIVATE_KEY_PATH", "").strip(),
         jwt_public_key_path=os.getenv("JWT_PUBLIC_KEY_PATH", "").strip(),
@@ -118,4 +198,12 @@ def get_auth_settings() -> AuthSettings:
         or "nyaya-mitra-app",
         access_token_expire_minutes=access_mins,
         refresh_token_expire_days=refresh_days,
+        email_provider=os.getenv("EMAIL_PROVIDER", "").strip().lower(),
+        email_api_key=os.getenv("EMAIL_API_KEY", "").strip(),
+        email_from_address=os.getenv("EMAIL_FROM_ADDRESS", "").strip(),
+        email_from_name=os.getenv("EMAIL_FROM_NAME", "Nyaya Mitra").strip()
+        or "Nyaya Mitra",
+        frontend_app_url=frontend_url,
+        verification_token_expire_hours=verify_hours,
+        password_reset_token_expire_minutes=reset_mins,
     )

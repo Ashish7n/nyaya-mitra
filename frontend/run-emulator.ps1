@@ -36,7 +36,10 @@ param (
     [int]$Port = 8000,
 
     [Parameter(Mandatory = $false, HelpMessage = "Specific emulator device ID (e.g. emulator-5554)")]
-    [string]$DeviceId
+    [string]$DeviceId,
+
+    [Parameter(Mandatory = $false, HelpMessage = "Optional Google Web OAuth Client ID override")]
+    [string]$GoogleServerClientId
 )
 
 $emulatorUrl = "http://10.0.2.2:$Port"
@@ -48,6 +51,9 @@ Write-Host "  * Target Environment: Android Emulator" -ForegroundColor Gray
 Write-Host "  * Injected Backend URL: $emulatorUrl" -ForegroundColor Cyan
 
 $flutterArgs = @("run", "--dart-define=API_BASE_URL=$emulatorUrl")
+if (-not [string]::IsNullOrWhiteSpace($GoogleServerClientId)) {
+    $flutterArgs += "--dart-define=GOOGLE_SERVER_CLIENT_ID=$GoogleServerClientId"
+}
 if ($DeviceId) {
     $flutterArgs += @("-d", $DeviceId)
 }

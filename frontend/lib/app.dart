@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'core/language/language_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
+import 'features/account/controllers/account_controller.dart';
+import 'features/account/services/auth_link_service.dart';
 import 'features/bookmarks/controllers/bookmark_controller.dart';
 import 'features/history/controllers/history_controller.dart';
 import 'features/sections/services/section_repository.dart';
@@ -13,17 +15,21 @@ import 'navigation/main_navigation.dart';
 class NyayaMitraApp extends StatelessWidget {
   final ThemeController themeController;
   final LanguageController? languageController;
+  final AccountController? accountController;
   final SectionRepository? sectionRepository;
   final BookmarkController? bookmarkController;
   final HistoryController? historyController;
+  final AuthLinkService? authLinkService;
 
   const NyayaMitraApp({
     super.key,
     required this.themeController,
     this.languageController,
+    this.accountController,
     this.sectionRepository,
     this.bookmarkController,
     this.historyController,
+    this.authLinkService,
   });
 
   @override
@@ -38,13 +44,16 @@ class NyayaMitraApp extends StatelessWidget {
           darkTheme: AppTheme.darkTheme,
           themeMode: themeController.themeMode,
           themeAnimationDuration: Duration.zero,
-          builder: (context, child) => ThemeFade(child: child ?? const SizedBox.shrink()),
+          builder: (context, child) =>
+              ThemeFade(child: child ?? const SizedBox.shrink()),
           home: MainNavigation(
             themeController: themeController,
             languageController: languageController,
+            accountController: accountController,
             sectionRepository: sectionRepository,
             bookmarkController: bookmarkController,
             historyController: historyController,
+            authLinkService: authLinkService,
           ),
         );
       },

@@ -4,7 +4,6 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/settings/reading_prefs.dart';
 import '../navigation/section_nav.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../../core/language/language_controller.dart';
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/theme/app_colors.dart';
@@ -12,7 +11,7 @@ import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../models/bns_section.dart';
 import '../services/section_repository.dart';
-import '../widgets/language_selector.dart';
+import '../../../core/utils/section_heading.dart';
 import '../../bookmarks/controllers/bookmark_controller.dart';
 import '../../bookmarks/models/bookmarked_section.dart';
 import '../../history/controllers/history_controller.dart';
@@ -36,6 +35,9 @@ class SectionDetailScreen extends StatefulWidget {
   /// this list only (and may cross from one law to another).
   final List<({String act, dynamic number})>? bookmarkSequence;
 
+  /// Shared-element tag from the list row that opened this section.
+  final String? heroTag;
+
   const SectionDetailScreen({
     super.key,
     required this.sectionNumber,
@@ -48,6 +50,7 @@ class SectionDetailScreen extends StatefulWidget {
     this.maxSectionNumber = 358,
     this.act,
     this.bookmarkSequence,
+    this.heroTag,
   });
 
   @override
@@ -86,6 +89,9 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
         widget.initialLanguage ??
         widget.languageController?.defaultLanguage ??
         'en';
+    if (!LawMetadata.forAct((widget.act ?? 'bns').toLowerCase()).hasTelugu) {
+      _currentLanguage = 'en';
+    }
     final baseRepo = widget.repository ?? SectionRepository();
     _repository = (widget.act != null && widget.act!.isNotEmpty)
         ? baseRepo.withAct(widget.act!)
@@ -313,6 +319,7 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
 
   Future<void> _onLanguageChanged(String language) async {
     if (_currentLanguage == language) return;
+    _navDirection = 0;
 
     final requestId = ++_languageRequestId;
     setState(() {
@@ -349,43 +356,6 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
     }
   }
 
-  void _copyToClipboard() {
-    final heading = _languageSection?.heading ?? _detail?.headingEn ?? '';
-    final text = _languageSection?.text ?? _detail?.textEn ?? '';
-
-    final copyText =
-        '''
-Bharatiya Nyaya Sanhita, 2023
-Section $_currentSectionNumber: $heading
-
-$text
-
-[Source: ${_detail?.source ?? 'India Code'}]
-'''
-            .trim();
-
-    Clipboard.setData(ClipboardData(text: copyText));
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(
-              Icons.check_circle_outline,
-              color: Colors.white,
-              size: 18,
-            ),
-            const SizedBox(width: 8),
-            Text('BNS Section $_currentSectionNumber copied to clipboard'),
-          ],
-        ),
-        backgroundColor: AppColors.legalNavy,
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
   String get _resolvedActCode {
     final fromDetail = _detail?.actCode?.trim().toLowerCase();
     if (fromDetail != null && fromDetail.isNotEmpty) return fromDetail;
@@ -415,7 +385,7 @@ $text
             children: [
               Icon(
                 isNowSaved ? Icons.bookmark : Icons.bookmark_border,
-                color: Colors.white,
+                color: AppColors.legalNavy,
                 size: 18,
               ),
               const SizedBox(width: 8),
@@ -424,11 +394,15 @@ $text
                   isNowSaved
                       ? '$actPrefix Section ${detail.sectionNumber} saved to bookmarks'
                       : '$actPrefix Section ${detail.sectionNumber} removed from bookmarks',
+                  style: const TextStyle(
+                    color: AppColors.legalNavy,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
           ),
-          backgroundColor: AppColors.legalNavy,
+          backgroundColor: AppColors.ivory,
           duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
         ),
@@ -441,17 +415,29 @@ $text
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.error_outline, color: Colors.white, size: 18),
+              const Icon(
+                Icons.error_outline,
+                color: AppColors.legalNavy,
+                size: 18,
+              ),
               const SizedBox(width: 8),
-              Expanded(child: Text('Failed to update bookmark: $e')),
+              Expanded(
+                child: Text(
+                  'Failed to update bookmark: $e',
+                  style: const TextStyle(
+                    color: AppColors.legalNavy,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ],
           ),
-          backgroundColor: AppColors.statusError,
+          backgroundColor: AppColors.ivory,
           duration: const Duration(seconds: 3),
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
             label: 'Retry',
-            textColor: Colors.white,
+            textColor: AppColors.antiqueGold,
             onPressed: _toggleBookmark,
           ),
         ),
@@ -565,7 +551,7 @@ $text
   }
 
   Widget _buildBody(ThemeData theme, bool isDark) {
-    if (_isLoading) {
+    if (_isLoading && _detail == null) {
       return DelayedAppear(
         delay: const Duration(milliseconds: 120),
         child: LoadingView(message: _loadingMessage),
@@ -587,126 +573,54 @@ $text
         (_languageSection?.isMissingTelugu ??
             (_detail?.hasValidTelugu != true));
 
-    return Column(
-      children: [
-        // Main Provision Body
-        Expanded(
-          child: SingleChildScrollView(
-            controller: _scrollController,
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildIdentityBlock(theme, isDark),
-
-                // Untranslated Telugu Notice
-                if (isUntranslatedTelugu) ...[
-                  _buildUntranslatedNotice(theme, isDark),
-                  const SizedBox(height: 20),
-                ] else if (_currentLanguage == 'te') ...[
-                  // Translated Telugu Notice & Label
-                  _buildTranslationDisclaimerTag(theme, isDark),
-                  const SizedBox(height: 10),
-                  Text(
-                    'TELUGU TEXT / TRANSLATION',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.7,
-                      color: isDark
-                          ? AppColors.antiqueGoldLight
-                          : AppColors.antiqueGold,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                ],
-
-                if (!isUntranslatedTelugu) _buildReadingSurface(theme, isDark),
-
-                // Structured IPC references, New Provision badge, and Keywords
-                if (_detail != null && _detail!.hasRelatedIpc) ...[
-                  const SizedBox(height: 16),
-                  _buildIpcPanel(isDark, _detail!),
-                ],
-
-                const SizedBox(height: 20),
-                _buildDisclaimer(theme, isDark),
-                const SizedBox(height: 12),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBreadcrumb(ThemeData theme, bool isDark) {
-    final actName = (widget.act?.trim().toUpperCase() == 'BNSS')
-        ? 'BNSS'
-        : (widget.act?.trim().toUpperCase() == 'BSA')
-        ? 'BSA'
-        : 'BNS';
-    final chNum = _detail?.chapterNumber;
-    final chHeading = _detail?.chapterHeadingEn;
-    final chNameTe = _detail?.resolvedChapterNameTe.trim() ?? '';
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColors.darkSurfaceVariant
-            : AppColors.lightSurfaceVariant,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return _wrapContent(
+      Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: Icon(
-              Icons.gavel,
-              size: 14,
-              color: isDark
-                  ? AppColors.antiqueGoldLight
-                  : AppColors.antiqueGold,
-            ),
-          ),
-          const SizedBox(width: 8),
+          // Main Provision Body
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  chNum != null
-                      ? '$actName / Chapter $chNum${chHeading != null && chHeading.isNotEmpty ? ": $chHeading" : ""} / Section $_currentSectionNumber'
-                      : '$actName / Section $_currentSectionNumber',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (chNameTe.isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    chNameTe,
-                    key: const Key('section_detail_chapter_name_te'),
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? AppColors.antiqueGoldLight
-                          : AppColors.legalNavy,
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildIdentityBlock(theme, isDark),
+
+                  // Untranslated Telugu Notice
+                  if (isUntranslatedTelugu) ...[
+                    _buildUntranslatedNotice(theme, isDark),
+                    const SizedBox(height: 20),
+                  ] else if (_currentLanguage == 'te') ...[
+                    // Translated Telugu Notice & Label
+                    _buildTranslationDisclaimerTag(theme, isDark),
+                    const SizedBox(height: 10),
+                    Text(
+                      'TELUGU TEXT / TRANSLATION',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.7,
+                        color: isDark
+                            ? AppColors.antiqueGoldLight
+                            : AppColors.antiqueGold,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 6),
+                  ],
+
+                  if (!isUntranslatedTelugu)
+                    _buildReadingSurface(theme, isDark),
+
+                  // Structured IPC references, New Provision badge, and Keywords
+                  if (_detail != null && _detail!.hasRelatedIpc) ...[
+                    const SizedBox(height: 16),
+                    _buildIpcPanel(isDark, _detail!),
+                  ],
+
+                  const SizedBox(height: 20),
+                  _buildDisclaimer(theme, isDark),
+                  const SizedBox(height: 12),
                 ],
-              ],
+              ),
             ),
           ),
         ],
@@ -788,10 +702,16 @@ $text
         key: const Key('section_nav_buttons'),
         tones: seqTones,
         onPrevious: ready && prev != null
-            ? () => _openSequenceEntry(prev, cur)
+            ? () {
+                _navDirection = -1;
+                _openSequenceEntry(prev, cur);
+              }
             : null,
         onNext: ready && next != null
-            ? () => _openSequenceEntry(next, cur)
+            ? () {
+                _navDirection = 1;
+                _openSequenceEntry(next, cur);
+              }
             : null,
       );
     }
@@ -812,8 +732,18 @@ $text
     return SectionNavButtons(
       key: const Key('section_nav_buttons'),
       tones: tones,
-      onPrevious: canGoPrevious ? () => _navigateToSection(prevSection) : null,
-      onNext: canGoNext ? () => _navigateToSection(nextSection) : null,
+      onPrevious: canGoPrevious
+          ? () {
+              _navDirection = -1;
+              _navigateToSection(prevSection);
+            }
+          : null,
+      onNext: canGoNext
+          ? () {
+              _navDirection = 1;
+              _navigateToSection(nextSection);
+            }
+          : null,
     );
   }
 
@@ -844,12 +774,16 @@ $text
     });
   }
 
+  bool _replacing = false;
+
   void _openSequenceEntry(({String act, dynamic number}) entry, String cur) {
+    if (_replacing) return;
     final act = entry.act.toLowerCase();
     if (act == cur) {
       _fetchSectionData(entry.number);
       return;
     }
+    _replacing = true;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => SectionDetailScreen(
@@ -867,25 +801,22 @@ $text
     );
   }
 
-  String _displayHeading(String h) {
-    final m = RegExp(r'[.\s]*[—–]').firstMatch(h);
-    var t = (m == null ? h : h.substring(0, m.start)).trim();
-    if (t.endsWith('.')) t = t.substring(0, t.length - 1);
-    return t.isEmpty ? h.trim() : t;
-  }
-
   /// Bold first line of the reading surface ("103. Punishment for murder.").
   /// Skipped when the stored text already starts with the section number.
   String? _surfaceTitle() {
     final text = _getDisplayText();
     final num = _currentSectionNumber.toString();
     if (RegExp('^\\s*${RegExp.escape(num)}\\.').hasMatch(text)) return null;
-    final h = _displayHeading(_getDisplayHeading());
+    final h = displaySectionHeading(_getDisplayHeading());
     if (h.isEmpty) return null;
     return '$num. $h.';
   }
 
   Widget _buildLanguagePills(bool isDark) {
+    // Telugu is offered only for laws that have Telugu statutory text.
+    if (!LawMetadata.forAct((widget.act ?? 'bns').toLowerCase()).hasTelugu) {
+      return const SizedBox.shrink();
+    }
     final gold = isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold;
     final line = isDark ? AppColors.darkBorder : AppColors.champagneBorder;
     Widget pill(String code, String label) {
@@ -988,6 +919,7 @@ $text
         ),
       ),
       child: SelectionArea(
+        contextMenuBuilder: (context, state) => const SizedBox.shrink(),
         child: _StatuteText(
           title: _surfaceTitle(),
           text: _getDisplayText(),
@@ -1022,7 +954,9 @@ $text
         : AppColors.lightTextSecondary;
     final gold = isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold;
     final d = _detail;
-    final heading = d == null ? '' : _displayHeading(_getDisplayHeading());
+    final heading = d == null
+        ? ''
+        : displaySectionHeading(_getDisplayHeading());
     final chapter = d?.chapterNumber == null
         ? null
         : 'Chapter ${d!.chapterNumber}'
@@ -1045,14 +979,22 @@ $text
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  'SECTION $_currentSectionNumber',
-                  key: const Key('section_identity_number'),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1,
-                    color: gold,
+                Hero(
+                  tag:
+                      widget.heroTag ??
+                      'section_hero_unused_${widget.act}_$_currentSectionNumber',
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Text(
+                      'SECTION $_currentSectionNumber',
+                      key: const Key('section_identity_number'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
+                        color: gold,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1080,6 +1022,26 @@ $text
           const SizedBox(width: 12),
           _buildLanguagePills(isDark),
         ],
+      ),
+    );
+  }
+
+  double _navDirection = 0;
+
+  /// Keeps the old provision visible (dimmed) while the next one loads, then
+  /// fades and slides the new one in.
+  Widget _wrapContent(Widget content) {
+    return AnimatedOpacity(
+      opacity: _isLoading ? 0.5 : 1.0,
+      duration: const Duration(milliseconds: 200),
+      child: IgnorePointer(
+        ignoring: _isLoading,
+        child: _ContentEntrance(
+          triggerKey:
+              '${identityHashCode(_detail)}|${identityHashCode(_languageSection)}',
+          dx: _navDirection * 0.05,
+          child: content,
+        ),
       ),
     );
   }
@@ -1112,285 +1074,6 @@ $text
       }
     }
     return _detail?.textEn.trim() ?? '';
-  }
-
-  Widget _buildSuppliedTeluguCard(
-    ThemeData theme,
-    bool isDark,
-    BnsSectionDetail detail,
-  ) {
-    return Container(
-      key: const Key('section_telugu_translation_card'),
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColors.darkSurfaceVariant
-            : AppColors.lightSurfaceVariant,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.antiqueGold.withValues(alpha: 0.4)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.translate,
-                size: 16,
-                color: AppColors.antiqueGold,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'TELUGU TEXT / TRANSLATION',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.7,
-                    color: AppColors.antiqueGold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (detail.hasTeluguHeading) ...[
-            const SizedBox(height: 10),
-            Text(
-              detail.headingTe.trim(),
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: isDark ? AppColors.darkTextPrimary : AppColors.legalNavy,
-                height: 1.35,
-              ),
-            ),
-          ],
-          const SizedBox(height: 8),
-          SelectableText(
-            detail.textTe.trim(),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              height: 1.65,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.bodyText,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEnglishStatutoryCard(
-    ThemeData theme,
-    bool isDark,
-    BnsSectionDetail detail,
-  ) {
-    return Container(
-      key: const Key('section_english_statutory_card'),
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColors.darkSurfaceVariant
-            : AppColors.lightSurfaceVariant,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.article_outlined,
-                size: 16,
-                color: isDark
-                    ? AppColors.antiqueGoldLight
-                    : AppColors.legalNavy,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'ENGLISH STATUTORY TEXT',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.7,
-                    color: isDark
-                        ? AppColors.antiqueGoldLight
-                        : AppColors.legalNavy,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (detail.headingEn.trim().isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              detail.headingEn.trim(),
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: isDark ? AppColors.darkTextPrimary : AppColors.legalNavy,
-                height: 1.35,
-              ),
-            ),
-          ],
-          if (detail.textEn.trim().isNotEmpty) ...[
-            const SizedBox(height: 8),
-            SelectableText(
-              detail.textEn.trim(),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                height: 1.65,
-                color: isDark ? AppColors.darkTextPrimary : AppColors.bodyText,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatutoryMetadataSection(
-    ThemeData theme,
-    bool isDark,
-    BnsSectionDetail detail,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (detail.hasRelatedIpc)
-          Container(
-            key: const Key('section_related_ipc_card'),
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-              ),
-            ),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  'Related IPC Sections:',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                  ),
-                ),
-                Text(
-                  detail.formattedIpcReferences,
-                  key: const Key('section_related_ipc_value'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: isDark
-                        ? AppColors.antiqueGoldLight
-                        : AppColors.legalNavy,
-                  ),
-                ),
-              ],
-            ),
-          )
-        else if (detail.isNewProvision)
-          Container(
-            key: const Key('section_new_provision_badge'),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.antiqueGold.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: AppColors.antiqueGold.withValues(alpha: 0.4),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.fiber_new_outlined,
-                  size: 16,
-                  color: AppColors.antiqueGold,
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    'New Provision in BNS (No IPC Equivalent)',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? AppColors.antiqueGoldLight
-                          : AppColors.legalNavy,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        if (false) ...[
-          if (detail.hasRelatedIpc || detail.isNewProvision)
-            const SizedBox(height: 12),
-          Container(
-            key: const Key('section_keywords_section'),
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'KEYWORDS',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: detail.keywords.map((kw) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.darkSurfaceVariant
-                            : AppColors.lightSurfaceVariant,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        kw,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 11.5,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.bodyText,
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
   }
 
   Widget _buildUntranslatedNotice(ThemeData theme, bool isDark) {
@@ -1487,57 +1170,6 @@ $text
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildProvenanceCard(ThemeData theme, bool isDark) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  Icons.verified_outlined,
-                  size: 16,
-                  color: AppColors.antiqueGold,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'STATUTORY PROVENANCE',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                      color: AppColors.antiqueGold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _detail?.source ?? 'India Code — Bharatiya Nyaya Sanhita, 2023',
-              style: theme.textTheme.bodySmall,
-            ),
-            if (_detail?.updatedAt != null &&
-                _detail!.updatedAt!.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                'Database record updated: ${_detail!.updatedAt}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextMuted
-                      : AppColors.lightTextMuted,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ],
-        ),
       ),
     );
   }
@@ -1648,6 +1280,63 @@ class _StatuteText extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: children,
+    );
+  }
+}
+
+/// Fades and slides new provision content in whenever [triggerKey] changes.
+class _ContentEntrance extends StatefulWidget {
+  const _ContentEntrance({
+    required this.triggerKey,
+    required this.dx,
+    required this.child,
+  });
+
+  final String triggerKey;
+  final double dx;
+  final Widget child;
+
+  @override
+  State<_ContentEntrance> createState() => _ContentEntranceState();
+}
+
+class _ContentEntranceState extends State<_ContentEntrance>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(_ContentEntrance old) {
+    super.didUpdateWidget(old);
+    if (old.triggerKey != widget.triggerKey &&
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+    return FadeTransition(
+      opacity: t,
+      child: SlideTransition(
+        position: t.drive(
+          Tween(
+            begin: Offset(widget.dx, widget.dx == 0 ? 0.015 : 0),
+            end: Offset.zero,
+          ),
+        ),
+        child: widget.child,
+      ),
     );
   }
 }

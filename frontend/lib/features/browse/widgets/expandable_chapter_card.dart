@@ -45,8 +45,8 @@ class ExpandableChapterCard extends StatelessWidget {
       borderWidth: 0.9,
       borderColor: isDark
           ? (isExpanded
-              ? AppColors.antiqueGoldLight.withValues(alpha: 0.45)
-              : AppColors.darkBorder)
+                ? AppColors.antiqueGoldLight.withValues(alpha: 0.45)
+                : AppColors.darkBorder)
           : AppColors.subtleOutlineLight,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,7 +62,10 @@ class ExpandableChapterCard extends StatelessWidget {
             splashColor: AppColors.antiqueGold.withValues(alpha: 0.08),
             highlightColor: AppColors.antiqueGold.withValues(alpha: 0.04),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12.5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 13,
+                vertical: 12.5,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -293,16 +296,15 @@ class ExpandableChapterCard extends StatelessWidget {
           'No provisions recorded for this chapter.',
           style: theme.textTheme.bodySmall?.copyWith(
             fontStyle: FontStyle.italic,
-            color: isDark
-                ? AppColors.darkTextMuted
-                : AppColors.lightTextMuted,
+            color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
           ),
         ),
       );
     }
 
     final groups = _partitionSectionsByHeading(sections!);
-    final showGroupHeaders = groups.length > 1 &&
+    final showGroupHeaders =
+        groups.length > 1 &&
         groups.every((group) => group.headingTe.trim().isNotEmpty);
 
     return Container(
@@ -314,7 +316,11 @@ class ExpandableChapterCard extends StatelessWidget {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (int groupIdx = 0; groupIdx < groups.length; groupIdx++) ...[
+                for (
+                  int groupIdx = 0;
+                  groupIdx < groups.length;
+                  groupIdx++
+                ) ...[
                   if (groupIdx > 0) const SizedBox(height: 6),
                   _buildGroupHeader(
                     context,
@@ -428,11 +434,11 @@ class ExpandableChapterCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: group.isPrimary
                   ? (isDark
-                      ? AppColors.antiqueGoldLight
-                      : AppColors.champagneGoldSolid)
+                        ? AppColors.antiqueGoldLight
+                        : AppColors.champagneGoldSolid)
                   : (isDark
-                      ? AppColors.darkTextMuted
-                      : AppColors.lightTextMuted),
+                        ? AppColors.darkTextMuted
+                        : AppColors.lightTextMuted),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -449,8 +455,8 @@ class ExpandableChapterCard extends StatelessWidget {
                 color: group.isPrimary
                     ? (isDark ? AppColors.darkTextPrimary : AppColors.legalNavy)
                     : (isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.bodyText),
+                          ? AppColors.darkTextSecondary
+                          : AppColors.bodyText),
               ).copyWith(fontSize: group.isPrimary ? 14 : 12.8),
             ),
           ),
@@ -488,48 +494,64 @@ class ExpandableChapterCard extends StatelessWidget {
       child: PressableScale(
         onTap: () => onSectionTap(section.sectionNumber),
         builder: (context, pressed) => EditorialCard(
-      key: Key('chapter_${chapter.chapterNumber}_section_${section.sectionNumber}'),
-      margin: const EdgeInsets.only(bottom: 7.5),
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10.5),
-      borderRadius: 10,
-      borderWidth: 0.85,
-      borderColor:
-          isDark ? AppColors.darkBorder : AppColors.subtleOutlineLight,
-      boxShadow: isDark
-          ? const []
-          : const [
-              BoxShadow(
-                color: Color(0x0914243B),
-                blurRadius: 6,
-                offset: Offset(0, 2),
+          key: Key(
+            'chapter_${chapter.chapterNumber}_section_${section.sectionNumber}',
+          ),
+          margin: const EdgeInsets.only(bottom: 7.5),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10.5),
+          borderRadius: 10,
+          borderWidth: 0.85,
+          borderColor: isDark
+              ? AppColors.darkBorder
+              : AppColors.subtleOutlineLight,
+          boxShadow: isDark
+              ? const []
+              : const [
+                  BoxShadow(
+                    color: Color(0x0914243B),
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Hero(
+                tag: 'sec_${section.sectionNumber}',
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: SectionNumberPill(
+                    sectionNumber: section.sectionNumber,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              // English section heading only (never Telugu section heading or keywords)
+              Expanded(
+                child: Text(
+                  displaySectionHeading(section.headingEn),
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.legalNavy,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: isDark
+                    ? AppColors.darkTextMuted
+                    : AppColors.lightTextMuted,
               ),
             ],
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SectionNumberPill(sectionNumber: section.sectionNumber),
-          const SizedBox(width: 12),
-          // English section heading only (never Telugu section heading or keywords)
-          Expanded(
-            child: Text(
-              displaySectionHeading(section.headingEn),
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w500,
-                color: isDark ? AppColors.darkTextPrimary : AppColors.legalNavy,
-                height: 1.35,
-              ),
-            ),
           ),
-          const SizedBox(width: 8),
-          Icon(
-            Icons.chevron_right_rounded,
-            size: 18,
-            color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-          ),
-        ],
+        ),
       ),
-    )),
     );
   }
 }
@@ -560,7 +582,10 @@ class _SectionRowEntrance extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (context, v, child) => Opacity(
         opacity: v,
-        child: Transform.translate(offset: Offset(0, (1 - v) * 6), child: child),
+        child: Transform.translate(
+          offset: Offset(0, (1 - v) * 6),
+          child: child,
+        ),
       ),
       child: child,
     );

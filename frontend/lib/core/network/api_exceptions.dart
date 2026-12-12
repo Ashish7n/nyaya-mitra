@@ -33,6 +33,18 @@ class BadRequestException extends ApiException {
     : super(statusCode: 400);
 }
 
+/// Thrown on HTTP 401 Unauthorized (invalid, expired, or revoked credentials).
+class UnauthorizedException extends ApiException {
+  const UnauthorizedException(super.message, {super.details})
+    : super(statusCode: 401);
+}
+
+/// Thrown on HTTP 403 Forbidden (e.g., suspended or inactive account).
+class ForbiddenException extends ApiException {
+  const ForbiddenException(super.message, {super.details})
+    : super(statusCode: 403);
+}
+
 /// Thrown on HTTP 404 Not Found (e.g., nonexistent BNS section number).
 class NotFoundException extends ApiException {
   const NotFoundException(super.message, {super.details})
@@ -43,6 +55,12 @@ class NotFoundException extends ApiException {
 class ValidationException extends ApiException {
   const ValidationException(super.message, {super.details})
     : super(statusCode: 422);
+}
+
+/// Thrown on HTTP 429 Too Many Requests when rate limiting applies.
+class RateLimitException extends ApiException {
+  const RateLimitException(super.message, {super.details})
+    : super(statusCode: 429);
 }
 
 /// Thrown on HTTP 5xx Server Errors.

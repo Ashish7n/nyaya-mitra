@@ -63,6 +63,9 @@ class User(AccountBase):
     email_verified: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="false"
     )
+    email_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     account_status: Mapped[str] = mapped_column(
         String(30), nullable=False, default="active", server_default="active"
     )
@@ -103,6 +106,12 @@ class User(AccountBase):
     )
     credential: Mapped["UserCredential | None"] = relationship(
         back_populates="user", cascade="all, delete-orphan", uselist=False
+    )
+    email_verification_tokens: Mapped[list["EmailVerificationToken"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    password_reset_tokens: Mapped[list["PasswordResetToken"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
     )
 
     __table_args__ = (
@@ -214,7 +223,7 @@ class UserSession(AccountBase):
 
 
 class UserCredential(AccountBase):
-    """Reserved schema for future email/password (Argon2id) authentication."""
+    """Argon2id local password credentials for email/password authentication."""
 
     __tablename__ = "user_credentials"
 
@@ -241,8 +250,91 @@ class UserCredential(AccountBase):
         onupdate=utcnow,
         server_default=func.now(),
     )
+    password_changed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, server_default=func.now()
+    )
 
     user: Mapped[User] = relationship(back_populates="credential")
+
+
+class EmailVerificationToken(AccountBase):
+    """Single-use SHA-256 hashed tokens for verifying account email ownership."""
+
+    __tablename__ = "email_verification_tokens"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    email: Mapped[str] = mapped_column(String(255), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    consumed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    invalidated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, server_default=func.now()
+    )
+
+    user: Mapped[User] = relationship(back_populates="email_verification_tokens")
+
+    __table_args__ = (
+        CheckConstraint(
+            "expires_at > created_at",
+            name="ck_email_verification_tokens_expiry",
+        ),
+        Index(
+            "ix_email_verification_tokens_user_active",
+            "user_id",
+            "consumed_at",
+            "invalidated_at",
+        ),
+    )
+
+
+class PasswordResetToken(AccountBase):
+    """Single-use SHA-256 hashed tokens for account password recovery."""
+
+    __tablename__ = "password_reset_tokens"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    email: Mapped[str] = mapped_column(String(255), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    consumed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    invalidated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, server_default=func.now()
+    )
+
+    user: Mapped[User] = relationship(back_populates="password_reset_tokens")
+
+    __table_args__ = (
+        CheckConstraint(
+            "expires_at > created_at",
+            name="ck_password_reset_tokens_expiry",
+        ),
+        Index(
+            "ix_password_reset_tokens_user_active",
+            "user_id",
+            "consumed_at",
+            "invalidated_at",
+        ),
+    )
 
 
 class UserPreference(AccountBase):

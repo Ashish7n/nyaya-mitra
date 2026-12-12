@@ -77,19 +77,25 @@ void main() {
       expect(themeController.themeMode, ThemeMode.system);
 
       // Tap Dark Mode
-      await tester.tap(find.byKey(const Key('theme_radio_dark')));
+      final darkOption = find.byKey(const Key('theme_radio_dark'));
+      await tester.ensureVisible(darkOption);
+      await tester.tap(darkOption);
       await tester.pumpAndSettle();
       expect(themeController.themeMode, ThemeMode.dark);
       expect(themeController.isDarkMode, isTrue);
 
       // Tap Light Mode
-      await tester.tap(find.byKey(const Key('theme_radio_light')));
+      final lightOption = find.byKey(const Key('theme_radio_light'));
+      await tester.ensureVisible(lightOption);
+      await tester.tap(lightOption);
       await tester.pumpAndSettle();
       expect(themeController.themeMode, ThemeMode.light);
       expect(themeController.isLightMode, isTrue);
 
       // Tap System Default
-      await tester.tap(find.byKey(const Key('theme_radio_system')));
+      final systemOption = find.byKey(const Key('theme_radio_system'));
+      await tester.ensureVisible(systemOption);
+      await tester.tap(systemOption);
       await tester.pumpAndSettle();
       expect(themeController.themeMode, ThemeMode.system);
     });
@@ -115,13 +121,19 @@ void main() {
       expect(languageController.defaultLanguage, 'en');
 
       // Tap Telugu option
-      await tester.tap(find.byKey(const Key('language_radio_te')));
+      final teOption = find.byKey(const Key('language_radio_te'));
+      await tester.ensureVisible(teOption);
+      await tester.pumpAndSettle();
+      await tester.tap(teOption);
       await tester.pumpAndSettle();
       expect(languageController.defaultLanguage, 'te');
       expect(languageController.isTelugu, isTrue);
 
       // Tap English option
-      await tester.tap(find.byKey(const Key('language_radio_en')));
+      final enOption = find.byKey(const Key('language_radio_en'));
+      await tester.ensureVisible(enOption);
+      await tester.pumpAndSettle();
+      await tester.tap(enOption);
       await tester.pumpAndSettle();
       expect(languageController.defaultLanguage, 'en');
       expect(languageController.isEnglish, isTrue);

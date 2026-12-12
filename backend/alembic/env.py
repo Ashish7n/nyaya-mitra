@@ -7,14 +7,14 @@ from logging.config import fileConfig
 from pathlib import Path
 
 from alembic import context
-from sqlalchemy import create_engine, pool
+from sqlalchemy import create_engine, pool, text
 
 _BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(_BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(_BACKEND_DIR))
 
 from account_models import AccountBase  # noqa: E402
-from pg_database import get_database_url  # noqa: E402
+from pg_database import get_database_url, get_test_pg_schema  # noqa: E402
 
 config = context.config
 
@@ -45,11 +45,18 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
         connect_args={"connect_timeout": 10},
     )
+    target_schema = get_test_pg_schema()
 
     with connectable.connect() as connection:
+        if target_schema:
+            connection.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{target_schema}"'))
+            connection.execute(text(f'SET search_path TO "{target_schema}"'))
+            connection.commit()
+
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
+            version_table_schema=target_schema,
             compare_type=True,
         )
 

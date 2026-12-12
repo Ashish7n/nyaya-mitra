@@ -59,6 +59,21 @@ import 'dart:io' as io;
 ///    or pass `--dart-define=API_BASE_URL=http://<IP>:8000` directly to `flutter run`.
 /// ============================================================================
 class AppConfig {
+  /// Public Google Web OAuth 2.0 Client ID used as `serverClientId` when
+  /// requesting ID tokens for the Nyaya Mitra backend audience.
+  static const String defaultGoogleServerClientId =
+      '912467874318-pjs6rohq6c3t08u8hajke4a9v3lgj42g.apps.googleusercontent.com';
+
+  /// Effective Google Web/Server Client ID from `--dart-define=GOOGLE_SERVER_CLIENT_ID`
+  /// or [defaultGoogleServerClientId]. Public identifier only (no client secret).
+  static String get googleServerClientId {
+    const raw = String.fromEnvironment(
+      'GOOGLE_SERVER_CLIENT_ID',
+      defaultValue: defaultGoogleServerClientId,
+    );
+    return raw.trim();
+  }
+
   final String baseUrl;
   final Duration timeout;
 

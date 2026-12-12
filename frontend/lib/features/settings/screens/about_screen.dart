@@ -28,27 +28,33 @@ class AboutScreen extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. Identity & Version Card
-            _buildIdentityCard(theme, isDark),
-            const SizedBox(height: 16),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 1. Identity & Version Card
+                _buildIdentityCard(theme, isDark),
+                const SizedBox(height: 16),
 
-            // 2. Statutory Source Attribution Card
-            _buildSourceCard(theme, isDark),
-            const SizedBox(height: 16),
+                // 2. Statutory Source Attribution Card
+                _buildSourceCard(theme, isDark),
+                const SizedBox(height: 16),
 
-            // 3. Translation Notice & Limitation Card
-            _buildTranslationNoticeCard(theme, isDark),
-            const SizedBox(height: 16),
+                // 3. Translation Notice & Limitation Card
+                _buildTranslationNoticeCard(theme, isDark),
+                const SizedBox(height: 16),
 
-            // 4. Legal Information Disclaimer Card
-            _buildDisclaimerCard(theme, isDark),
-            const SizedBox(height: 24),
-          ],
+                // 4. Legal Information Disclaimer Card
+                _buildDisclaimerCard(theme, isDark),
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
         ),
       ),
     );
