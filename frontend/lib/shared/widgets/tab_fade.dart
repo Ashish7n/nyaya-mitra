@@ -21,6 +21,10 @@ class _TabFadeState extends State<TabFade> with SingleTickerProviderStateMixin {
   late final Animation<double> _opacity = _c.drive(
     Tween(begin: 0.35, end: 1.0).chain(CurveTween(curve: AppMotion.enter)),
   );
+  late final Animation<Offset> _slide = _c.drive(
+    Tween(begin: const Offset(0, 0.015), end: Offset.zero)
+        .chain(CurveTween(curve: AppMotion.enter)),
+  );
 
   @override
   void didUpdateWidget(TabFade old) {
@@ -38,5 +42,8 @@ class _TabFadeState extends State<TabFade> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) =>
-      FadeTransition(opacity: _opacity, child: widget.child);
+      FadeTransition(
+        opacity: _opacity,
+        child: SlideTransition(position: _slide, child: widget.child),
+      );
 }

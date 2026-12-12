@@ -1,3 +1,6 @@
+import '../../../core/theme/app_motion.dart';
+import '../../../core/utils/section_heading.dart';
+import '../../../shared/widgets/pressable_scale.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -481,7 +484,10 @@ class ExpandableChapterCard extends StatelessWidget {
     BnsSectionSummary section,
     bool isDark,
   ) {
-    return EditorialCard(
+    return _SectionRowEntrance(
+      child: PressableScale(
+        onTap: () => onSectionTap(section.sectionNumber),
+        builder: (context, pressed) => EditorialCard(
       key: Key('chapter_${chapter.chapterNumber}_section_${section.sectionNumber}'),
       margin: const EdgeInsets.only(bottom: 7.5),
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10.5),
@@ -498,7 +504,6 @@ class ExpandableChapterCard extends StatelessWidget {
                 offset: Offset(0, 2),
               ),
             ],
-      onTap: () => onSectionTap(section.sectionNumber),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -507,7 +512,7 @@ class ExpandableChapterCard extends StatelessWidget {
           // English section heading only (never Telugu section heading or keywords)
           Expanded(
             child: Text(
-              section.headingEn,
+              displaySectionHeading(section.headingEn),
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w500,
@@ -524,6 +529,7 @@ class ExpandableChapterCard extends StatelessWidget {
           ),
         ],
       ),
+    )),
     );
   }
 }
@@ -538,4 +544,25 @@ class _ChapterSectionGroup {
     required this.isPrimary,
     required this.sections,
   });
+}
+
+/// Section rows ease in when a chapter is expanded.
+class _SectionRowEntrance extends StatelessWidget {
+  const _SectionRowEntrance({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = AppMotion.reduced(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: reduced ? 1 : 0, end: 1),
+      duration: reduced ? Duration.zero : const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      builder: (context, v, child) => Opacity(
+        opacity: v,
+        child: Transform.translate(offset: Offset(0, (1 - v) * 6), child: child),
+      ),
+      child: child,
+    );
+  }
 }

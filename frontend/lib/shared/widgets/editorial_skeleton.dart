@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import 'dart:async';
+
 import '../../core/theme/app_motion.dart';
 import 'book_loader.dart';
 import 'editorial_card.dart';
@@ -30,8 +32,8 @@ class EditorialSkeletonList extends StatelessWidget {
     final skeleton = Padding(
       padding: padding,
       child: Column(
-        children: List.generate(itemCount, (index) {
-          return EditorialCard(
+        children: _withLoader(isDark, List.generate(itemCount, (index) {
+          return _StaggerIn(index: index, child: EditorialCard(
             margin: const EdgeInsets.only(bottom: 10),
             padding: compact
                 ? const EdgeInsets.all(14)
@@ -85,42 +87,34 @@ class EditorialSkeletonList extends StatelessWidget {
                 ),
               ],
             ),
-          );
-        }),
+          ));
+        })),
       ),
     );
 
-    final pulsing = _Pulse(child: skeleton);
-    if (!showBook) return pulsing;
-    // The book sits over the placeholders, so it never shifts the layout.
-    return Stack(
-      children: [
-        pulsing,
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 24,
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-              decoration: BoxDecoration(
-                color: AppColors.lightSurface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.champagneBorder),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x2214243B),
-                    blurRadius: 14,
-                    offset: Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: const BookLoader(),
+    return _Pulse(child: skeleton);
+  }
+
+  /// Puts the book loader right after the second row (near Chapter 1 or 2).
+  List<Widget> _withLoader(bool isDark, List<Widget> rows) {
+    if (!showBook || rows.length < 2) return rows;
+    final chip = Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isDark ? AppColors.darkBorder : AppColors.champagneBorder,
             ),
           ),
+          child: const BookLoader(),
         ),
-      ],
+      ),
     );
+    return [...rows.take(2), chip, ...rows.skip(2)];
   }
 }
 
@@ -161,4 +155,116 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) =>
       FadeTransition(opacity: _opacity, child: widget.child);
+}
+
+/// Rows fade in top to bottom (about 70 ms apart, at most five steps).
+class _StaggerIn extends StatefulWidget {
+  const _StaggerIn({required this.index, required this.child});
+  final int index;
+  final Widget child;
+
+  @override
+  State<_StaggerIn> createState() => _StaggerInState();
+}
+
+class _StaggerInState extends State<_StaggerIn>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  );
+  Timer? _timer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c.isAnimating || _c.isCompleted || _timer != null) return;
+    if (AppMotion.reduced(context)) {
+      _c.value = 1;
+    } else {
+      final step = widget.index > 5 ? 5 : widget.index;
+      _timer = Timer(Duration(milliseconds: step * 70), () {
+        if (mounted) _c.forward();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: _c, child: widget.child);
+}
+
+/// Placeholder shaped like the law information card.
+class LawCardSkeleton extends StatelessWidget {
+  const LawCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bar = (isDark ? AppColors.darkBorder : AppColors.champagneBorder)
+        .withValues(alpha: 0.55);
+    Widget b(double w, double h) => Container(
+          width: w,
+          height: h,
+          margin: const EdgeInsets.only(bottom: 14),
+          decoration: BoxDecoration(
+            color: bar,
+            borderRadius: BorderRadius.circular(6),
+          ),
+        );
+    return _Pulse(
+      child: Container(
+        height: 470,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 12),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceVariant,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            b(120, 40),
+            b(double.infinity, 22),
+            b(220, 14),
+            const SizedBox(height: 24),
+            Row(children: [b(70, 36), const SizedBox(width: 60), b(70, 36)]),
+            const SizedBox(height: 22),
+            b(90, 12),
+            b(200, 16),
+            const SizedBox(height: 16),
+            b(90, 12),
+            b(120, 16),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Placeholder shaped like the search field.
+class SearchFieldSkeleton extends StatelessWidget {
+  const SearchFieldSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return _Pulse(
+      child: Container(
+        height: 44,
+        margin: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceVariant,
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+    );
+  }
 }

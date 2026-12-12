@@ -1,3 +1,4 @@
+import '../shared/widgets/sliding_nav_bar.dart';
 import '../shared/widgets/tab_active.dart';
 import '../shared/widgets/tab_fade.dart';
 import 'package:flutter/material.dart';
@@ -197,34 +198,18 @@ class _MainNavigationState extends State<MainNavigation> {
             ),
           ],
         ),
-        child: NavigationBar(
+        child: SlidingNavBar(
           selectedIndex: _currentIndex,
-          onDestinationSelected: _onDestinationSelected,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'Home',
-              tooltip: 'Home dashboard',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.menu_book_outlined),
-              selectedIcon: Icon(Icons.menu_book_rounded),
-              label: 'Explore',
-              tooltip: 'Explore BNS, BNSS, and BSA laws',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.bookmark_outline_rounded),
-              selectedIcon: Icon(Icons.bookmark_rounded),
-              label: 'Bookmarks',
-              tooltip: 'Bookmarked provisions',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_outlined),
-              selectedIcon: Icon(Icons.settings_rounded),
-              label: 'Settings',
-              tooltip: 'Settings and preferences',
-            ),
+          onSelected: _onDestinationSelected,
+          items: const [
+            SlidingNavItem(Icons.home_outlined, Icons.home_rounded, 'Home',
+                'Home dashboard'),
+            SlidingNavItem(Icons.menu_book_outlined, Icons.menu_book_rounded,
+                'Explore', 'Explore BNS, BNSS, and BSA laws'),
+            SlidingNavItem(Icons.bookmark_outline_rounded,
+                Icons.bookmark_rounded, 'Bookmarks', 'Bookmarked provisions'),
+            SlidingNavItem(Icons.settings_outlined, Icons.settings_rounded,
+                'Settings', 'Settings and preferences'),
           ],
         ),
       ),

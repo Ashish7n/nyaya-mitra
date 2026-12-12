@@ -139,10 +139,11 @@ class _SavedScreenState extends State<SavedScreen> {
     int n(dynamic v) => int.tryParse(v.toString()) ?? 0;
     final out = <({String act, dynamic number})>[];
     for (final act in const ['bns', 'bnss', 'bsa']) {
-      final items = _bookmarkController.bookmarks
-          .where((b) => b.actCode.trim().toLowerCase() == act)
-          .toList()
-        ..sort((a, b) => n(a.sectionNumber).compareTo(n(b.sectionNumber)));
+      final items =
+          _bookmarkController.bookmarks
+              .where((b) => b.actCode.trim().toLowerCase() == act)
+              .toList()
+            ..sort((a, b) => n(a.sectionNumber).compareTo(n(b.sectionNumber)));
       for (final b in items) {
         out.add((act: act, number: b.sectionNumber));
       }
@@ -202,24 +203,17 @@ class _SavedScreenState extends State<SavedScreen> {
               : AppColors.lightBackground,
           body: SafeArea(
             bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildHeroHeader(context, theme, isDark, totalCount),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 760),
-                      child: _buildBody(
-                        context: context,
-                        theme: theme,
-                        isDark: isDark,
-                        grouped: grouped,
-                        totalCount: totalCount,
-                      ),
-                    ),
-                  ),
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: _buildHeroHeader(context, theme, isDark, totalCount),
+                ),
+                ..._buildBodySlivers(
+                  context: context,
+                  theme: theme,
+                  isDark: isDark,
+                  grouped: grouped,
+                  totalCount: totalCount,
                 ),
               ],
             ),
@@ -238,203 +232,158 @@ class _SavedScreenState extends State<SavedScreen> {
     final semanticCount =
         '$totalCount ${totalCount == 1 ? "provision" : "provisions"} saved';
 
-    return Stack(
-      children: [
-        // Matching atmospheric warm dawn/sky wash (airy slate-blue sky tint melting into ivory paper)
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: isDark
-                    ? const [Color(0xFF1A2B45), AppColors.darkBackground]
-                    : const [
-                        Color(0xFFE3E0DD),
-                        AppColors.editorialCream,
-                        AppColors.lightBackground,
-                      ],
-              ),
-            ),
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
           ),
         ),
-        Positioned.fill(
-          child: Opacity(
-            opacity: isDark ? 0.12 : 0.34,
-            child: Image.asset(
-              'assets/images/indian_parliament.jpg',
-              fit: BoxFit.cover,
-              alignment: const Alignment(-0.4, -0.7),
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0.0, 0.58, 1.0],
-                colors: isDark
-                    ? [
-                        AppColors.darkSurface.withValues(alpha: 0.72),
-                        AppColors.darkSurface.withValues(alpha: 0.88),
-                        AppColors.darkBackground,
-                      ]
-                    : [
-                        AppColors.ivory.withValues(alpha: 0.42),
-                        AppColors.editorialCream.withValues(alpha: 0.68),
-                        AppColors.lightBackground,
-                      ],
-              ),
-            ),
-          ),
-        ),
-        Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Top Identity Bar: Golden Scales + "Nyaya Mitra" + Bookmark Emblem
-                  Row(
-                    children: [
-                      ShaderMask(
-                        shaderCallback: (bounds) =>
-                            AppColors.richGoldGradient.createShader(bounds),
-                        child: const Icon(
-                          Icons.balance_rounded,
-                          size: 24,
-                          color: Colors.white,
-                        ),
+      ),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Top Identity Bar: Golden Scales + "Nyaya Mitra" + Bookmark Emblem
+                Row(
+                  children: [
+                    ShaderMask(
+                      shaderCallback: (bounds) =>
+                          AppColors.richGoldGradient.createShader(bounds),
+                      child: const Icon(
+                        Icons.balance_rounded,
+                        size: 24,
+                        color: Colors.white,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Nyaya Mitra',
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.brandTitle(
-                            context,
-                            color: isDark
-                                ? AppColors.darkTextPrimary
-                                : AppColors.legalNavy,
-                          ),
-                        ),
-                      ),
-                      Icon(
-                        Icons.bookmark_outline_rounded,
-                        size: 22,
-                        color: isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.legalNavy,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-
-                  // Editorial Title Row + Compact Dynamic Count Badge
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        'My Bookmarks',
-                        style: AppTypography.editorialTitle(
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Nyaya Mitra',
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.brandTitle(
                           context,
                           color: isDark
                               ? AppColors.darkTextPrimary
                               : AppColors.legalNavy,
                         ),
                       ),
-                      Semantics(
-                        label: semanticCount,
-                        child: Container(
-                          key: const Key('saved_count_label'),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
+                    ),
+                    Icon(
+                      Icons.bookmark_outline_rounded,
+                      size: 22,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.legalNavy,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+
+                // Editorial Title Row + Compact Dynamic Count Badge
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      'My Bookmarks',
+                      style: AppTypography.editorialTitle(
+                        context,
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.legalNavy,
+                      ),
+                    ),
+                    Semantics(
+                      label: semanticCount,
+                      child: Container(
+                        key: const Key('saved_count_label'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.champagneTintDark
+                              : AppColors.lightSurface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
                             color: isDark
-                                ? AppColors.champagneTintDark
-                                : AppColors.lightSurface,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: isDark
-                                  ? AppColors.darkBorder
-                                  : AppColors.champagneBorder,
-                              width: 0.85,
-                            ),
-                            boxShadow: isDark
-                                ? const []
-                                : const [
-                                    BoxShadow(
-                                      color: Color(0x0D14243B),
-                                      blurRadius: 6,
-                                      offset: Offset(0, 2),
-                                    ),
-                                  ],
+                                ? AppColors.darkBorder
+                                : AppColors.champagneBorder,
+                            width: 0.85,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.bookmark_outline_rounded,
-                                size: 14,
+                          boxShadow: isDark
+                              ? const []
+                              : const [
+                                  BoxShadow(
+                                    color: Color(0x0D14243B),
+                                    blurRadius: 6,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.bookmark_outline_rounded,
+                              size: 14,
+                              color: isDark
+                                  ? AppColors.antiqueGoldLight
+                                  : AppColors.legalNavy,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              '$totalCount',
+                              style: TextStyle(
+                                fontFamily: AppTypography.bodySerifFamily,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                                 color: isDark
                                     ? AppColors.antiqueGoldLight
                                     : AppColors.legalNavy,
+                                fontFamilyFallback:
+                                    AppTypography.editorialSerifFallbacks,
                               ),
-                              const SizedBox(width: 5),
-                              Text(
-                                '$totalCount',
-                                style: TextStyle(
-                                  fontFamily: AppTypography.bodySerifFamily,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                  color: isDark
-                                      ? AppColors.antiqueGoldLight
-                                      : AppColors.legalNavy,
-                                  fontFamilyFallback:
-                                      AppTypography.editorialSerifFallbacks,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Your saved legal provisions',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w500,
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.lightTextSecondary,
                     ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Your saved legal provisions',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 
-  Widget _buildBody({
+  List<Widget> _buildBodySlivers({
     required BuildContext context,
     required ThemeData theme,
     required bool isDark,
@@ -442,45 +391,92 @@ class _SavedScreenState extends State<SavedScreen> {
     required int totalCount,
   }) {
     if (_bookmarkController.isLoading && !_bookmarkController.isInitialized) {
-      return const DelayedAppear(
-        delay: Duration(milliseconds: 300),
-        child: SingleChildScrollView(
-          padding: EdgeInsets.only(top: 10, bottom: 24),
-          child: EditorialSkeletonList(itemCount: 4, compact: true, showBook: true),
+      return [
+        SliverToBoxAdapter(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: const DelayedAppear(
+                delay: Duration(milliseconds: 300),
+                child: Padding(
+                  padding: EdgeInsets.only(top: 10, bottom: 24),
+                  child: EditorialSkeletonList(
+                    itemCount: 4,
+                    compact: true,
+                    showBook: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
-      );
+      ];
     }
 
     if (_bookmarkController.errorMessage != null && totalCount == 0) {
-      return ErrorView(
-        title: 'Unable to Load Bookmarks',
-        message: 'Could not read saved legal provisions from local storage.',
-        onRetry: _bookmarkController.initialize,
-      );
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Align(
+            alignment: Alignment.center,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: ErrorView(
+                title: 'Unable to Load Bookmarks',
+                message:
+                    'Could not read saved legal provisions from local storage.',
+                onRetry: _bookmarkController.initialize,
+              ),
+            ),
+          ),
+        ),
+      ];
     }
 
     // Empty state shown ONLY when all bookmarks are empty
     if (totalCount == 0 || grouped.isEmpty) {
-      return _buildPremiumEmptyState(context, theme, isDark);
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Align(
+            alignment: Alignment.center,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: _buildPremiumEmptyState(context, theme, isDark),
+            ),
+          ),
+        ),
+      ];
     }
 
     final entries = grouped.entries.toList(growable: false);
 
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-      itemCount: entries.length,
-      itemBuilder: (context, groupIndex) {
-        final entry = entries[groupIndex];
-        return _buildLawGroup(
-          context: context,
-          theme: theme,
-          isDark: isDark,
-          actCode: entry.key,
-          items: entry.value,
-          isLastGroup: groupIndex == entries.length - 1,
-        );
-      },
-    );
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+        sliver: SliverList.builder(
+          itemCount: entries.length,
+          itemBuilder: (context, groupIndex) {
+            final entry = entries[groupIndex];
+            return Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: _buildLawGroup(
+                  context: context,
+                  theme: theme,
+                  isDark: isDark,
+                  actCode: entry.key,
+                  items: entry.value,
+                  isLastGroup: groupIndex == entries.length - 1,
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ];
   }
 
   Widget _buildLawGroup({
@@ -550,8 +546,7 @@ class _SavedScreenState extends State<SavedScreen> {
                         const SizedBox(width: 10),
                         Flexible(
                           child: Text(
-                            LawMetadata.forAct(actCode)
-                                .officialTitle
+                            LawMetadata.forAct(actCode).officialTitle
                                 .replaceFirst('Bharatiya ', '')
                                 .split(',')
                                 .first,
@@ -740,8 +735,8 @@ class _SavedScreenState extends State<SavedScreen> {
   ) {
     final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
     return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(32, 12, 32, 40),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(32, 20, 32, 40),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -758,8 +753,10 @@ class _SavedScreenState extends State<SavedScreen> {
             Text(
               'No bookmarks yet!',
               textAlign: TextAlign.center,
-              style: AppTypography.legislationHeadline(context, color: ink)
-                  .copyWith(fontSize: 24, fontWeight: FontWeight.w900),
+              style: AppTypography.legislationHeadline(
+                context,
+                color: ink,
+              ).copyWith(fontSize: 24, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 8),
             Text(
@@ -817,8 +814,8 @@ class _OpenBookPainter extends CustomPainter {
     final sx = size.width / 150;
     final sy = size.height / 100;
     Path scale(Path p) => p.transform(
-          (Matrix4.identity()..scaleByDouble(sx, sy, 1.0, 1.0)).storage,
-        );
+      (Matrix4.identity()..scaleByDouble(sx, sy, 1.0, 1.0)).storage,
+    );
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5

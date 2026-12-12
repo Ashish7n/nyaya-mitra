@@ -67,11 +67,13 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final (bg, fg, border) = switch (tone) {
+      // Light mode: cream normally, dark on a crossing.
+      // Dark mode is inverted: dark normally, light on a crossing.
       NavTone.normal => isDark
-          ? (AppColors.champagneTintDark, AppColors.darkTextPrimary, AppColors.darkBorder)
+          ? (AppColors.darkSurface, AppColors.darkTextPrimary, AppColors.darkBorder)
           : (AppColors.champagneTint, AppColors.legalNavy, AppColors.champagneBorder),
       NavTone.dark => isDark
-          ? (AppColors.darkBackground, AppColors.darkTextPrimary, AppColors.darkBorder)
+          ? (AppColors.champagneTint, AppColors.legalNavy, AppColors.champagneBorder)
           : (AppColors.legalNavyDeep, AppColors.ivory, AppColors.legalNavyDeep),
       NavTone.disabled => (_disabledRed, AppColors.white, _disabledRed),
     };
@@ -91,41 +93,37 @@ class _Pill extends StatelessWidget {
             borderRadius: BorderRadius.circular(26),
             border: Border.all(color: border),
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (!forward) _arrow(Icons.arrow_back_rounded, fg, pressed, -4),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (!forward) _arrow('\u2190', fg, pressed, -4),
+              Text(label,
+                  style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: fg,
-                    ),
-                  ),
-                ),
-                if (forward) _arrow(Icons.arrow_forward_rounded, fg, pressed, 4),
-              ],
-            ),
+                      color: fg)),
+              if (forward) _arrow('\u2192', fg, pressed, 4),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _arrow(IconData icon, Color c, bool pressed, double dx) =>
+  Widget _arrow(String glyph, Color c, bool pressed, double dx) =>
       AnimatedSlide(
         duration: AppMotion.press,
         offset: Offset(pressed ? dx / 18 : 0, 0),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Icon(icon, size: 18, color: c),
+          child: Text(glyph,
+              style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 18,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700,
+                  color: c)),
         ),
       );
 }

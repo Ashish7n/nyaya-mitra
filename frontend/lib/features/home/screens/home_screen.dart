@@ -203,20 +203,22 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            const PageHeader(
-              title: 'Home',
-              subtitle: 'Indian criminal law, clearly explained.',
-            ),
-            Expanded(
-              child: ListenableBuilder(
-                listenable: Listenable.merge([
-                  _bookmarkController,
-                  _historyController,
-                ]),
-                builder: (context, _) {
-                  return SingleChildScrollView(
+        child: ListenableBuilder(
+          listenable: Listenable.merge([
+            _bookmarkController,
+            _historyController,
+          ]),
+          builder: (context, _) {
+            return SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const PageHeader(
+                    title: 'Home',
+                    subtitle: 'Indian criminal law, clearly explained.',
+                    backdrop: false,
+                  ),
+                  Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,11 +283,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ],
                     ),
-                  );
-                },
+                  ),
+                ],
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );

@@ -80,7 +80,12 @@ class HomeLawCard extends StatelessWidget {
               AnimatedPadding(
                 duration: const Duration(milliseconds: 120),
                 padding: EdgeInsets.only(left: pressed ? 10 : 6),
-                child: Icon(Icons.arrow_forward_rounded, size: 14, color: accent),
+                child: Text('\u2192',
+                    style: TextStyle(
+                        fontFamily: font,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: accent)),
               ),
             ]),
           ],
