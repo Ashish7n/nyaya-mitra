@@ -1,7 +1,10 @@
+import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exceptions.dart';
 import '../../bookmarks/models/bookmarked_section.dart';
 import '../models/bns_section.dart';
 import '../models/chapter.dart';
+import 'offline_legal_data_source.dart';
 
 /// Enforces law isolation, deduplication, and ranked Priority 1 (exact section) ->
 /// Priority 2 (numeric suffix ascending) -> Priority 3 (text/chapter/keyword match)
@@ -59,18 +62,65 @@ List<BnsSectionSummary> rankAndFilterSections(
   ]);
 }
 
-/// Repository isolating all FastAPI legal section network calls from the UI layer.
-/// Supports multi-act legislation querying and alphanumeric section identifiers.
+/// Repository isolating all statutory data calls from the UI layer.
+///
+/// Serves the live FastAPI backend when configured and reachable, and falls back
+/// seamlessly to the bundled offline dataset when no backend URL is configured
+/// or when the backend is unavailable.
 class SectionRepository {
-  final ApiClient _apiClient;
+  final ApiClient? _apiClient;
+  final OfflineLegalDataSource _offlineDataSource;
+  final bool _enableOfflineFallback;
   final String act;
 
-  SectionRepository({ApiClient? apiClient, this.act = 'bns'})
-    : _apiClient = apiClient ?? ApiClient();
+  SectionRepository({
+    ApiClient? apiClient,
+    OfflineLegalDataSource? offlineDataSource,
+    bool? enableOfflineFallback,
+    this.act = 'bns',
+  }) : _apiClient = apiClient ?? _createConfiguredClient(),
+       _offlineDataSource =
+           offlineDataSource ?? OfflineLegalDataSource.instance,
+       _enableOfflineFallback = enableOfflineFallback ?? (apiClient == null);
+
+  static ApiClient? _createConfiguredClient() {
+    final config = AppConfig.tryFromEnvironment();
+    if (config == null) return null;
+    return ApiClient(config: config);
+  }
+
+  /// True when operating purely against the bundled offline dataset with no remote URL.
+  bool get isOfflineOnly => _apiClient == null;
 
   /// Returns a new [SectionRepository] scoped to the specified legislation act.
-  SectionRepository withAct(String newAct) =>
-      SectionRepository(apiClient: _apiClient, act: newAct);
+  SectionRepository withAct(String newAct) => SectionRepository(
+    apiClient: _apiClient,
+    offlineDataSource: _offlineDataSource,
+    enableOfflineFallback: _enableOfflineFallback,
+    act: newAct,
+  );
+
+  Future<T> _runWithFallback<T>({
+    required Future<T> Function(ApiClient client) remoteCall,
+    required Future<T> Function() offlineCall,
+  }) async {
+    final client = _apiClient;
+    if (client == null) {
+      return offlineCall();
+    }
+    try {
+      return await remoteCall(client);
+    } on NetworkException {
+      if (!_enableOfflineFallback) rethrow;
+      return offlineCall();
+    } on ApiTimeoutException {
+      if (!_enableOfflineFallback) rethrow;
+      return offlineCall();
+    } on ServerException {
+      if (!_enableOfflineFallback) rethrow;
+      return offlineCall();
+    }
+  }
 
   /// Fetches a paginated list of statutory sections with optional search query.
   /// Server enforces: `page >= 1`, `1 <= pageSize <= 100`.
@@ -133,11 +183,20 @@ class SectionRepository {
       queryParams['act'] = act.trim();
     }
 
-    return _apiClient.get<PaginatedSectionsResponse>(
-      '/sections/',
-      queryParameters: queryParams,
-      fromJson: (json) =>
-          PaginatedSectionsResponse.fromJson(json as Map<String, dynamic>),
+    return _runWithFallback<PaginatedSectionsResponse>(
+      remoteCall: (client) => client.get<PaginatedSectionsResponse>(
+        '/sections/',
+        queryParameters: queryParams,
+        fromJson: (json) =>
+            PaginatedSectionsResponse.fromJson(json as Map<String, dynamic>),
+      ),
+      offlineCall: () => _offlineDataSource.getSections(
+        act: act,
+        page: page,
+        pageSize: pageSize,
+        search: search,
+        includeSuffix: includeSuffix,
+      ),
     );
   }
 
@@ -168,11 +227,15 @@ class SectionRepository {
       queryParams['act'] = act.trim();
     }
 
-    return _apiClient.get<BnsSectionDetail>(
-      '/sections/$secStr',
-      queryParameters: queryParams.isNotEmpty ? queryParams : null,
-      fromJson: (json) =>
-          BnsSectionDetail.fromJson(json as Map<String, dynamic>),
+    return _runWithFallback<BnsSectionDetail>(
+      remoteCall: (client) => client.get<BnsSectionDetail>(
+        '/sections/$secStr',
+        queryParameters: queryParams.isNotEmpty ? queryParams : null,
+        fromJson: (json) =>
+            BnsSectionDetail.fromJson(json as Map<String, dynamic>),
+      ),
+      offlineCall: () =>
+          _offlineDataSource.getSectionDetail(sectionNumber, act),
     );
   }
 
@@ -215,11 +278,15 @@ class SectionRepository {
       queryParams['act'] = act.trim();
     }
 
-    return _apiClient.get<BnsLanguageSection>(
-      '/sections/$secStr/language/$lang',
-      queryParameters: queryParams.isNotEmpty ? queryParams : null,
-      fromJson: (json) =>
-          BnsLanguageSection.fromJson(json as Map<String, dynamic>),
+    return _runWithFallback<BnsLanguageSection>(
+      remoteCall: (client) => client.get<BnsLanguageSection>(
+        '/sections/$secStr/language/$lang',
+        queryParameters: queryParams.isNotEmpty ? queryParams : null,
+        fromJson: (json) =>
+            BnsLanguageSection.fromJson(json as Map<String, dynamic>),
+      ),
+      offlineCall: () =>
+          _offlineDataSource.getSectionByLanguage(sectionNumber, lang, act),
     );
   }
 
@@ -230,11 +297,14 @@ class SectionRepository {
       queryParams['act'] = act.trim();
     }
 
-    return _apiClient.get<TranslationProgress>(
-      '/sections/translation/progress',
-      queryParameters: queryParams.isNotEmpty ? queryParams : null,
-      fromJson: (json) =>
-          TranslationProgress.fromJson(json as Map<String, dynamic>),
+    return _runWithFallback<TranslationProgress>(
+      remoteCall: (client) => client.get<TranslationProgress>(
+        '/sections/translation/progress',
+        queryParameters: queryParams.isNotEmpty ? queryParams : null,
+        fromJson: (json) =>
+            TranslationProgress.fromJson(json as Map<String, dynamic>),
+      ),
+      offlineCall: () => _offlineDataSource.getTranslationProgress(act),
     );
   }
 
@@ -245,13 +315,18 @@ class SectionRepository {
         : act.trim().toLowerCase();
     final queryParams = <String, dynamic>{'act': effectiveAct};
 
-    final response = await _apiClient.get<ChaptersListResponse>(
-      '/chapters/',
-      queryParameters: queryParams,
-      fromJson: (json) =>
-          ChaptersListResponse.fromJson(json as Map<String, dynamic>),
+    return _runWithFallback<List<ChapterSummary>>(
+      remoteCall: (client) async {
+        final response = await client.get<ChaptersListResponse>(
+          '/chapters/',
+          queryParameters: queryParams,
+          fromJson: (json) =>
+              ChaptersListResponse.fromJson(json as Map<String, dynamic>),
+        );
+        return response.chapters;
+      },
+      offlineCall: () => _offlineDataSource.getChapters(effectiveAct),
     );
-    return response.chapters;
   }
 
   /// Retrieves metadata and contained sections for a specific chapter in the target statute.
@@ -265,10 +340,15 @@ class SectionRepository {
     final cStr = chapterNumber.toString().trim();
     final queryParams = <String, dynamic>{'act': effectiveAct};
 
-    return _apiClient.get<ChapterDetail>(
-      '/chapters/$cStr',
-      queryParameters: queryParams,
-      fromJson: (json) => ChapterDetail.fromJson(json as Map<String, dynamic>),
+    return _runWithFallback<ChapterDetail>(
+      remoteCall: (client) => client.get<ChapterDetail>(
+        '/chapters/$cStr',
+        queryParameters: queryParams,
+        fromJson: (json) =>
+            ChapterDetail.fromJson(json as Map<String, dynamic>),
+      ),
+      offlineCall: () =>
+          _offlineDataSource.getChapterDetail(chapterNumber, effectiveAct),
     );
   }
 

@@ -67,6 +67,28 @@ class AppConfig {
     this.timeout = const Duration(seconds: 10),
   });
 
+  /// True when an explicit `API_BASE_URL` compile-time value was provided.
+  static bool get hasConfiguredEnvUrl =>
+      const String.fromEnvironment('API_BASE_URL').trim().isNotEmpty;
+
+  /// Optional environment configuration that returns `null` when no API URL
+  /// was configured, letting offline-capable repositories use bundled assets
+  /// without triggering production URL errors.
+  static AppConfig? tryFromEnvironment({
+    String? overrideBaseUrl,
+    Duration timeout = const Duration(seconds: 10),
+  }) {
+    final hasOverride =
+        overrideBaseUrl != null && overrideBaseUrl.trim().isNotEmpty;
+    if (!hasOverride && !hasConfiguredEnvUrl) {
+      return null;
+    }
+    return AppConfig.fromEnvironment(
+      overrideBaseUrl: overrideBaseUrl,
+      timeout: timeout,
+    );
+  }
+
   /// Primary environment-aware entry point for Nyaya Mitra.
   ///
   /// In release mode (`kReleaseMode`), delegates to [AppConfig.production] to

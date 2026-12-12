@@ -40,3 +40,12 @@ frontend/android/.gradle/
 .DS_Store
 Thumbs.db
 nyaya_mitra_translation_master_prompt.md
+
+# Release binaries & signing credentials
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+key.properties
+apks/

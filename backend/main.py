@@ -1,14 +1,22 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Nyaya Mitra API")
 
-# Allow requests from local development origins (Flutter web runs on localhost/192.168.29.180)
+_raw_origins = os.getenv("ALLOWED_ORIGINS", "").strip()
+_allowed_origins = (
+    [origin.strip() for origin in _raw_origins.split(",") if origin.strip()]
+    if _raw_origins
+    else ["*"]
+)
+_has_explicit_origins = bool(_raw_origins) and "*" not in _allowed_origins
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=_allowed_origins,
+    allow_credentials=_has_explicit_origins,
+    allow_methods=["GET", "HEAD", "OPTIONS"],
     allow_headers=["*"],
 )
 
