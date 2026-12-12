@@ -47,5 +47,8 @@ nyaya_mitra_translation_master_prompt.md
 *.jks
 *.keystore
 *.p12
+*.pem
+*.key
+backend/keys/
 key.properties
 apks/

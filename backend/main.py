@@ -16,15 +16,17 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=_allowed_origins,
     allow_credentials=_has_explicit_origins,
-    allow_methods=["GET", "HEAD", "OPTIONS"],
-    allow_headers=["*"],
+    allow_methods=["GET", "HEAD", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
 )
 
 from section_routes import router as section_router
 from chapter_routes import router as chapter_router
+from api_v1_routes import router as api_v1_router
 
 app.include_router(section_router)
 app.include_router(chapter_router)
+app.include_router(api_v1_router)
 
 @app.get("/")
 def home():
