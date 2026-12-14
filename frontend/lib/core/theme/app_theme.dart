@@ -31,6 +31,20 @@ abstract class AppTheme {
         outline: AppColors.lightBorder,
       ),
       textTheme: textTheme,
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.ivory,
+        actionTextColor: AppColors.champagneGoldText,
+        contentTextStyle: const TextStyle(
+          fontFamily: 'Inter',
+          color: AppColors.legalNavy,
+          fontWeight: FontWeight.w600,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: const BorderSide(color: AppColors.champagneBorder),
+        ),
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.lightBackground,
         foregroundColor: AppColors.legalNavy,
@@ -148,6 +162,20 @@ abstract class AppTheme {
         outline: AppColors.darkBorder,
       ),
       textTheme: textTheme,
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.ivory,
+        actionTextColor: AppColors.champagneGoldText,
+        contentTextStyle: const TextStyle(
+          fontFamily: 'Inter',
+          color: AppColors.legalNavy,
+          fontWeight: FontWeight.w600,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: const BorderSide(color: AppColors.champagneBorder),
+        ),
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.darkBackground,
         foregroundColor: AppColors.darkTextPrimary,

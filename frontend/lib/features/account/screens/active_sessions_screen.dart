@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_snack.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -70,16 +71,13 @@ class _ActiveSessionsScreenState extends State<ActiveSessionsScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
+    AppSnack.show(
+      context,
+      ok
               ? 'Session revoked.'
               : (widget.accountController.errorMessage ??
                     'Failed to revoke session.'),
-        ),
-        behavior: SnackBarBehavior.floating,
-      ),
+      kind: ok ? SnackKind.success : SnackKind.error,
     );
   }
 
@@ -113,16 +111,12 @@ class _ActiveSessionsScreenState extends State<ActiveSessionsScreen> {
     if (ok) {
       Navigator.of(context).pop();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            widget.accountController.errorMessage ??
+      AppSnack.show(
+      context,
+      widget.accountController.errorMessage ??
                 'Unable to revoke all sessions.',
-          ),
-          backgroundColor: AppColors.statusError,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      kind: SnackKind.error,
+    );
     }
   }
 

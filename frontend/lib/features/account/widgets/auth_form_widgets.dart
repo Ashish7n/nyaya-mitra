@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_typography.dart';
 import '../controllers/account_controller.dart';
+import 'auth_theme.dart';
 import 'google_web_sign_in_button.dart';
 
 /// Shared Editorial scaffold wrapper for Nyaya Mitra account/auth screens.
@@ -22,51 +24,226 @@ class AuthScreenShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
-    final sub = isDark
-        ? AppColors.darkTextSecondary
-        : AppColors.lightTextSecondary;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(appBarTitle),
-        foregroundColor: ink,
-        iconTheme: IconThemeData(color: ink),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
+    return Theme(
+      data: AuthTheme.light,
+      child: Builder(
+        builder: (context) {
+          final theme = Theme.of(context);
+          return Scaffold(
+            backgroundColor: AppColors.lightBackground,
+            body: SafeArea(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    headline,
-                    style: AppTypography.legislationHeadline(
-                      context,
-                      color: ink,
-                    ).copyWith(fontSize: 24, fontWeight: FontWeight.w900),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: sub,
-                      height: 1.5,
+                  _AuthHeader(title: headline, subtitle: subtitle),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: _AuthEntrance(
+                            child: DefaultTextStyle.merge(
+                              style: theme.textTheme.bodyMedium!,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: children,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  ...children,
                 ],
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
+    );
+  }
+}
+
+/// Back arrow, Nyaya Mitra brand row, page title and subtitle with a hairline.
+class _AuthHeader extends StatelessWidget {
+  final String title;
+  final String subtitle;
+
+  const _AuthHeader({required this.title, required this.subtitle});
+
+  @override
+  Widget build(BuildContext context) {
+    final canPop = Navigator.of(context).canPop();
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(canPop ? 12 : 24, 8, 24, 14),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.lightBorder)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (canPop)
+            IconButton(
+              key: const Key('auth_back_button'),
+              tooltip: 'Back',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Text(
+                '\u2190',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.legalNavy,
+                ),
+              ),
+              onPressed: () => Navigator.of(context).maybePop(),
+            )
+          else
+            const SizedBox(height: 12),
+          Padding(
+            padding: EdgeInsets.only(left: canPop ? 12 : 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    ShaderMask(
+                      shaderCallback: (b) =>
+                          AppColors.richGoldGradient.createShader(b),
+                      child: const Icon(
+                        Icons.balance_rounded,
+                        size: 22,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Nyaya Mitra',
+                      style: AppTypography.brandTitle(
+                        context,
+                        color: AppColors.legalNavy,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  title,
+                  style: AppTypography.legislationHeadline(
+                    context,
+                    color: AppColors.legalNavy,
+                  ).copyWith(fontSize: 28, fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.5,
+                    color: AppColors.lightTextSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Form content fades and rises in once when a screen opens.
+class _AuthEntrance extends StatefulWidget {
+  final Widget child;
+
+  const _AuthEntrance({required this.child});
+
+  @override
+  State<_AuthEntrance> createState() => _AuthEntranceState();
+}
+
+class _AuthEntranceState extends State<_AuthEntrance>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (AppMotion.reduced(context)) {
+      _c.value = 1;
+    } else {
+      _c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = CurvedAnimation(parent: _c, curve: AppMotion.enter);
+    return FadeTransition(
+      opacity: t,
+      child: SlideTransition(
+        position: t.drive(
+          Tween(begin: const Offset(0, 0.03), end: Offset.zero),
+        ),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Eye icon for password fields; the glyph cross-fades when it changes.
+class PasswordVisibilityIcon extends StatelessWidget {
+  final bool obscured;
+
+  const PasswordVisibilityIcon({super.key, required this.obscured});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: AppMotion.reduced(context) ? Duration.zero : AppMotion.icon,
+      transitionBuilder: (child, anim) =>
+          FadeTransition(opacity: anim, child: child),
+      child: Icon(
+        obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+        key: ValueKey(obscured),
+      ),
+    );
+  }
+}
+
+/// Messages ease in instead of popping in.
+class _Appear extends StatelessWidget {
+  final Widget child;
+
+  const _Appear({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = AppMotion.reduced(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: reduced ? 1 : 0, end: 1),
+      duration: reduced ? Duration.zero : const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      builder: (context, v, child) => Opacity(
+        opacity: v,
+        child: Transform.translate(offset: Offset(0, (1 - v) * 8), child: child),
+      ),
+      child: child,
     );
   }
 }
@@ -90,15 +267,15 @@ class AuthBannerMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = isError
-        ? AppColors.statusError
+        ? AuthTheme.error
         : (isSuccess
               ? AppColors.statusSuccess
               : (isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold));
     final textColor = isError
-        ? AppColors.statusError
+        ? AuthTheme.error
         : (isDark ? AppColors.darkTextPrimary : AppColors.legalNavy);
 
-    return Container(
+    return _Appear(child: Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.08),
@@ -139,7 +316,7 @@ class AuthBannerMessage extends StatelessWidget {
           ],
         ],
       ),
-    );
+    ));
   }
 }
 
@@ -204,9 +381,6 @@ class AuthGoogleOptionSection extends StatelessWidget {
                     final ok = await accountController.signInWithGoogle();
                     if (ok) onSignedIn();
                   },
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(46),
-            ),
             icon: const Icon(Icons.login_rounded, size: 18),
             label: const Text('Continue with Google'),
           ),

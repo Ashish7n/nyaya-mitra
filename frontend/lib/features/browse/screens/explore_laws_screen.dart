@@ -1,3 +1,4 @@
+import '../../../shared/widgets/no_copy_shield.dart';
 import '../../../core/utils/nav_guard.dart';
 import '../../../shared/widgets/reveal.dart';
 import '../../../core/theme/app_motion.dart';
@@ -404,7 +405,8 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
       backgroundColor: isDark
           ? AppColors.darkBackground
           : AppColors.lightBackground,
-      body: SafeArea(
+      body: NoCopyShield(
+        child: SafeArea(
         bottom: false,
         child: RefreshIndicator(
           color: isDark
@@ -497,7 +499,7 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 

@@ -19,7 +19,7 @@ void main() {
     testWidgets('renders four navigation destinations and switches tabs', (
       tester,
     ) async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({'nyaya_mitra_welcome_completed': true});
       final themeController = ThemeController();
       final mockClient = MockClient((request) async {
         return http.Response(

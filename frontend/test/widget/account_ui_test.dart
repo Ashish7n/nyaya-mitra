@@ -45,7 +45,7 @@ void main() {
   );
 
   setUp(() {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+    SharedPreferences.setMockInitialValues(<String, Object>{'nyaya_mitra_welcome_completed': true});
   });
 
   group('Account UI & Navigation Integration Widget Tests', () {
@@ -246,6 +246,14 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Guest'), findsOneWidget);
+
+        // Account actions now live in the Profile screen.
+        final openProfileTile = find.byKey(
+          const Key('settings_account_profile_tile'),
+        );
+        await tester.ensureVisible(openProfileTile);
+        await tester.tap(openProfileTile);
+        await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('settings_google_signin_button')),
           findsOneWidget,
@@ -257,6 +265,10 @@ void main() {
         );
         await tester.ensureVisible(signInBtn);
         await tester.tap(signInBtn);
+        await tester.pumpAndSettle();
+
+        // Back to Settings, where the Profile entry now shows the account.
+        await tester.tap(find.byKey(const Key('profile_back_button')));
         await tester.pumpAndSettle();
 
         expect(
@@ -287,7 +299,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(accountController.profile?.displayName, 'Meera Dev');
 
-        await tester.pageBack();
+        // Stay on Profile: Sessions and Delete are now part of it.
         await tester.pump(const Duration(seconds: 5));
         await tester.pumpAndSettle();
 
@@ -366,6 +378,12 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(home: SettingsScreen(themeController: tc)),
         );
+        await tester.pumpAndSettle();
+        final standaloneProfileTile = find.byKey(
+          const Key('settings_account_profile_tile'),
+        );
+        await tester.ensureVisible(standaloneProfileTile);
+        await tester.tap(standaloneProfileTile);
         await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('settings_google_signin_button')),

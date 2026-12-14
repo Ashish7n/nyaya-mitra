@@ -125,15 +125,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   FilledButton(
                     key: const Key('forgot_password_submit_button'),
                     onPressed: isBusy ? null : _submitRequest,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: isDark
-                          ? AppColors.antiqueGoldLight
-                          : AppColors.legalNavy,
-                      foregroundColor: isDark
-                          ? AppColors.darkBackground
-                          : AppColors.white,
-                      minimumSize: const Size.fromHeight(48),
-                    ),
                     child: isBusy
                         ? const SizedBox(
                             width: 18,

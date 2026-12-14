@@ -1,3 +1,4 @@
+import '../../../shared/widgets/no_copy_shield.dart';
 import '../../../shared/widgets/delayed_appear.dart';
 import '../models/law_metadata.dart';
 import '../../../core/theme/app_typography.dart';
@@ -494,7 +495,8 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
           ),
         ),
       ),
-      body: SafeArea(
+      body: NoCopyShield(
+        child: SafeArea(
         bottom: false,
         child: Column(
           children: [
@@ -546,7 +548,7 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 

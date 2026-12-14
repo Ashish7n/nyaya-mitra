@@ -1,0 +1,160 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
+import '../controllers/account_controller.dart';
+import '../services/welcome_prefs.dart';
+import 'welcome_screen.dart';
+
+/// Decides what the app shows first.
+///
+/// - Registered session restored: the app, directly.
+/// - Session refresh failed (expired): Welcome.
+/// - Guest, and the user already passed Welcome (or a saved sign-in is only
+///   unverified because the device is offline): the app.
+/// - Otherwise (first launch, no session): Welcome.
+///
+/// The decision is made once, after the account controller has restored its
+/// session (or after [maxWait]). Guest access never depends on the backend.
+class StartupGate extends StatefulWidget {
+  const StartupGate({
+    super.key,
+    required this.accountController,
+    required this.child,
+    this.maxWait = const Duration(milliseconds: 2500),
+  });
+
+  final AccountController? accountController;
+  final Widget child;
+  final Duration maxWait;
+
+  @visibleForTesting
+  static bool shouldShowWelcome({
+    required AccountAuthState state,
+    required bool completed,
+    required bool hasUnverifiedStoredSession,
+  }) {
+    if (state == AccountAuthState.registered) return false;
+    if (state == AccountAuthState.sessionExpired) return true;
+    return !(completed || hasUnverifiedStoredSession);
+  }
+
+  @override
+  State<StartupGate> createState() => _StartupGateState();
+}
+
+class _StartupGateState extends State<StartupGate> {
+  bool _prefsLoaded = false;
+  bool _completed = false;
+  bool _timedOut = false;
+  bool? _showWelcome; // null while still deciding; latched once decided
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+    _timer = Timer(widget.maxWait, () {
+      if (mounted) setState(() => _timedOut = true);
+    });
+  }
+
+  Future<void> _load() async {
+    final done = await WelcomePrefs.isCompleted();
+    if (!mounted) return;
+    setState(() {
+      _completed = done;
+      _prefsLoaded = true;
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _chooseGuest() {
+    unawaited(WelcomePrefs.markCompleted());
+    setState(() {
+      _completed = true;
+      _showWelcome = false;
+    });
+  }
+
+  bool? _evaluate(AccountController c) {
+    if (!_prefsLoaded) return null;
+    if (c.state == AccountAuthState.registered) {
+      if (_showWelcome != false) unawaited(WelcomePrefs.markCompleted());
+      return _showWelcome = false;
+    }
+    if (_showWelcome != null) return _showWelcome;
+    if (!c.isInitialized && !_timedOut) return null;
+    return _showWelcome = StartupGate.shouldShowWelcome(
+      state: c.state,
+      completed: _completed,
+      hasUnverifiedStoredSession: c.hasUnverifiedStoredSession,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.accountController;
+    if (controller == null) return widget.child;
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final welcome = _evaluate(controller);
+        final Widget content;
+        if (welcome == null) {
+          content = const _Splash(key: ValueKey('startup_splash'));
+        } else if (welcome) {
+          content = WelcomeScreen(
+            key: const ValueKey('startup_welcome'),
+            accountController: controller,
+            onGuest: _chooseGuest,
+          );
+        } else {
+          content = KeyedSubtree(
+            key: const ValueKey('startup_app'),
+            child: widget.child,
+          );
+        }
+        return AnimatedSwitcher(
+          duration: AppMotion.reduced(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 350),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeIn,
+          child: content,
+        );
+      },
+    );
+  }
+}
+
+class _Splash extends StatelessWidget {
+  const _Splash({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Scaffold(
+      body: Center(
+        child: Text(
+          'NYAYA MITRA',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1,
+            color: isDark ? AppColors.darkTextPrimary : AppColors.legalNavy,
+          ),
+        ),
+      ),
+    );
+  }
+}

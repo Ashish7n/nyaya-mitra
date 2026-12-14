@@ -118,15 +118,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               FilledButton(
                 key: const Key('reset_to_login_button'),
                 onPressed: _openLogin,
-                style: FilledButton.styleFrom(
-                  backgroundColor: isDark
-                      ? AppColors.antiqueGoldLight
-                      : AppColors.legalNavy,
-                  foregroundColor: isDark
-                      ? AppColors.darkBackground
-                      : AppColors.white,
-                  minimumSize: const Size.fromHeight(48),
-                ),
                 child: const Text('Sign In with New Password'),
               ),
             ] else
@@ -178,11 +169,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           tooltip: _obscurePassword
                               ? 'Show new password'
                               : 'Hide new password',
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                          ),
+                          icon: PasswordVisibilityIcon(obscured: _obscurePassword),
                           onPressed: () {
                             setState(() {
                               _obscurePassword = !_obscurePassword;
@@ -212,11 +199,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           tooltip: _obscureConfirm
                               ? 'Show confirm password'
                               : 'Hide confirm password',
-                          icon: Icon(
-                            _obscureConfirm
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                          ),
+                          icon: PasswordVisibilityIcon(obscured: _obscureConfirm),
                           onPressed: () {
                             setState(() {
                               _obscureConfirm = !_obscureConfirm;
@@ -242,15 +225,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     FilledButton(
                       key: const Key('reset_password_submit_button'),
                       onPressed: isBusy ? null : _submitReset,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: isDark
-                            ? AppColors.antiqueGoldLight
-                            : AppColors.legalNavy,
-                        foregroundColor: isDark
-                            ? AppColors.darkBackground
-                            : AppColors.white,
-                        minimumSize: const Size.fromHeight(48),
-                      ),
                       child: isBusy
                           ? const SizedBox(
                               width: 18,

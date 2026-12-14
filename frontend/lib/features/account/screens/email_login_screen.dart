@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_snack.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -59,12 +60,11 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
     if (ok) {
       final p = widget.accountController.profile;
       if (p != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Signed in as ${p.displayName} (${p.publicUserId})'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        AppSnack.show(
+      context,
+      'Signed in as ${p.displayName} (${p.publicUserId})',
+      kind: SnackKind.success,
+    );
       }
       Navigator.of(context).pop();
     }
@@ -107,12 +107,11 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
     if (!mounted) return;
     final p = widget.accountController.profile;
     if (p != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Signed in as ${p.displayName} (${p.publicUserId})'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      AppSnack.show(
+      context,
+      'Signed in as ${p.displayName} (${p.publicUserId})',
+      kind: SnackKind.success,
+    );
     }
     Navigator.of(context).pop();
   }
@@ -178,11 +177,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                         tooltip: _obscurePassword
                             ? 'Show password'
                             : 'Hide password',
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                        ),
+                        icon: PasswordVisibilityIcon(obscured: _obscurePassword),
                         onPressed: () {
                           setState(() {
                             _obscurePassword = !_obscurePassword;
@@ -223,15 +218,6 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                   FilledButton(
                     key: const Key('login_submit_button'),
                     onPressed: isBusy ? null : _submitLogin,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: isDark
-                          ? AppColors.antiqueGoldLight
-                          : AppColors.legalNavy,
-                      foregroundColor: isDark
-                          ? AppColors.darkBackground
-                          : AppColors.white,
-                      minimumSize: const Size.fromHeight(48),
-                    ),
                     child: isBusy
                         ? const SizedBox(
                             width: 18,

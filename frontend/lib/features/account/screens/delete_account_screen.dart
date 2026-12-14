@@ -1,3 +1,5 @@
+import '../../../shared/widgets/app_snack.dart';
+import '../widgets/auth_form_widgets.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -66,14 +68,11 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     if (!mounted) return;
 
     if (result != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Account ${result.retiredPublicUserId} permanently deleted. Local bookmarks & history preserved.',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      AppSnack.show(
+      context,
+      'Account ${result.retiredPublicUserId} permanently deleted. Local bookmarks & history preserved.',
+      kind: SnackKind.success,
+    );
       Navigator.of(context).pop();
     }
   }
@@ -191,11 +190,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       filled: true,
                       fillColor: surface,
                       suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                        ),
+                        icon: PasswordVisibilityIcon(obscured: _obscurePassword),
                         onPressed: () {
                           setState(() {
                             _obscurePassword = !_obscurePassword;

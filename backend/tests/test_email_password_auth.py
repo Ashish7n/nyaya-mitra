@@ -48,6 +48,8 @@ from auth_config import (  # noqa: E402
 )
 from conftest import FakeEmailProvider, TEST_GOOGLE_CLIENT_ID  # noqa: E402
 from email_service import (  # noqa: E402
+    BREVO_SMTP_EMAIL_ENDPOINT,
+    BrevoEmailProvider,
     EmailDeliveryError,
     EmailMessage,
     ResendEmailProvider,
@@ -939,3 +941,241 @@ def test_email_provider_abstraction_and_frontend_url_security(
         )
         == "https://app.nyayamitra.in"
     )
+
+
+def test_brevo_email_provider_and_env_configuration(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+):
+    caplog.set_level(logging.INFO)
+    captured: list[dict[str, Any]] = []
+
+    def _fake_post(url: str, *, json: dict[str, Any], headers: dict[str, str], timeout: float):
+        captured.append({"url": url, "json": json, "headers": headers, "timeout": timeout})
+        return httpx.Response(201, json={"messageId": "<brevo-msg-1@relay.brevo.com>"})
+
+    monkeypatch.setattr(httpx, "post", _fake_post)
+    monkeypatch.setenv("EMAIL_PROVIDER", "brevo")
+    monkeypatch.setenv("BREVO_API_KEY", "xkeysib-test-secret-do-not-log")
+    monkeypatch.setenv("EMAIL_FROM_ADDRESS", "sender@example.com")
+    monkeypatch.setenv("EMAIL_FROM_NAME", "Nyaya Mitra")
+    get_auth_settings.cache_clear()
+    try:
+        settings = get_auth_settings()
+    finally:
+        get_auth_settings.cache_clear()
+
+    assert "xkeysib-test-secret-do-not-log" not in repr(settings)
+    provider = create_email_provider(settings)
+    assert isinstance(provider, BrevoEmailProvider)
+
+    provider.send_email(
+        EmailMessage(
+            to_email="reader@example.com",
+            subject="Verify your Nyaya Mitra email address",
+            html_body="<p>Verify token=secret-verif-tok</p>",
+            text_body="Verify token=secret-verif-tok",
+        )
+    )
+
+    assert len(captured) == 1
+    assert captured[0]["url"] == BREVO_SMTP_EMAIL_ENDPOINT
+    assert captured[0]["headers"]["api-key"] == "xkeysib-test-secret-do-not-log"
+    assert captured[0]["headers"]["content-type"] == "application/json"
+    assert "Authorization" not in captured[0]["headers"]
+    assert captured[0]["json"] == {
+        "sender": {"name": "Nyaya Mitra", "email": "sender@example.com"},
+        "to": [{"email": "reader@example.com"}],
+        "subject": "Verify your Nyaya Mitra email address",
+        "htmlContent": "<p>Verify token=secret-verif-tok</p>",
+        "textContent": "Verify token=secret-verif-tok",
+    }
+    logs = "\n".join(rec.getMessage() for rec in caplog.records)
+    assert "xkeysib-test-secret-do-not-log" not in logs
+    assert "secret-verif-tok" not in logs
+
+
+def test_brevo_invalid_key_unverified_sender_and_provider_failures(
+    monkeypatch: pytest.MonkeyPatch,
+    staging_auth_settings: AuthSettings,
+    caplog: pytest.LogCaptureFixture,
+):
+    caplog.set_level(logging.INFO)
+    brevo_settings = AuthSettings(
+        environment=staging_auth_settings.environment,
+        google_client_ids=staging_auth_settings.google_client_ids,
+        jwt_private_key_path=staging_auth_settings.jwt_private_key_path,
+        jwt_public_key_path=staging_auth_settings.jwt_public_key_path,
+        jwt_private_key_pem=staging_auth_settings.jwt_private_key_pem,
+        jwt_public_key_pem=staging_auth_settings.jwt_public_key_pem,
+        jwt_issuer=staging_auth_settings.jwt_issuer,
+        jwt_audience=staging_auth_settings.jwt_audience,
+        access_token_expire_minutes=staging_auth_settings.access_token_expire_minutes,
+        refresh_token_expire_days=staging_auth_settings.refresh_token_expire_days,
+        email_provider="brevo",
+        brevo_api_key="xkeysib-invalid-secret-key",
+        email_from_address="unverified@example.com",
+        email_from_name="Nyaya Mitra",
+        frontend_app_url=staging_auth_settings.frontend_app_url,
+    )
+    provider = create_email_provider(brevo_settings)
+    assert isinstance(provider, BrevoEmailProvider)
+    msg = EmailMessage(
+        to_email="reader@example.com",
+        subject="Reset your Nyaya Mitra password",
+        html_body="<p>Reset</p>",
+        text_body="Reset",
+    )
+
+    # 1. Invalid API key (401)
+    monkeypatch.setattr(
+        httpx,
+        "post",
+        lambda *_a, **_kw: httpx.Response(
+            401, json={"message": "Key not found", "code": "unauthorized"}
+        ),
+    )
+    with pytest.raises(EmailDeliveryError, match="rejected"):
+        provider.send_email(msg)
+
+    # 2. Unverified sender / bad sender rejection (400 / 403)
+    for status_code in (400, 403, 502):
+        monkeypatch.setattr(
+            httpx,
+            "post",
+            lambda *_a, sc=status_code, **_kw: httpx.Response(
+                sc, json={"message": "Sender not verified", "code": "invalid_parameter"}
+            ),
+        )
+        with pytest.raises(EmailDeliveryError):
+            provider.send_email(msg)
+
+    # 3. Network/transport failure
+    def _raise_timeout(*_a, **_kw):
+        raise httpx.TimeoutException("timed out")
+
+    monkeypatch.setattr(httpx, "post", _raise_timeout)
+    with pytest.raises(EmailDeliveryError, match="Unable to deliver"):
+        provider.send_email(msg)
+
+    # 4. Missing BREVO_API_KEY fails closed
+    missing_key_settings = AuthSettings(
+        environment="staging",
+        google_client_ids=staging_auth_settings.google_client_ids,
+        jwt_private_key_path=staging_auth_settings.jwt_private_key_path,
+        jwt_public_key_path=staging_auth_settings.jwt_public_key_path,
+        jwt_private_key_pem=staging_auth_settings.jwt_private_key_pem,
+        jwt_public_key_pem=staging_auth_settings.jwt_public_key_pem,
+        jwt_issuer=staging_auth_settings.jwt_issuer,
+        jwt_audience=staging_auth_settings.jwt_audience,
+        access_token_expire_minutes=15,
+        refresh_token_expire_days=30,
+        email_provider="brevo",
+        brevo_api_key="",
+        email_api_key="",
+        email_from_address="sender@example.com",
+    )
+    with pytest.raises(EmailDeliveryError):
+        create_email_provider(missing_key_settings)
+
+    # 5. Header injection / control char defense
+    with pytest.raises(EmailDeliveryError):
+        provider.send_email(
+            EmailMessage(
+                to_email="bad\r\nbcc@example.com",
+                subject="Hi",
+                html_body="<p>Hi</p>",
+                text_body="Hi",
+            )
+        )
+
+    logs = "\n".join(rec.getMessage() for rec in caplog.records)
+    assert "xkeysib-invalid-secret-key" not in logs
+    assert "Sender not verified" not in logs
+
+
+def test_brevo_route_integration_verification_reset_and_atomic_rollback(
+    monkeypatch: pytest.MonkeyPatch,
+    staging_auth_settings: AuthSettings,
+    caplog: pytest.LogCaptureFixture,
+):
+    caplog.set_level(logging.INFO)
+    sent_payloads: list[dict[str, Any]] = []
+    next_status = {"code": 201}
+
+    def _fake_post(url: str, *, json: dict[str, Any], headers: dict[str, str], timeout: float):
+        if next_status["code"] >= 400:
+            return httpx.Response(next_status["code"], json={"code": "rejected"})
+        sent_payloads.append({"url": url, "json": json, "headers": headers})
+        return httpx.Response(201, json={"messageId": f"<m{len(sent_payloads)}@brevo>"})
+
+    monkeypatch.setattr(httpx, "post", _fake_post)
+
+    brevo_settings = AuthSettings(
+        environment=staging_auth_settings.environment,
+        google_client_ids=staging_auth_settings.google_client_ids,
+        jwt_private_key_path=staging_auth_settings.jwt_private_key_path,
+        jwt_public_key_path=staging_auth_settings.jwt_public_key_path,
+        jwt_private_key_pem=staging_auth_settings.jwt_private_key_pem,
+        jwt_public_key_pem=staging_auth_settings.jwt_public_key_pem,
+        jwt_issuer=staging_auth_settings.jwt_issuer,
+        jwt_audience=staging_auth_settings.jwt_audience,
+        access_token_expire_minutes=staging_auth_settings.access_token_expire_minutes,
+        refresh_token_expire_days=staging_auth_settings.refresh_token_expire_days,
+        email_provider="brevo",
+        brevo_api_key="xkeysib-route-secret-token",
+        email_from_address="noreply@nyayamitra.example",
+        email_from_name="Nyaya Mitra",
+        frontend_app_url=staging_auth_settings.frontend_app_url,
+    )
+    provider = create_email_provider(brevo_settings)
+    client = _build_client(brevo_settings, provider)
+
+    # Rejection during registration returns 503 and rolls back user atomically
+    next_status["code"] = 401
+    bad_reg = client.post(
+        "/api/v1/auth/register",
+        json={
+            "display_name": "Rollback User",
+            "email": "rollback@example.com",
+            "password": "my strong passphrase 123",
+        },
+    )
+    assert bad_reg.status_code == 503
+    with get_pg_session_factory()() as db:
+        assert db.execute(select(User)).scalars().all() == []
+
+    # Successful registration sends verification template via Brevo
+    next_status["code"] = 201
+    ok_reg = client.post(
+        "/api/v1/auth/register",
+        json={
+            "display_name": "Asha Rao",
+            "email": "asha@example.com",
+            "password": "my strong passphrase 123",
+        },
+    )
+    assert ok_reg.status_code == 202
+    assert len(sent_payloads) == 1
+    v_payload = sent_payloads[0]["json"]
+    assert "Verify your Nyaya Mitra email address" == v_payload["subject"]
+    assert "action=verify-email" in v_payload["htmlContent"]
+    assert "action=verify-email" in v_payload["textContent"]
+
+    v_url = _URL_RE.search(v_payload["textContent"]).group(0)
+    v_tok = parse_qs(urlparse(v_url).query)["token"][0]
+    assert client.post("/api/v1/auth/verify-email", json={"token": v_tok}).status_code == 200
+
+    # Forgot password sends reset template via Brevo
+    ok_fg = client.post("/api/v1/auth/forgot-password", json={"email": "asha@example.com"})
+    assert ok_fg.status_code == 202
+    assert len(sent_payloads) == 2
+    r_payload = sent_payloads[1]["json"]
+    assert "Reset your Nyaya Mitra password" == r_payload["subject"]
+    assert "action=reset-password" in r_payload["htmlContent"]
+    assert "action=reset-password" in r_payload["textContent"]
+
+    logs = "\n".join(rec.getMessage() for rec in caplog.records)
+    assert "xkeysib-route-secret-token" not in logs
+    assert v_tok not in logs
+

@@ -281,7 +281,7 @@ class _SavedScreenState extends State<SavedScreen> {
                       child: const Icon(
                         Icons.balance_rounded,
                         size: 24,
-                        color: AppColors.legalNavy,
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(width: 8),

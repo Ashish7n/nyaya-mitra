@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_snack.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -53,15 +54,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     if (!mounted) return;
 
     if (ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            widget.accountController.statusNotice ??
+      AppSnack.show(
+      context,
+      widget.accountController.statusNotice ??
                 'Password updated. Other active sessions were signed out.',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      kind: SnackKind.success,
+    );
       Navigator.of(context).pop();
     }
   }
@@ -122,11 +120,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         tooltip: _obscureCurrent
                             ? 'Show current password'
                             : 'Hide current password',
-                        icon: Icon(
-                          _obscureCurrent
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                        ),
+                        icon: PasswordVisibilityIcon(obscured: _obscureCurrent),
                         onPressed: () {
                           setState(() {
                             _obscureCurrent = !_obscureCurrent;
@@ -154,11 +148,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         tooltip: _obscureNew
                             ? 'Show new password'
                             : 'Hide new password',
-                        icon: Icon(
-                          _obscureNew
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                        ),
+                        icon: PasswordVisibilityIcon(obscured: _obscureNew),
                         onPressed: () {
                           setState(() {
                             _obscureNew = !_obscureNew;
@@ -188,11 +178,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         tooltip: _obscureConfirm
                             ? 'Show confirm password'
                             : 'Hide confirm password',
-                        icon: Icon(
-                          _obscureConfirm
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                        ),
+                        icon: PasswordVisibilityIcon(obscured: _obscureConfirm),
                         onPressed: () {
                           setState(() {
                             _obscureConfirm = !_obscureConfirm;
@@ -218,15 +204,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   FilledButton(
                     key: const Key('change_password_submit_button'),
                     onPressed: isBusy ? null : _submitChange,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: isDark
-                          ? AppColors.antiqueGoldLight
-                          : AppColors.legalNavy,
-                      foregroundColor: isDark
-                          ? AppColors.darkBackground
-                          : AppColors.white,
-                      minimumSize: const Size.fromHeight(48),
-                    ),
                     child: isBusy
                         ? const SizedBox(
                             width: 18,

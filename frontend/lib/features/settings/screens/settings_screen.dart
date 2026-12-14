@@ -60,59 +60,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
-  Future<void> _handleGoogleSignIn() async {
-    final ok = await _accountController.signInWithGoogle();
-    _showSignInOutcome(ok);
-  }
-
-  void _showSignInOutcome(bool ok) {
-    if (!mounted) return;
-
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    if (ok && _accountController.profile != null) {
-      final p = _accountController.profile!;
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text('Signed in as ${p.displayName} (${p.publicUserId})'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } else if (_accountController.errorMessage != null) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(_accountController.errorMessage!),
-          backgroundColor: AppColors.statusError,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
-
-  Future<void> _confirmSignOut() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Sign Out of Nyaya Mitra?'),
-        content: const Text(
-          'You will return to Guest mode. Bookmarks and reading history stored on this device remain untouched.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Sign Out'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    await _accountController.logout();
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -261,48 +208,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
             final cardBorder = isDark
                 ? AppColors.darkBorder
                 : AppColors.lightBorder;
-            final accountWidget =
-                _accountController.isRegistered && profile != null
-                ? Column(
-                    children: [
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        margin: const EdgeInsets.only(bottom: 4),
-                        decoration: BoxDecoration(
-                          color: surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: cardBorder),
+            final initial = (profile?.displayName.trim().isNotEmpty ?? false)
+                ? profile!.displayName.trim()[0].toUpperCase()
+                : 'G';
+            final accountWidget = InkWell(
+              key: const Key('settings_account_profile_tile'),
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => AccountProfileScreen(
+                    accountController: _accountController,
+                    languageController: widget.languageController,
+                  ),
+                ),
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: surface,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: cardBorder),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 24,
+                      backgroundColor: gold,
+                      child: Text(
+                        initial,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.legalNavy,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (profile != null)
                             Row(
                               children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? AppColors.champagneTintDark
-                                        : AppColors.champagneCreamPill,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    profile.publicUserId,
-                                    key: const Key(
-                                      'settings_account_public_id',
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w800,
-                                      color: gold,
-                                    ),
+                                Text(
+                                  profile.publicUserId,
+                                  key: const Key('settings_account_public_id'),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: gold,
                                   ),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     profile.displayName,
@@ -319,241 +278,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   ),
                                 ),
                               ],
-                            ),
-                            const SizedBox(height: 6),
+                            )
+                          else
                             Text(
-                              profile.email,
-                              key: const Key('settings_account_email'),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: sub,
+                              'Guest',
+                              key: const Key('settings_account_status_label'),
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: ink,
                               ),
                             ),
-                            if (_accountController.statusNotice != null) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                _accountController.statusNotice!,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: gold,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      info(
-                        'Profile',
-                        'Edit display name, language preference, or switch Google account.',
-                        key: const Key('settings_account_profile_tile'),
-                        chevron: true,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => AccountProfileScreen(
-                              accountController: _accountController,
-                              languageController: widget.languageController,
-                            ),
-                          ),
-                        ),
-                      ),
-                      info(
-                        'Active Sessions',
-                        'Review signed-in devices or sign out remotely.',
-                        key: const Key('settings_account_sessions_tile'),
-                        chevron: true,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => ActiveSessionsScreen(
-                              accountController: _accountController,
-                            ),
-                          ),
-                        ),
-                      ),
-                      info(
-                        'Sign Out',
-                        'Return to Guest mode while keeping local bookmarks & history.',
-                        key: const Key('settings_account_signout_tile'),
-                        onTap: _accountController.isBusy
-                            ? null
-                            : _confirmSignOut,
-                      ),
-                      info(
-                        'Delete Account',
-                        'Permanently close your registered Nyaya Mitra account.',
-                        key: const Key('settings_account_delete_tile'),
-                        chevron: true,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => DeleteAccountScreen(
-                              accountController: _accountController,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  )
-                : Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: cardBorder),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? AppColors.darkSurfaceVariant
-                                    : AppColors.lightSurfaceVariant,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                _accountController.state ==
-                                        AccountAuthState.sessionExpired
-                                    ? 'Session Expired'
-                                    : 'Guest',
-                                key: const Key('settings_account_status_label'),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: ink,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          _accountController.statusNotice ??
-                              'Browsing as Guest. English & available Telugu laws, bookmarks, and reading history work on this device without signing in.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: sub,
-                            height: 1.45,
-                          ),
-                        ),
-                        if (_accountController.errorMessage != null) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 4),
                           Text(
-                            _accountController.errorMessage!,
-                            key: const Key('settings_account_error'),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.statusError,
+                            profile?.email ??
+                                'Browsing without an account. Tap to create one.',
+                            key: profile != null
+                                ? const Key('settings_account_email')
+                                : null,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: sub,
                             ),
                           ),
                         ],
-                        const SizedBox(height: 12),
-                        if (_accountController.usesWebSignInButton)
-                          GoogleWebSignInButton(
-                            accountController: _accountController,
-                            onIdToken: (idToken) async {
-                              final ok = await _accountController
-                                  .signInWithWebIdToken(idToken);
-                              _showSignInOutcome(ok);
-                            },
-                          )
-                        else
-                          FilledButton.icon(
-                            key: const Key('settings_google_signin_button'),
-                            onPressed: _accountController.isBusy
-                                ? null
-                                : _handleGoogleSignIn,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: isDark
-                                  ? AppColors.antiqueGoldLight
-                                  : AppColors.legalNavy,
-                              foregroundColor: isDark
-                                  ? AppColors.darkBackground
-                                  : AppColors.white,
-                              minimumSize: const Size.fromHeight(46),
-                            ),
-                            icon: _accountController.isBusy
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.login_rounded, size: 18),
-                            label: Text(
-                              _accountController.state ==
-                                      AccountAuthState.signingIn
-                                  ? 'Signing in...'
-                                  : 'Continue with Google',
-                            ),
-                          ),
-                        const SizedBox(height: 8),
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            final emailBtn = OutlinedButton.icon(
-                              key: const Key('settings_email_signin_button'),
-                              onPressed: _accountController.isBusy
-                                  ? null
-                                  : () => Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => EmailLoginScreen(
-                                          accountController: _accountController,
-                                        ),
-                                      ),
-                                    ),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size.fromHeight(40),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                              ),
-                              icon: const Icon(Icons.email_outlined, size: 17),
-                              label: const Text('Email Sign In'),
-                            );
-                            final registerBtn = OutlinedButton(
-                              key: const Key('settings_register_button'),
-                              onPressed: _accountController.isBusy
-                                  ? null
-                                  : () => Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => RegisterScreen(
-                                          accountController: _accountController,
-                                        ),
-                                      ),
-                                    ),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size.fromHeight(40),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                              ),
-                              child: const Text('Create Account'),
-                            );
-                            if (constraints.maxWidth >= 280) {
-                              return Row(
-                                children: [
-                                  Expanded(child: emailBtn),
-                                  const SizedBox(width: 8),
-                                  Expanded(child: registerBtn),
-                                ],
-                              );
-                            }
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                emailBtn,
-                                const SizedBox(height: 8),
-                                registerBtn,
-                              ],
-                            );
-                          },
-                        ),
-                      ],
+                      ),
                     ),
-                  );
+                    Icon(Icons.arrow_forward_ios, size: 14, color: sub),
+                  ],
+                ),
+              ),
+            );
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -568,7 +322,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        group(1, 'Account', accountWidget),
+                        group(1, 'Profile', accountWidget),
                         group(
                           2,
                           'Appearance',

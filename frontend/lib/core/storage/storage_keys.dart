@@ -3,6 +3,9 @@
 /// Centralizing all keys ensures consistent naming across storage services
 /// and controllers, eliminates literal string typos, and avoids key collisions.
 abstract final class StorageKeys {
+  /// Set once the user has passed the Welcome screen (guest or signed in).
+  static const String welcomeCompleted = 'nyaya_mitra_welcome_completed';
+
   /// Key for locally saved BNS section bookmarks JSON payload.
   static const String bookmarks = 'nyaya_mitra_bookmarks';
 

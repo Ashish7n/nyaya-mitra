@@ -22,7 +22,7 @@ void main() {
     late SectionRepository offlineRepository;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({'nyaya_mitra_welcome_completed': true});
       final storage = LocalStorageService();
       themeController = ThemeController(storageService: storage);
       languageController = LanguageController(storageService: storage);

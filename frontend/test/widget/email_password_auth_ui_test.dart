@@ -71,7 +71,7 @@ void main() {
   );
 
   setUp(() {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+    SharedPreferences.setMockInitialValues(<String, Object>{'nyaya_mitra_welcome_completed': true});
   });
 
   group('Email/Password Authentication UI Widget Tests', () {
@@ -219,7 +219,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Tap Create Email Account on Settings -> RegisterScreen
+        // Open Profile (guest), then tap Create account -> RegisterScreen
+        final guestProfileTile = find.byKey(
+          const Key('settings_account_profile_tile'),
+        );
+        await tester.ensureVisible(guestProfileTile);
+        await tester.tap(guestProfileTile);
+        await tester.pumpAndSettle();
         final regNavBtn = find.byKey(const Key('settings_register_button'));
         await tester.ensureVisible(regNavBtn);
         await tester.tap(regNavBtn);

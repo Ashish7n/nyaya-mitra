@@ -1,3 +1,5 @@
+import '../widgets/auth_theme.dart';
+import '../../../core/theme/app_motion.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -160,6 +162,12 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               ? 'Your email address has been confirmed. You can now sign in with your password.'
               : 'We sent a single-use verification link (valid for 24 hours). Complete verification before signing in.',
           children: [
+            _VerificationStateIcon(
+              verifying: _verifyingInitialLink,
+              verified: _verified,
+              failed: !_verified && !_verifyingInitialLink && error != null,
+            ),
+            const SizedBox(height: 18),
             if (_verifyingInitialLink)
               Container(
                 padding: const EdgeInsets.all(24),
@@ -188,15 +196,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               FilledButton(
                 key: const Key('verification_back_to_login_button'),
                 onPressed: _goToLogin,
-                style: FilledButton.styleFrom(
-                  backgroundColor: isDark
-                      ? AppColors.antiqueGoldLight
-                      : AppColors.legalNavy,
-                  foregroundColor: isDark
-                      ? AppColors.darkBackground
-                      : AppColors.white,
-                  minimumSize: const Size.fromHeight(48),
-                ),
                 child: const Text('Continue to Sign In'),
               ),
             ] else ...[
@@ -311,15 +310,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 onPressed: isBusy
                     ? null
                     : () => _verifyToken(_tokenController.text),
-                style: FilledButton.styleFrom(
-                  backgroundColor: isDark
-                      ? AppColors.antiqueGoldLight
-                      : AppColors.legalNavy,
-                  foregroundColor: isDark
-                      ? AppColors.darkBackground
-                      : AppColors.white,
-                  minimumSize: const Size.fromHeight(46),
-                ),
                 child: const Text('Verify Email'),
               ),
               const SizedBox(height: 12),
@@ -332,6 +322,70 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
           ],
         );
       },
+    );
+  }
+}
+
+/// Large state icon: envelope (waiting), spinner (checking), check (verified)
+/// or alert (failed or expired link). It cross-fades between states.
+class _VerificationStateIcon extends StatelessWidget {
+  final bool verifying;
+  final bool verified;
+  final bool failed;
+
+  const _VerificationStateIcon({
+    required this.verifying,
+    required this.verified,
+    required this.failed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget icon;
+    if (verifying) {
+      icon = const SizedBox(
+        key: ValueKey('state_checking'),
+        width: 64,
+        height: 64,
+        child: Padding(
+          padding: EdgeInsets.all(14),
+          child: CircularProgressIndicator(strokeWidth: 2.5),
+        ),
+      );
+    } else if (verified) {
+      icon = const Icon(
+        Icons.check_circle_outline_rounded,
+        key: ValueKey('state_verified'),
+        size: 64,
+        color: AppColors.antiqueGold,
+      );
+    } else if (failed) {
+      icon = const Icon(
+        Icons.error_outline_rounded,
+        key: ValueKey('state_failed'),
+        size: 64,
+        color: AuthTheme.error,
+      );
+    } else {
+      icon = const Icon(
+        Icons.mark_email_unread_outlined,
+        key: ValueKey('state_waiting'),
+        size: 64,
+        color: AppColors.antiqueGold,
+      );
+    }
+    return Center(
+      child: AnimatedSwitcher(
+        duration: AppMotion.reduced(context) ? Duration.zero : AppMotion.content,
+        transitionBuilder: (child, anim) => FadeTransition(
+          opacity: anim,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.9, end: 1).animate(anim),
+            child: child,
+          ),
+        ),
+        child: icon,
+      ),
     );
   }
 }

@@ -25,7 +25,31 @@ class HomeHero extends StatelessWidget {
           children: [
             Positioned.fill(
               child: ExcludeSemantics(
-                child: CustomPaint(painter: _HeroLineArt(gold)),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(
+                    begin: MediaQuery.maybeDisableAnimationsOf(context) == true ? 1 : 0,
+                    end: 1,
+                  ),
+                  duration: const Duration(milliseconds: 700),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, v, child) => Opacity(opacity: v, child: child),
+                  child: CustomPaint(painter: _HeroLineArt(gold)),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 28,
+              bottom: 24,
+              child: Text(
+                '2023  \u00b7  ENGLISH  \u00b7  \u0c24\u0c46\u0c32\u0c41\u0c17\u0c41 (BNS)',
+                style: TextStyle(
+                  fontFamily: font,
+                  fontFamilyFallback: AppTypography.fontFallbacks,
+                  fontSize: 10,
+                  letterSpacing: 1.6,
+                  fontWeight: FontWeight.w700,
+                  color: gold.withValues(alpha: 0.85),
+                ),
               ),
             ),
             Padding(
@@ -154,6 +178,33 @@ class _HeroLineArt extends CustomPainter {
       p..color = gold.withValues(alpha: 0.7),
     );
     canvas.restore();
+    // Fine details: concentric arcs behind the scales, corner brackets and a
+    // short row of dots.
+    final fine = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7
+      ..color = gold.withValues(alpha: 0.28);
+    final c = Offset(size.width - 112 + 45, 34 + 48);
+    canvas.drawCircle(c, 62, fine);
+    canvas.drawCircle(c, 50, fine);
+    final bracket = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..color = gold.withValues(alpha: 0.7);
+    const m = 22.0, l = 14.0;
+    final w = size.width, h = size.height;
+    canvas.drawPath(
+      Path()
+        ..moveTo(m, m + l)..lineTo(m, m)..lineTo(m + l, m)
+        ..moveTo(w - m - l, m)..lineTo(w - m, m)..lineTo(w - m, m + l)
+        ..moveTo(m, h - m - l)..lineTo(m, h - m)..lineTo(m + l, h - m)
+        ..moveTo(w - m - l, h - m)..lineTo(w - m, h - m)..lineTo(w - m, h - m - l),
+      bracket,
+    );
+    final dot = Paint()..color = gold.withValues(alpha: 0.5);
+    for (var i = 0; i < 5; i++) {
+      canvas.drawCircle(Offset(40 + i * 12.0, h - 52), 1.5, dot);
+    }
   }
 
   @override

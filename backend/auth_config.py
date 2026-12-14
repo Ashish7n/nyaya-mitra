@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ipaddress
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
@@ -77,15 +77,16 @@ class AuthSettings:
     google_client_ids: tuple[str, ...]
     jwt_private_key_path: str
     jwt_public_key_path: str
-    jwt_private_key_pem: str
-    jwt_public_key_pem: str
+    jwt_private_key_pem: str = field(repr=False)
+    jwt_public_key_pem: str = field(repr=False)
     jwt_issuer: str
     jwt_audience: str
     access_token_expire_minutes: int
     refresh_token_expire_days: int
     deletion_reauth_max_age_seconds: int = 300
     email_provider: str = ""
-    email_api_key: str = ""
+    email_api_key: str = field(default="", repr=False)
+    brevo_api_key: str = field(default="", repr=False)
     email_from_address: str = ""
     email_from_name: str = "Nyaya Mitra"
     frontend_app_url: str = ""
@@ -200,6 +201,7 @@ def get_auth_settings() -> AuthSettings:
         refresh_token_expire_days=refresh_days,
         email_provider=os.getenv("EMAIL_PROVIDER", "").strip().lower(),
         email_api_key=os.getenv("EMAIL_API_KEY", "").strip(),
+        brevo_api_key=os.getenv("BREVO_API_KEY", "").strip(),
         email_from_address=os.getenv("EMAIL_FROM_ADDRESS", "").strip(),
         email_from_name=os.getenv("EMAIL_FROM_NAME", "Nyaya Mitra").strip()
         or "Nyaya Mitra",

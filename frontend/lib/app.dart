@@ -4,6 +4,7 @@ import 'core/language/language_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/account/controllers/account_controller.dart';
+import 'features/account/screens/startup_gate.dart';
 import 'features/account/services/auth_link_service.dart';
 import 'features/bookmarks/controllers/bookmark_controller.dart';
 import 'features/history/controllers/history_controller.dart';
@@ -46,14 +47,17 @@ class NyayaMitraApp extends StatelessWidget {
           themeAnimationDuration: Duration.zero,
           builder: (context, child) =>
               ThemeFade(child: child ?? const SizedBox.shrink()),
-          home: MainNavigation(
-            themeController: themeController,
-            languageController: languageController,
+          home: StartupGate(
             accountController: accountController,
-            sectionRepository: sectionRepository,
-            bookmarkController: bookmarkController,
-            historyController: historyController,
-            authLinkService: authLinkService,
+            child: MainNavigation(
+              themeController: themeController,
+              languageController: languageController,
+              accountController: accountController,
+              sectionRepository: sectionRepository,
+              bookmarkController: bookmarkController,
+              historyController: historyController,
+              authLinkService: authLinkService,
+            ),
           ),
         );
       },
