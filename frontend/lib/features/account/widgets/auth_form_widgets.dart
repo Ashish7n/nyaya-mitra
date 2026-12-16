@@ -24,13 +24,17 @@ class AuthScreenShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final isDark = brightness == Brightness.dark;
     return Theme(
-      data: AuthTheme.light,
+      data: AuthTheme.forBrightness(brightness),
       child: Builder(
         builder: (context) {
           final theme = Theme.of(context);
           return Scaffold(
-            backgroundColor: AppColors.lightBackground,
+            backgroundColor: isDark
+                ? AppColors.darkBackground
+                : AppColors.lightBackground,
             body: SafeArea(
               child: Column(
                 children: [
@@ -76,11 +80,17 @@ class _AuthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canPop = Navigator.of(context).canPop();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
+    final sub = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+    final line = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(canPop ? 12 : 24, 8, 24, 14),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.lightBorder)),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: line)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,13 +100,13 @@ class _AuthHeader extends StatelessWidget {
               key: const Key('auth_back_button'),
               tooltip: 'Back',
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: const Text(
+              icon: Text(
                 '\u2190',
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.legalNavy,
+                  color: ink,
                 ),
               ),
               onPressed: () => Navigator.of(context).maybePop(),
@@ -122,10 +132,7 @@ class _AuthHeader extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       'Nyaya Mitra',
-                      style: AppTypography.brandTitle(
-                        context,
-                        color: AppColors.legalNavy,
-                      ),
+                      style: AppTypography.brandTitle(context, color: ink),
                     ),
                   ],
                 ),
@@ -134,17 +141,13 @@ class _AuthHeader extends StatelessWidget {
                   title,
                   style: AppTypography.legislationHeadline(
                     context,
-                    color: AppColors.legalNavy,
+                    color: ink,
                   ).copyWith(fontSize: 28, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    height: 1.5,
-                    color: AppColors.lightTextSecondary,
-                  ),
+                  style: TextStyle(fontSize: 14, height: 1.5, color: sub),
                 ),
               ],
             ),
@@ -241,7 +244,10 @@ class _Appear extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (context, v, child) => Opacity(
         opacity: v,
-        child: Transform.translate(offset: Offset(0, (1 - v) * 8), child: child),
+        child: Transform.translate(
+          offset: Offset(0, (1 - v) * 8),
+          child: child,
+        ),
       ),
       child: child,
     );
@@ -266,57 +272,60 @@ class AuthBannerMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final errAccent = isDark ? AuthTheme.errorDark : AuthTheme.error;
     final accent = isError
-        ? AuthTheme.error
+        ? errAccent
         : (isSuccess
               ? AppColors.statusSuccess
               : (isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold));
     final textColor = isError
-        ? AuthTheme.error
+        ? errAccent
         : (isDark ? AppColors.darkTextPrimary : AppColors.legalNavy);
 
-    return _Appear(child: Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: accent.withValues(alpha: 0.35)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                isError
-                    ? Icons.error_outline_rounded
-                    : (isSuccess
-                          ? Icons.check_circle_outline_rounded
-                          : Icons.info_outline_rounded),
-                size: 18,
-                color: accent,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  message,
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.45,
-                    color: textColor,
+    return _Appear(
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: accent.withValues(alpha: 0.35)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  isError
+                      ? Icons.error_outline_rounded
+                      : (isSuccess
+                            ? Icons.check_circle_outline_rounded
+                            : Icons.info_outline_rounded),
+                  size: 18,
+                  color: accent,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.45,
+                      color: textColor,
+                    ),
                   ),
                 ),
-              ),
+              ],
+            ),
+            if (action != null) ...[
+              const SizedBox(height: 10),
+              Align(alignment: Alignment.centerLeft, child: action!),
             ],
-          ),
-          if (action != null) ...[
-            const SizedBox(height: 10),
-            Align(alignment: Alignment.centerLeft, child: action!),
           ],
-        ],
+        ),
       ),
-    ));
+    );
   }
 }
 

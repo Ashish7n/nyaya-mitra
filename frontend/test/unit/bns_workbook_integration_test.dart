@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nyaya_mitra/features/sections/models/bns_section.dart';
+import 'package:nyaya_mitra/features/sections/models/legal_section.dart';
 import 'package:nyaya_mitra/features/sections/models/chapter.dart';
 import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 

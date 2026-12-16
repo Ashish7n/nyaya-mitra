@@ -4,9 +4,9 @@ import '../../../core/theme/app_colors.dart';
 import '../controllers/account_controller.dart';
 import '../services/auth_validation.dart';
 import '../widgets/auth_form_widgets.dart';
-import 'reset_password_screen.dart';
+import 'reset_otp_screen.dart';
 
-/// Requests a single-use password reset link without disclosing account existence.
+/// Requests a 6-digit password reset OTP without disclosing account existence.
 class ForgotPasswordScreen extends StatefulWidget {
   final AccountController accountController;
   final String? initialEmail;
@@ -24,7 +24,6 @@ class ForgotPasswordScreen extends StatefulWidget {
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-  bool _submitted = false;
 
   @override
   void initState() {
@@ -46,22 +45,27 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Future<void> _submitRequest() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
+    final normalizedEmail = AuthValidation.normalizeEmail(
+      _emailController.text,
+    );
     final ok = await widget.accountController.requestPasswordReset(
-      email: _emailController.text,
+      email: normalizedEmail,
     );
     if (!mounted) return;
     if (ok) {
-      setState(() {
-        _submitted = true;
-      });
+      _openResetOtpScreen(email: normalizedEmail);
     }
   }
 
-  void _openResetScreen() {
+  void _openResetOtpScreen({String? email}) {
+    final targetEmail =
+        email ?? AuthValidation.normalizeEmail(_emailController.text);
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            ResetPasswordScreen(accountController: widget.accountController),
+        builder: (_) => ResetOtpScreen(
+          accountController: widget.accountController,
+          initialEmail: targetEmail.isEmpty ? null : targetEmail,
+        ),
       ),
     );
   }
@@ -76,13 +80,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       builder: (context, _) {
         final isBusy = widget.accountController.isBusy;
         final error = widget.accountController.errorMessage;
-        final notice = widget.accountController.statusNotice;
 
         return AuthScreenShell(
           appBarTitle: 'Forgot Password',
           headline: 'Reset your password',
           subtitle:
-              'Enter the email address for your Nyaya Mitra email/password account. Reset links expire after 1 hour.',
+              'Enter the email address for your Nyaya Mitra email/password account. We will send a 6-digit verification code valid for 5 minutes.',
           children: [
             Form(
               key: _formKey,
@@ -95,6 +98,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     enabled: !isBusy,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.email],
                     autocorrect: false,
                     onFieldSubmitted: (_) => isBusy ? null : _submitRequest(),
                     decoration: InputDecoration(
@@ -113,14 +117,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       isError: true,
                     ),
                   ],
-                  if (_submitted && notice != null) ...[
-                    const SizedBox(height: 14),
-                    AuthBannerMessage(
-                      key: const Key('forgot_password_success_banner'),
-                      message: notice,
-                      isSuccess: true,
-                    ),
-                  ],
                   const SizedBox(height: 18),
                   FilledButton(
                     key: const Key('forgot_password_submit_button'),
@@ -131,13 +127,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Send Reset Link'),
+                        : const Text('Send Reset Code'),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
-                    key: const Key('forgot_to_reset_button'),
-                    onPressed: isBusy ? null : _openResetScreen,
-                    child: const Text('I already have a reset link or token'),
+                    key: const Key('forgot_to_reset_otp_button'),
+                    onPressed: isBusy ? null : () => _openResetOtpScreen(),
+                    child: const Text('I already have a reset code'),
                   ),
                   const SizedBox(height: 8),
                   TextButton(

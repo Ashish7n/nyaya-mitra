@@ -56,14 +56,12 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => FadeTransition(
-        opacity: _t,
-        child: SlideTransition(
-          position: _t.drive(
-            Tween(begin: const Offset(0, 0.03), end: Offset.zero),
-          ),
-          child: widget.child,
-        ),
-      );
+    opacity: _t,
+    child: SlideTransition(
+      position: _t.drive(Tween(begin: const Offset(0, 0.03), end: Offset.zero)),
+      child: widget.child,
+    ),
+  );
 }
 
 /// Remembers whether Home's entrance has played this session.

@@ -142,15 +142,18 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        // Verify filled bookmark icon with antiqueGold color in AppBar
+        // Verify filled bookmark icon with antiqueGold color in header button
+        final bookmarkBtnFinder = find.byKey(
+          const Key('bookmark_action_button'),
+        );
         final filledFinder = find.descendant(
-          of: find.byType(AppBar),
+          of: bookmarkBtnFinder,
           matching: find.byIcon(Icons.bookmark),
         );
         expect(filledFinder, findsOneWidget);
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: bookmarkBtnFinder,
             matching: find.byIcon(Icons.bookmark_outline),
           ),
           findsNothing,
@@ -188,15 +191,18 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
 
-        // Verify icon flipped to filled gold in AppBar
+        // Verify icon flipped to filled gold in header button
+        final bookmarkBtnFinder = find.byKey(
+          const Key('bookmark_action_button'),
+        );
         final appBarBookmarkFinder = find.descendant(
-          of: find.byType(AppBar),
+          of: bookmarkBtnFinder,
           matching: find.byIcon(Icons.bookmark),
         );
         expect(appBarBookmarkFinder, findsOneWidget);
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: bookmarkBtnFinder,
             matching: find.byIcon(Icons.bookmark_outline),
           ),
           findsNothing,
@@ -238,7 +244,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: find.byKey(const Key('bookmark_action_button')),
             matching: find.byIcon(Icons.bookmark),
           ),
           findsOneWidget,
@@ -254,14 +260,17 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         // Verify icon flipped to outline
+        final bookmarkBtnFinder = find.byKey(
+          const Key('bookmark_action_button'),
+        );
         final appBarOutlineFinder = find.descendant(
-          of: find.byType(AppBar),
+          of: bookmarkBtnFinder,
           matching: find.byIcon(Icons.bookmark_outline),
         );
         expect(appBarOutlineFinder, findsOneWidget);
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: bookmarkBtnFinder,
             matching: find.byIcon(Icons.bookmark),
           ),
           findsNothing,
@@ -317,7 +326,7 @@ void main() {
 
         // Verify in-memory state remained unbookmarked and icon did not flip to saved
         final appBarOutlineFinder = find.descendant(
-          of: find.byType(AppBar),
+          of: find.byKey(const Key('bookmark_action_button')),
           matching: find.byIcon(Icons.bookmark_outline),
         );
         expect(appBarOutlineFinder, findsOneWidget);
@@ -355,17 +364,20 @@ void main() {
         await tester.pumpAndSettle();
 
         // At Section 42: Not bookmarked (outline)
+        final bookmarkBtnFinder = find.byKey(
+          const Key('bookmark_action_button'),
+        );
         expect(find.text('SECTION 42'), findsOneWidget);
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: bookmarkBtnFinder,
             matching: find.byIcon(Icons.bookmark_outline),
           ),
           findsOneWidget,
         );
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: bookmarkBtnFinder,
             matching: find.byIcon(Icons.bookmark),
           ),
           findsNothing,
@@ -381,14 +393,14 @@ void main() {
         expect(find.text('SECTION 43'), findsOneWidget);
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: bookmarkBtnFinder,
             matching: find.byIcon(Icons.bookmark),
           ),
           findsOneWidget,
         );
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: bookmarkBtnFinder,
             matching: find.byIcon(Icons.bookmark_outline),
           ),
           findsNothing,
@@ -404,14 +416,14 @@ void main() {
         expect(find.text('SECTION 42'), findsOneWidget);
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: bookmarkBtnFinder,
             matching: find.byIcon(Icons.bookmark_outline),
           ),
           findsOneWidget,
         );
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: bookmarkBtnFinder,
             matching: find.byIcon(Icons.bookmark),
           ),
           findsNothing,

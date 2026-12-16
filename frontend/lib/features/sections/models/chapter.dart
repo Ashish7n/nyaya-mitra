@@ -1,5 +1,5 @@
 import '../../../core/network/api_exceptions.dart';
-import 'bns_section.dart';
+import 'legal_section.dart';
 
 List<String> _parseChapterStringList(dynamic rawValue) {
   if (rawValue is! List) return const [];

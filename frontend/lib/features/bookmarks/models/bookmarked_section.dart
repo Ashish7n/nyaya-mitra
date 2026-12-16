@@ -1,4 +1,4 @@
-import '../../sections/models/bns_section.dart';
+import '../../sections/models/legal_section.dart';
 
 /// Canonical law group ordering for bookmarks and statute sections.
 const List<String> kStatuteGroupOrder = ['bns', 'bnss', 'bsa'];

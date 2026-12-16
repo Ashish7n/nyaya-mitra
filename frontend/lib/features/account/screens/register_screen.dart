@@ -10,7 +10,8 @@ import 'email_verification_screen.dart';
 
 /// Registration screen for creating a Nyaya Mitra email/password account.
 ///
-/// Requires email verification (24h link) before session tokens are issued.
+/// Requires 6-digit email OTP verification (valid for 5 minutes) before
+/// session tokens are issued.
 class RegisterScreen extends StatefulWidget {
   final AccountController accountController;
 
@@ -86,10 +87,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final p = widget.accountController.profile;
     if (p != null) {
       AppSnack.show(
-      context,
-      'Signed in as ${p.displayName} (${p.publicUserId})',
-      kind: SnackKind.success,
-    );
+        context,
+        'Signed in as ${p.displayName} (${p.publicUserId})',
+        kind: SnackKind.success,
+      );
     }
     Navigator.of(context).pop();
   }
@@ -170,7 +171,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         tooltip: _obscurePassword
                             ? 'Show password'
                             : 'Hide password',
-                        icon: PasswordVisibilityIcon(obscured: _obscurePassword),
+                        icon: PasswordVisibilityIcon(
+                          obscured: _obscurePassword,
+                        ),
                         onPressed: () {
                           setState(() {
                             _obscurePassword = !_obscurePassword;
@@ -236,8 +239,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         : const Text('Create Account'),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         'Already have an account?',

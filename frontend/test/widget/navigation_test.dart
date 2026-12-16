@@ -5,8 +5,9 @@ import 'package:nyaya_mitra/app.dart';
 import 'package:nyaya_mitra/core/theme/theme_controller.dart';
 import 'package:nyaya_mitra/features/home/screens/home_screen.dart';
 import 'package:nyaya_mitra/features/browse/screens/explore_laws_screen.dart';
-import 'package:nyaya_mitra/features/saved/screens/saved_screen.dart';
+import 'package:nyaya_mitra/features/bookmarks/screens/saved_screen.dart';
 import 'package:nyaya_mitra/features/settings/screens/settings_screen.dart';
+import 'package:nyaya_mitra/shared/widgets/sliding_nav_bar.dart';
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -15,11 +16,13 @@ import 'package:nyaya_mitra/core/network/api_client.dart';
 import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 
 void main() {
-  group('Phase 2 Navigation & Theme Shell Tests', () {
+  group('Navigation & Theme Shell Tests', () {
     testWidgets('renders four navigation destinations and switches tabs', (
       tester,
     ) async {
-      SharedPreferences.setMockInitialValues({'nyaya_mitra_welcome_completed': true});
+      SharedPreferences.setMockInitialValues({
+        'nyaya_mitra_welcome_completed': true,
+      });
       final themeController = ThemeController();
       final mockClient = MockClient((request) async {
         return http.Response(
@@ -48,7 +51,8 @@ void main() {
       expect(find.text('Bharatiya Nyaya Sanhita, 2023'), findsOneWidget);
 
       // Verify all 4 navigation labels exist in approved order
-      final navBarFinder = find.byType(NavigationBar);
+      final navBarFinder = find.byType(SlidingNavBar);
+      expect(navBarFinder, findsOneWidget);
       expect(
         find.descendant(of: navBarFinder, matching: find.text('Home')),
         findsOneWidget,

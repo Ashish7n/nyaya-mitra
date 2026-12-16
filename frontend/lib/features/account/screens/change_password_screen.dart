@@ -55,11 +55,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
     if (ok) {
       AppSnack.show(
-      context,
-      widget.accountController.statusNotice ??
-                'Password updated. Other active sessions were signed out.',
-      kind: SnackKind.success,
-    );
+        context,
+        widget.accountController.statusNotice ??
+            'Password updated. Other active sessions were signed out.',
+        kind: SnackKind.success,
+      );
       Navigator.of(context).pop();
     }
   }

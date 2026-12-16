@@ -14,7 +14,9 @@ class AccountRepository {
     : _apiClient = apiClient ?? _createConfiguredClient();
 
   static ApiClient? _createConfiguredClient() {
-    final config = AppConfig.tryFromEnvironment();
+    final config = AppConfig.tryFromEnvironment(
+      timeout: const Duration(seconds: 25),
+    );
     if (config == null) return null;
     return ApiClient(config: config);
   }
@@ -70,11 +72,17 @@ class AccountRepository {
     );
   }
 
-  Future<AccountMessageResult> verifyEmail({required String token}) {
+  Future<AccountMessageResult> verifyEmail({
+    required String email,
+    required String otp,
+  }) {
     final client = _requireClient();
     return client.post<AccountMessageResult>(
       '/api/v1/auth/verify-email',
-      body: <String, dynamic>{'token': token.trim()},
+      body: <String, dynamic>{
+        'email': email.trim().toLowerCase(),
+        'otp': otp.trim(),
+      },
       fromJson: (json) =>
           AccountMessageResult.fromJson(json as Map<String, dynamic>),
     );
@@ -119,16 +127,35 @@ class AccountRepository {
     );
   }
 
+  Future<VerifyResetOtpResult> verifyResetOtp({
+    required String email,
+    required String otp,
+  }) {
+    final client = _requireClient();
+    return client.post<VerifyResetOtpResult>(
+      '/api/v1/auth/verify-reset-otp',
+      body: <String, dynamic>{
+        'email': email.trim().toLowerCase(),
+        'otp': otp.trim(),
+      },
+      fromJson: (json) =>
+          VerifyResetOtpResult.fromJson(json as Map<String, dynamic>),
+    );
+  }
+
   Future<AccountMessageResult> resetPassword({
-    required String token,
+    required String resetToken,
     required String newPassword,
+    String? email,
   }) {
     final client = _requireClient();
     return client.post<AccountMessageResult>(
       '/api/v1/auth/reset-password',
       body: <String, dynamic>{
-        'token': token.trim(),
+        'reset_token': resetToken.trim(),
         'new_password': newPassword,
+        if (email != null && email.trim().isNotEmpty)
+          'email': email.trim().toLowerCase(),
       },
       fromJson: (json) =>
           AccountMessageResult.fromJson(json as Map<String, dynamic>),

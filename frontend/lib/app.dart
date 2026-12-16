@@ -5,7 +5,6 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/account/controllers/account_controller.dart';
 import 'features/account/screens/startup_gate.dart';
-import 'features/account/services/auth_link_service.dart';
 import 'features/bookmarks/controllers/bookmark_controller.dart';
 import 'features/history/controllers/history_controller.dart';
 import 'features/sections/services/section_repository.dart';
@@ -20,7 +19,6 @@ class NyayaMitraApp extends StatelessWidget {
   final SectionRepository? sectionRepository;
   final BookmarkController? bookmarkController;
   final HistoryController? historyController;
-  final AuthLinkService? authLinkService;
 
   const NyayaMitraApp({
     super.key,
@@ -30,7 +28,6 @@ class NyayaMitraApp extends StatelessWidget {
     this.sectionRepository,
     this.bookmarkController,
     this.historyController,
-    this.authLinkService,
   });
 
   @override
@@ -56,7 +53,6 @@ class NyayaMitraApp extends StatelessWidget {
               sectionRepository: sectionRepository,
               bookmarkController: bookmarkController,
               historyController: historyController,
-              authLinkService: authLinkService,
             ),
           ),
         );

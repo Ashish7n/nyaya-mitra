@@ -15,7 +15,7 @@ class ApiException implements Exception {
 class NetworkException extends ApiException {
   const NetworkException([
     super.message =
-        'Unable to connect to the legal database server. Please check your network connection.',
+        'Unable to connect to the Nyaya Mitra server. Please check your network connection.',
   ]);
 }
 
@@ -23,7 +23,7 @@ class NetworkException extends ApiException {
 class ApiTimeoutException extends ApiException {
   const ApiTimeoutException([
     super.message =
-        'The request to the legal database timed out. Please try again.',
+        'The request timed out. Please try again.',
   ]);
 }
 

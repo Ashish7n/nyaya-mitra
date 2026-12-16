@@ -34,7 +34,7 @@ void main() {
         } on NetworkException catch (e) {
           expect(
             e.message,
-            contains('Unable to connect to the legal database server'),
+            contains('Unable to connect to the Nyaya Mitra server'),
           );
           expect(e.message, contains('verify the backend service is running'));
           expect(e.message, isNot(contains('errno = 111')));
@@ -61,7 +61,7 @@ void main() {
             isA<NetworkException>().having(
               (e) => e.message,
               'message',
-              contains('Unable to connect to the legal database server'),
+              contains('Unable to connect to the Nyaya Mitra server'),
             ),
           ),
         );

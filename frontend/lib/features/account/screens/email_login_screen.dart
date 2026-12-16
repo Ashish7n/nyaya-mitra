@@ -61,10 +61,10 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
       final p = widget.accountController.profile;
       if (p != null) {
         AppSnack.show(
-      context,
-      'Signed in as ${p.displayName} (${p.publicUserId})',
-      kind: SnackKind.success,
-    );
+          context,
+          'Signed in as ${p.displayName} (${p.publicUserId})',
+          kind: SnackKind.success,
+        );
       }
       Navigator.of(context).pop();
     }
@@ -108,10 +108,10 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
     final p = widget.accountController.profile;
     if (p != null) {
       AppSnack.show(
-      context,
-      'Signed in as ${p.displayName} (${p.publicUserId})',
-      kind: SnackKind.success,
-    );
+        context,
+        'Signed in as ${p.displayName} (${p.publicUserId})',
+        kind: SnackKind.success,
+      );
     }
     Navigator.of(context).pop();
   }
@@ -177,7 +177,9 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                         tooltip: _obscurePassword
                             ? 'Show password'
                             : 'Hide password',
-                        icon: PasswordVisibilityIcon(obscured: _obscurePassword),
+                        icon: PasswordVisibilityIcon(
+                          obscured: _obscurePassword,
+                        ),
                         onPressed: () {
                           setState(() {
                             _obscurePassword = !_obscurePassword;
@@ -209,7 +211,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                                 Icons.mark_email_unread_outlined,
                                 size: 18,
                               ),
-                              label: const Text('Verify Email / Resend Link'),
+                              label: const Text('Verify Email / Enter Code'),
                             )
                           : null,
                     ),
@@ -227,8 +229,9 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                         : const Text('Sign In'),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         'Need an account?',

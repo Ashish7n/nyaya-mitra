@@ -39,7 +39,7 @@ frontend/android/.gradle/
 *~
 .DS_Store
 Thumbs.db
-nyaya_mitra_translation_master_prompt.md
+docs/translation-master-prompt.md
 
 # Release binaries & signing credentials
 *.apk

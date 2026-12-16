@@ -15,6 +15,7 @@ import 'package:nyaya_mitra/features/home/screens/home_screen.dart';
 import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
 import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 import 'package:nyaya_mitra/navigation/main_navigation.dart';
+import 'package:nyaya_mitra/shared/widgets/sliding_nav_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -180,7 +181,7 @@ void main() {
 
         // Should switch to Explore tab in IndexedStack, NOT push a new route
         expect(nav.canPop(), isFalse);
-        final navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+        final navBar = tester.widget<SlidingNavBar>(find.byType(SlidingNavBar));
         expect(navBar.selectedIndex, 1);
 
         // ExploreLawsScreen should be active with BNSS selected
@@ -197,7 +198,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           tester
-              .widget<NavigationBar>(find.byType(NavigationBar))
+              .widget<SlidingNavBar>(find.byType(SlidingNavBar))
               .selectedIndex,
           0,
         );
@@ -212,7 +213,7 @@ void main() {
         expect(nav.canPop(), isFalse);
         expect(
           tester
-              .widget<NavigationBar>(find.byType(NavigationBar))
+              .widget<SlidingNavBar>(find.byType(SlidingNavBar))
               .selectedIndex,
           1,
         );

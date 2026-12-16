@@ -19,20 +19,19 @@ if str(BACKEND_DIR) not in sys.path:
 # Isolate destructive test resets and downgrade/upgrade cycles from public staging data.
 os.environ["TEST_PG_SCHEMA"] = os.getenv("TEST_PG_SCHEMA", "test_nyaya_mitra")
 
-from auth_config import AuthSettings, get_auth_settings  # noqa: E402
-from email_service import EmailDeliveryError, EmailMessage  # noqa: E402
-from main import app  # noqa: E402
-from pg_database import (  # noqa: E402
+from app.core.auth_config import AuthSettings, get_auth_settings  # noqa: E402
+from app.db.pg_database import (  # noqa: E402
     get_pg_session_factory,
     get_test_pg_schema,
     load_backend_env,
     reset_pg_engine,
 )
+from app.services.email_service import EmailDeliveryError, EmailMessage  # noqa: E402
+from main import app  # noqa: E402
 
 reset_pg_engine()
 
 TEST_GOOGLE_CLIENT_ID = "test-web-client-12345.apps.googleusercontent.com"
-TEST_FRONTEND_URL = "https://staging.nyayamitra.example"
 
 
 def ensure_staging_test_isolation() -> None:
@@ -57,8 +56,8 @@ def reset_test_accounts_and_sequence() -> None:
         db.execute(
             text(
                 "TRUNCATE TABLE "
-                "password_reset_tokens, "
-                "email_verification_tokens, "
+                "auth_rate_limits, "
+                "email_otp_challenges, "
                 "user_credentials, "
                 "account_deletion_requests, "
                 "security_events, "
@@ -117,9 +116,10 @@ def staging_auth_settings() -> AuthSettings:
         email_api_key="test-resend-key-never-real",
         email_from_address="security@nyayamitra.example",
         email_from_name="Nyaya Mitra",
-        frontend_app_url=TEST_FRONTEND_URL,
-        verification_token_expire_hours=24,
-        password_reset_token_expire_minutes=60,
+        otp_expire_minutes=5,
+        otp_max_attempts=5,
+        otp_resend_cooldown_seconds=60,
+        password_reset_session_expire_minutes=10,
     )
 
 

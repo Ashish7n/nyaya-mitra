@@ -8,7 +8,7 @@ import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.d
 import 'package:nyaya_mitra/features/bookmarks/models/bookmarked_section.dart';
 import 'package:nyaya_mitra/features/history/controllers/history_controller.dart';
 import 'package:nyaya_mitra/features/history/models/history_item.dart';
-import 'package:nyaya_mitra/features/sections/models/bns_section.dart';
+import 'package:nyaya_mitra/features/sections/models/legal_section.dart';
 import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

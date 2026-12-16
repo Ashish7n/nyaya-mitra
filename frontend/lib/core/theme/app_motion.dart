@@ -40,7 +40,9 @@ class FadeSlideTransitionsBuilder extends PageTransitionsBuilder {
   ) {
     if (AppMotion.reduced(context)) return child;
     final curved = animation.drive(CurveTween(curve: AppMotion.enter));
-    final outgoing = secondaryAnimation.drive(CurveTween(curve: Curves.easeInOut));
+    final outgoing = secondaryAnimation.drive(
+      CurveTween(curve: Curves.easeInOut),
+    );
     return FadeTransition(
       opacity: outgoing.drive(Tween(begin: 1.0, end: 0.88)),
       child: SlideTransition(

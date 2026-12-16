@@ -1,4 +1,4 @@
-import '../../sections/models/bns_section.dart';
+import '../../sections/models/legal_section.dart';
 
 /// Lightweight representation of a recently viewed statute section across BNS, BNSS, and BSA.
 ///

@@ -69,10 +69,10 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
 
     if (result != null) {
       AppSnack.show(
-      context,
-      'Account ${result.retiredPublicUserId} permanently deleted. Local bookmarks & history preserved.',
-      kind: SnackKind.success,
-    );
+        context,
+        'Account ${result.retiredPublicUserId} permanently deleted. Local bookmarks & history preserved.',
+        kind: SnackKind.success,
+      );
       Navigator.of(context).pop();
     }
   }
@@ -190,7 +190,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       filled: true,
                       fillColor: surface,
                       suffixIcon: IconButton(
-                        icon: PasswordVisibilityIcon(obscured: _obscurePassword),
+                        icon: PasswordVisibilityIcon(
+                          obscured: _obscurePassword,
+                        ),
                         onPressed: () {
                           setState(() {
                             _obscurePassword = !_obscurePassword;

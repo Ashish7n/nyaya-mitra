@@ -22,4 +22,13 @@ abstract final class WelcomePrefs {
       // Not being able to remember the choice only means Welcome shows again.
     }
   }
+
+  static Future<void> reset() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(StorageKeys.welcomeCompleted, false);
+    } catch (_) {
+      // Ignore preference write failure.
+    }
+  }
 }

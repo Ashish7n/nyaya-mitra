@@ -7,12 +7,13 @@ import 'package:nyaya_mitra/core/theme/theme_controller.dart';
 import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
 import 'package:nyaya_mitra/features/bookmarks/models/bookmarked_section.dart';
 import 'package:nyaya_mitra/features/browse/screens/explore_laws_screen.dart';
-import 'package:nyaya_mitra/features/sections/models/bns_section.dart';
+import 'package:nyaya_mitra/features/sections/models/legal_section.dart';
 import 'package:nyaya_mitra/features/sections/models/chapter.dart';
 import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
 import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 import 'package:nyaya_mitra/navigation/main_navigation.dart';
-import 'package:nyaya_mitra/features/saved/screens/saved_screen.dart';
+import 'package:nyaya_mitra/features/bookmarks/screens/saved_screen.dart';
+import 'package:nyaya_mitra/shared/widgets/sliding_nav_bar.dart';
 
 class FakeA11ySectionRepository extends Fake implements SectionRepository {
   @override
@@ -147,17 +148,16 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        // Bookmark button has tooltip
+        // Back button and Bookmark button expose accessible tooltips & >= 48 touch targets
+        final backFinder = find.byKey(const Key('section_back_button'));
+        expect(backFinder, findsOneWidget);
+        final backButton = tester.widget<IconButton>(backFinder);
+        expect(backButton.tooltip, 'Back');
+
         final bookmarkFinder = find.byKey(const Key('bookmark_action_button'));
         expect(bookmarkFinder, findsOneWidget);
         final bookmarkButton = tester.widget<IconButton>(bookmarkFinder);
         expect(bookmarkButton.tooltip, 'Remove bookmark');
-
-        // Copy button has tooltip and key
-        final copyFinder = find.byKey(const Key('copy_action_button'));
-        expect(copyFinder, findsOneWidget);
-        final copyButton = tester.widget<IconButton>(copyFinder);
-        expect(copyButton.tooltip, 'Copy provision');
 
         // Previous and Next navigation buttons expose semantic labels and min touch target height >= 48
         final navFinder = find.byKey(const Key('section_nav_buttons'));
@@ -288,15 +288,14 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        // Verify all 4 navigation destinations exist with tooltips
-        final navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-        expect(navBar.destinations.length, 4);
-        final destinations = navBar.destinations.cast<NavigationDestination>();
+        // Verify all 4 navigation destinations exist with descriptive tooltips
+        final navBar = tester.widget<SlidingNavBar>(find.byType(SlidingNavBar));
+        expect(navBar.items.length, 4);
 
-        expect(destinations[0].tooltip, 'Home dashboard');
-        expect(destinations[1].tooltip, 'Explore BNS, BNSS, and BSA laws');
-        expect(destinations[2].tooltip, 'Bookmarked provisions');
-        expect(destinations[3].tooltip, 'Settings and preferences');
+        expect(navBar.items[0].tooltip, 'Home dashboard');
+        expect(navBar.items[1].tooltip, 'Explore BNS, BNSS, and BSA laws');
+        expect(navBar.items[2].tooltip, 'Bookmarked provisions');
+        expect(navBar.items[3].tooltip, 'Settings and preferences');
       },
     );
 

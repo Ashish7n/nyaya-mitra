@@ -7,7 +7,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/editorial_card.dart';
 import '../../../shared/widgets/editorial_skeleton.dart';
 import '../../../shared/widgets/law_label_badge.dart';
-import '../../sections/models/bns_section.dart';
+import '../../sections/models/legal_section.dart';
 import '../../sections/models/chapter.dart';
 
 /// Reference-driven expandable accordion card for displaying a statute chapter,

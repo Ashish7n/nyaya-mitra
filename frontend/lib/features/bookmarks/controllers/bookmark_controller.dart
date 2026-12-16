@@ -1,5 +1,4 @@
 import '../../../core/config/debug_loading.dart';
-import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../../../core/storage/local_storage_service.dart';
@@ -28,14 +27,15 @@ class BookmarkController extends ChangeNotifier {
   String? _errorMessage;
 
   // Serialized queue for write operations to prevent race conditions
-  Future<void> _writeQueue = Future.value();
+  final SerializedWriteQueue _writeQueue = SerializedWriteQueue();
 
   BookmarkController({LocalStorageService? storageService})
     : _storageService = storageService ?? LocalStorageService();
 
   static String _bookmarkKey(String actCode, dynamic sectionNumber) {
-    final normalizedAct =
-        actCode.trim().isNotEmpty ? actCode.trim().toLowerCase() : 'bns';
+    final normalizedAct = actCode.trim().isNotEmpty
+        ? actCode.trim().toLowerCase()
+        : 'bns';
     final normalizedSec = sectionNumber.toString().trim().toUpperCase();
     return '$normalizedAct::$normalizedSec';
   }
@@ -50,12 +50,12 @@ class BookmarkController extends ChangeNotifier {
   ) {
     final result = <String, List<BookmarkedSection>>{};
     for (final act in kStatuteGroupOrder) {
-      final matching = items
-          .where((b) => b.actCode.trim().toLowerCase() == act)
-          .toList()
-        ..sort(
-          (a, b) => compareSectionIdentifiers(a.sectionNumber, b.sectionNumber),
-        );
+      final matching =
+          items.where((b) => b.actCode.trim().toLowerCase() == act).toList()
+            ..sort(
+              (a, b) =>
+                  compareSectionIdentifiers(a.sectionNumber, b.sectionNumber),
+            );
       if (matching.isNotEmpty) {
         result[act] = List<BookmarkedSection>.unmodifiable(matching);
       }
@@ -127,7 +127,10 @@ class BookmarkController extends ChangeNotifier {
             if (item is Map<String, dynamic>) {
               try {
                 final bookmark = BookmarkedSection.fromJson(item);
-                final key = _bookmarkKey(bookmark.actCode, bookmark.sectionNumber);
+                final key = _bookmarkKey(
+                  bookmark.actCode,
+                  bookmark.sectionNumber,
+                );
                 if (seenKeys.add(key)) {
                   validItems.add(bookmark);
                 }
@@ -158,21 +161,6 @@ class BookmarkController extends ChangeNotifier {
     }
   }
 
-  /// Serializes write operations so rapid consecutive actions
-  /// cannot cause stale writes to overwrite newer bookmark state.
-  Future<T> _enqueueWrite<T>(Future<T> Function() operation) async {
-    final previous = _writeQueue;
-    final completer = Completer<void>();
-    _writeQueue = completer.future;
-
-    try {
-      await previous;
-      return await operation();
-    } finally {
-      completer.complete();
-    }
-  }
-
   /// Adds a new [bookmark] to storage.
   ///
   /// Prevents duplicates per (actCode, sectionNumber). If persistence fails,
@@ -196,7 +184,7 @@ class BookmarkController extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    return _enqueueWrite(() async {
+    return _writeQueue.enqueue(() async {
       try {
         await _persist();
       } catch (e) {
@@ -241,7 +229,7 @@ class BookmarkController extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    return _enqueueWrite(() async {
+    return _writeQueue.enqueue(() async {
       try {
         await _persist();
       } catch (e) {

@@ -9,7 +9,7 @@ import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
 import 'package:nyaya_mitra/core/storage/storage_keys.dart';
 import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
 import 'package:nyaya_mitra/features/bookmarks/models/bookmarked_section.dart';
-import 'package:nyaya_mitra/features/saved/screens/saved_screen.dart';
+import 'package:nyaya_mitra/features/bookmarks/screens/saved_screen.dart';
 import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
 import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 import 'package:nyaya_mitra/shared/widgets/editorial_card.dart';
@@ -310,13 +310,10 @@ void main() {
         expect(find.byKey(const Key('bookmarks_group_bnss')), findsOneWidget);
         expect(find.byKey(const Key('bookmarks_group_bsa')), findsOneWidget);
 
-        // Remove only BNS Section 42
+        // Remove only BNS Section 42 (wait for 360ms collapse animation)
         await tester.tap(find.byKey(const Key('remove_bookmark_bns_42')));
-        await tester.pump();
-        await tester.runAsync(
-          () => Future.delayed(const Duration(milliseconds: 100)),
-        );
-        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 150));
+        await tester.pumpAndSettle();
 
         // BNS group disappears automatically; BNSS & BSA stay in exact order
         expect(find.byKey(const Key('bookmarks_group_bns')), findsNothing);
@@ -454,10 +451,13 @@ void main() {
         expect(removeButton, findsOneWidget);
         await tester.tap(removeButton);
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 150));
+        await tester.pump(const Duration(milliseconds: 300));
         await tester.runAsync(
-          () => Future.delayed(const Duration(milliseconds: 100)),
+          () => Future.delayed(const Duration(milliseconds: 50)),
         );
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
 
         expect(find.text('No bookmarks yet!'), findsOneWidget);
         expect(
@@ -506,8 +506,10 @@ void main() {
 
         await tester.tap(find.byKey(const Key('remove_bookmark_bns_42')));
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 150));
+        await tester.pump(const Duration(milliseconds: 300));
         await tester.runAsync(
-          () => Future.delayed(const Duration(milliseconds: 100)),
+          () => Future.delayed(const Duration(milliseconds: 50)),
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
@@ -562,7 +564,7 @@ void main() {
         expect(find.text('SECTION 42'), findsOneWidget);
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: find.byKey(const Key('bookmark_action_button')),
             matching: find.byIcon(Icons.bookmark),
           ),
           findsOneWidget,

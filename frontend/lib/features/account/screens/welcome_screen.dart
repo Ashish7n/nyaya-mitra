@@ -149,8 +149,10 @@ class WelcomeScreen extends StatelessWidget {
           children: [
             for (final t in const ['BNS', 'BNSS', 'BSA'])
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   border: Border.all(color: AppColors.antiqueGold),
                   borderRadius: BorderRadius.circular(12),
@@ -383,8 +385,7 @@ class _Emblem extends StatelessWidget {
   const _Emblem();
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(painter: _EmblemPainter());
+  Widget build(BuildContext context) => CustomPaint(painter: _EmblemPainter());
 }
 
 class _EmblemPainter extends CustomPainter {
@@ -409,11 +410,20 @@ class _EmblemPainter extends CustomPainter {
     canvas.scale(k);
     canvas.drawPath(
       Path()
-        ..moveTo(12, 3)..lineTo(12, 21)
-        ..moveTo(5, 21)..lineTo(19, 21)
-        ..moveTo(4, 7)..lineTo(20, 7)
-        ..moveTo(4, 7)..lineTo(1, 15)..lineTo(7, 15)..close()
-        ..moveTo(20, 7)..lineTo(17, 15)..lineTo(23, 15)..close(),
+        ..moveTo(12, 3)
+        ..lineTo(12, 21)
+        ..moveTo(5, 21)
+        ..lineTo(19, 21)
+        ..moveTo(4, 7)
+        ..lineTo(20, 7)
+        ..moveTo(4, 7)
+        ..lineTo(1, 15)
+        ..lineTo(7, 15)
+        ..close()
+        ..moveTo(20, 7)
+        ..lineTo(17, 15)
+        ..lineTo(23, 15)
+        ..close(),
       gold..strokeWidth = 0.6,
     );
     canvas.restore();
@@ -434,23 +444,36 @@ class _CourthousePainter extends CustomPainter {
     canvas.save();
     canvas.scale(k);
     final d = Path()
-      ..moveTo(171, 20)..lineTo(171, 30)
-      ..moveTo(140, 62)..cubicTo(140, 44, 151, 30, 171, 30)
-      ..cubicTo(191, 30, 202, 44, 202, 62)..close()
-      ..moveTo(125, 62)..lineTo(217, 62)
-      ..moveTo(115, 76)..lineTo(227, 76)
-      ..moveTo(90, 120)..lineTo(252, 120)
-      ..moveTo(80, 128)..lineTo(262, 128);
+      ..moveTo(171, 20)
+      ..lineTo(171, 30)
+      ..moveTo(140, 62)
+      ..cubicTo(140, 44, 151, 30, 171, 30)
+      ..cubicTo(191, 30, 202, 44, 202, 62)
+      ..close()
+      ..moveTo(125, 62)
+      ..lineTo(217, 62)
+      ..moveTo(115, 76)
+      ..lineTo(227, 76)
+      ..moveTo(90, 120)
+      ..lineTo(252, 120)
+      ..moveTo(80, 128)
+      ..lineTo(262, 128);
     for (final x in const <double>[110, 138, 166, 176, 204, 232]) {
-      d..moveTo(x, 76)..lineTo(x, 120);
+      d
+        ..moveTo(x, 76)
+        ..lineTo(x, 120);
     }
     d
-      ..moveTo(40, 100)..cubicTo(40, 90, 48, 84, 57, 84)
+      ..moveTo(40, 100)
+      ..cubicTo(40, 90, 48, 84, 57, 84)
       ..cubicTo(66, 84, 74, 90, 74, 100)
-      ..moveTo(268, 100)..cubicTo(268, 90, 276, 84, 285, 84)
+      ..moveTo(268, 100)
+      ..cubicTo(268, 90, 276, 84, 285, 84)
       ..cubicTo(294, 84, 302, 90, 302, 100)
-      ..moveTo(57, 100)..lineTo(57, 128)
-      ..moveTo(285, 100)..lineTo(285, 128);
+      ..moveTo(57, 100)
+      ..lineTo(57, 128)
+      ..moveTo(285, 100)
+      ..lineTo(285, 128);
     canvas.drawPath(d, p);
     canvas.restore();
   }

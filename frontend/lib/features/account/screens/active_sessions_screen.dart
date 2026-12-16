@@ -74,9 +74,9 @@ class _ActiveSessionsScreenState extends State<ActiveSessionsScreen> {
     AppSnack.show(
       context,
       ok
-              ? 'Session revoked.'
-              : (widget.accountController.errorMessage ??
-                    'Failed to revoke session.'),
+          ? 'Session revoked.'
+          : (widget.accountController.errorMessage ??
+                'Failed to revoke session.'),
       kind: ok ? SnackKind.success : SnackKind.error,
     );
   }
@@ -112,11 +112,11 @@ class _ActiveSessionsScreenState extends State<ActiveSessionsScreen> {
       Navigator.of(context).pop();
     } else {
       AppSnack.show(
-      context,
-      widget.accountController.errorMessage ??
-                'Unable to revoke all sessions.',
-      kind: SnackKind.error,
-    );
+        context,
+        widget.accountController.errorMessage ??
+            'Unable to revoke all sessions.',
+        kind: SnackKind.error,
+      );
     }
   }
 

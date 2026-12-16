@@ -10,8 +10,11 @@ import '../../../core/network/api_exceptions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
-import '../models/bns_section.dart';
+import '../models/legal_section.dart';
 import '../services/section_repository.dart';
+import '../widgets/section_detail_panels.dart';
+import '../widgets/section_text_view.dart';
+import '../../../core/utils/nav_guard.dart';
 import '../../../core/utils/section_heading.dart';
 import '../../bookmarks/controllers/bookmark_controller.dart';
 import '../../bookmarks/models/bookmarked_section.dart';
@@ -53,6 +56,41 @@ class SectionDetailScreen extends StatefulWidget {
     this.bookmarkSequence,
     this.heroTag,
   });
+
+  /// Pushes a guarded route to view [sectionNumber] under [act].
+  static Future<T?> push<T>(
+    BuildContext context, {
+    required dynamic sectionNumber,
+    String? act,
+    SectionRepository? repository,
+    BookmarkController? bookmarkController,
+    HistoryController? historyController,
+    LanguageController? languageController,
+    String? initialLanguage,
+    int minSectionNumber = 1,
+    int maxSectionNumber = 358,
+    List<({String act, dynamic number})>? bookmarkSequence,
+    String? heroTag,
+  }) {
+    return NavGuard.push<T>(
+      context,
+      MaterialPageRoute<T>(
+        builder: (_) => SectionDetailScreen(
+          sectionNumber: sectionNumber,
+          act: act,
+          repository: repository,
+          bookmarkController: bookmarkController,
+          historyController: historyController,
+          languageController: languageController,
+          initialLanguage: initialLanguage,
+          minSectionNumber: minSectionNumber,
+          maxSectionNumber: maxSectionNumber,
+          bookmarkSequence: bookmarkSequence,
+          heroTag: heroTag,
+        ),
+      ),
+    );
+  }
 
   @override
   State<SectionDetailScreen> createState() => SectionDetailScreenState();
@@ -471,11 +509,6 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
             _currentSectionNumber,
             _resolvedActCode,
           );
-    final actPrefix = (widget.act?.trim().toUpperCase() == "BNSS")
-        ? "BNSS"
-        : (widget.act?.trim().toUpperCase() == "BSA")
-        ? "BSA"
-        : "BNS";
 
     return Scaffold(
       bottomNavigationBar: Container(
@@ -497,58 +530,61 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
       ),
       body: NoCopyShield(
         child: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 8, 8, 0),
-              child: Row(
-                children: [
-                  IconButton(
-                    key: const Key('section_back_button'),
-                    icon: const Icon(Icons.arrow_back_rounded),
-                    tooltip: 'Back',
-                    iconSize: 24,
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
+          bottom: false,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 8, 0),
+                child: Row(
+                  children: [
+                    IconButton(
+                      key: const Key('section_back_button'),
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      tooltip: 'Back',
+                      iconSize: 24,
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      onPressed: () => Navigator.of(context).maybePop(),
                     ),
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    key: const Key('bookmark_action_button'),
-                    icon: Icon(
-                      isSaved ? Icons.bookmark : Icons.bookmark_outline,
-                      color: isSaved ? AppColors.antiqueGold : null,
+                    const Spacer(),
+                    IconButton(
+                      key: const Key('bookmark_action_button'),
+                      icon: Icon(
+                        isSaved ? Icons.bookmark : Icons.bookmark_outline,
+                        color: isSaved ? AppColors.antiqueGold : null,
+                      ),
+                      tooltip: isSaved ? 'Remove bookmark' : 'Bookmark section',
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      onPressed:
+                          (_isLoading ||
+                              _errorMessage != null ||
+                              _detail == null)
+                          ? null
+                          : _toggleBookmark,
                     ),
-                    tooltip: isSaved ? 'Remove bookmark' : 'Bookmark section',
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    onPressed:
-                        (_isLoading || _errorMessage != null || _detail == null)
-                        ? null
-                        : _toggleBookmark,
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ValueListenableBuilder<double>(
-                valueListenable: ReadingPrefs.scale,
-                builder: (context, scale, _) => MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: TextScaler.linear(scale)),
-                  child: _buildBody(theme, isDark),
+                  ],
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                child: ValueListenableBuilder<double>(
+                  valueListenable: ReadingPrefs.scale,
+                  builder: (context, scale, _) => MediaQuery(
+                    data: MediaQuery.of(
+                      context,
+                    ).copyWith(textScaler: TextScaler.linear(scale)),
+                    child: _buildBody(theme, isDark),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-      )),
+      ),
     );
   }
 
@@ -675,12 +711,6 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
 
     final canGoPrevious = !_isLoading && _detail != null && prevSection != null;
     final canGoNext = !_isLoading && _detail != null && nextSection != null;
-
-    final actLabel = (widget.act?.trim().toUpperCase() == 'BNSS')
-        ? 'BNSS'
-        : (widget.act?.trim().toUpperCase() == 'BSA')
-        ? 'BSA'
-        : 'BNS';
 
     final seq = widget.bookmarkSequence;
     if (seq != null) {
@@ -814,99 +844,19 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
     return '$num. $h.';
   }
 
-  Widget _buildLanguagePills(bool isDark) {
-    // Telugu is offered only for laws that have Telugu statutory text.
-    if (!LawMetadata.forAct((widget.act ?? 'bns').toLowerCase()).hasTelugu) {
-      return const SizedBox.shrink();
-    }
-    final gold = isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold;
-    final line = isDark ? AppColors.darkBorder : AppColors.champagneBorder;
-    Widget pill(String code, String label) {
-      final on = _currentLanguage == code;
-      return GestureDetector(
-        key: Key('language_pill_$code'),
-        onTap: _isLoading ? null : () => _onLanguageChanged(code),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeInOutCubic,
-          width: 92,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: on
-                ? gold
-                : (isDark ? AppColors.darkSurface : AppColors.lightSurface),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: on ? gold : line),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-              color: on
-                  ? (isDark ? AppColors.darkBackground : AppColors.legalNavy)
-                  : (isDark ? AppColors.darkTextPrimary : AppColors.legalNavy),
-            ),
-          ),
-        ),
-      );
-    }
+  Widget _buildLanguagePills(bool isDark) => SectionLanguagePills(
+    act: widget.act ?? 'bns',
+    currentLanguage: _currentLanguage,
+    isLoading: _isLoading,
+    isDark: isDark,
+    onLanguageChanged: _onLanguageChanged,
+  );
 
-    return Column(
-      children: [
-        pill('en', 'English'),
-        const SizedBox(height: 6),
-        pill('te', 'తెలుగు'),
-      ],
-    );
-  }
-
-  Widget _buildIpcPanel(bool isDark, BnsSectionDetail detail) {
-    final act = (widget.act ?? 'bns').toLowerCase();
-    final refs = detail.relatedIpcSections
-        .map((e) => e.trim())
-        .where((e) => e.isNotEmpty)
-        .toList();
-    final law = LawMetadata.forAct(act).replacedAct;
-    final gold = isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold;
-    final line = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    return Container(
-      key: const Key('section_related_ipc_card'),
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: line),
-          bottom: BorderSide(color: line),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            act == 'bns' ? 'RELATED IPC REFERENCE' : 'RELATED REFERENCE',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1,
-              color: gold,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            key: const Key('section_related_ipc_value'),
-            '$law · ${refs.length == 1 ? 'Section' : 'Sections'} ${refs.join(', ')}',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.legalNavy,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildIpcPanel(bool isDark, BnsSectionDetail detail) => RelatedIpcPanel(
+    act: widget.act ?? 'bns',
+    detail: detail,
+    isDark: isDark,
+  );
 
   Widget _buildReadingSurface(ThemeData theme, bool isDark) {
     return Container(
@@ -922,7 +872,7 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
       ),
       child: SelectionArea(
         contextMenuBuilder: (context, state) => const SizedBox.shrink(),
-        child: _StatuteText(
+        child: StatuteText(
           title: _surfaceTitle(),
           text: _getDisplayText(),
           isDark: isDark,
@@ -1038,7 +988,7 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
       duration: const Duration(milliseconds: 200),
       child: IgnorePointer(
         ignoring: _isLoading,
-        child: _ContentEntrance(
+        child: ContentEntrance(
           triggerKey:
               '${identityHashCode(_detail)}|${identityHashCode(_languageSection)}',
           dx: _navDirection * 0.05,
@@ -1046,12 +996,6 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
         ),
       ),
     );
-  }
-
-  bool _hasGenuineTeluguHeading() {
-    final langHead = _languageSection?.heading.trim() ?? '';
-    if (langHead.isNotEmpty) return true;
-    return _detail?.hasTeluguHeading ?? false;
   }
 
   String _getDisplayHeading() {
@@ -1172,172 +1116,6 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Statutory text with hanging sub-section numbers. The wording is shown
-/// exactly as stored; only the layout (indent and number column) is added.
-class _StatuteText extends StatelessWidget {
-  const _StatuteText({
-    this.title,
-    required this.text,
-    required this.isDark,
-    required this.isTelugu,
-  });
-
-  final String? title;
-  final String text;
-  final bool isDark;
-  final bool isTelugu;
-
-  static final _clause = RegExp(
-    r'^\s*\(([0-9]+[A-Za-z]?|[a-z]{1,4}|[A-Z])\)\s*(.*)$',
-  );
-  static final _lead = RegExp(
-    r'^(.*?[\u2014\u2013]+)\s*\(([0-9]+[A-Za-z]?)\)\s*(.*)$',
-  );
-  static final _roman = RegExp(r'^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$');
-
-  int _level(String n) {
-    if (RegExp(r'^[0-9]').hasMatch(n)) return 0;
-    if (_roman.hasMatch(n)) return 2;
-    return 1;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
-    final gold = isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold;
-    final base =
-        theme.textTheme.bodyLarge?.copyWith(
-          fontSize: 17,
-          height: isTelugu ? 1.9 : 1.75,
-          color: ink,
-        ) ??
-        TextStyle(fontSize: 17, height: 1.75, color: ink);
-    final numStyle = base.copyWith(fontWeight: FontWeight.w700, color: gold);
-
-    Widget clause(String n, String body) {
-      final lvl = _level(n);
-      return Padding(
-        padding: EdgeInsets.only(top: 10, left: lvl * 22.0),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(width: 34, child: Text('($n)', style: numStyle)),
-            Expanded(child: Text(body, style: base)),
-          ],
-        ),
-      );
-    }
-
-    final children = <Widget>[];
-    if (title != null) {
-      children.add(
-        Text(title!, style: base.copyWith(fontWeight: FontWeight.w700)),
-      );
-    }
-    for (final raw in text.split(RegExp(r'\r?\n'))) {
-      final line = raw.trimRight();
-      if (line.trim().isEmpty) {
-        children.add(const SizedBox(height: 8));
-        continue;
-      }
-      final lead = _lead.firstMatch(line);
-      if (lead != null) {
-        children.add(
-          Text(
-            lead.group(1)!,
-            style: base.copyWith(fontWeight: FontWeight.w700),
-          ),
-        );
-        children.add(clause(lead.group(2)!, lead.group(3)!));
-        continue;
-      }
-      final c = _clause.firstMatch(line);
-      if (c != null) {
-        children.add(clause(c.group(1)!, c.group(2)!));
-        continue;
-      }
-      final lower = line.trimLeft();
-      final emphasised =
-          lower.startsWith('Explanation') ||
-          lower.startsWith('Illustration') ||
-          lower.startsWith('Provided');
-      children.add(
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Text(
-            line,
-            style: emphasised
-                ? base.copyWith(fontWeight: FontWeight.w600)
-                : base,
-          ),
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: children,
-    );
-  }
-}
-
-/// Fades and slides new provision content in whenever [triggerKey] changes.
-class _ContentEntrance extends StatefulWidget {
-  const _ContentEntrance({
-    required this.triggerKey,
-    required this.dx,
-    required this.child,
-  });
-
-  final String triggerKey;
-  final double dx;
-  final Widget child;
-
-  @override
-  State<_ContentEntrance> createState() => _ContentEntranceState();
-}
-
-class _ContentEntranceState extends State<_ContentEntrance>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 300),
-    value: 1,
-  );
-
-  @override
-  void didUpdateWidget(_ContentEntrance old) {
-    super.didUpdateWidget(old);
-    if (old.triggerKey != widget.triggerKey &&
-        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
-      _c.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
-    return FadeTransition(
-      opacity: t,
-      child: SlideTransition(
-        position: t.drive(
-          Tween(
-            begin: Offset(widget.dx, widget.dx == 0 ? 0.015 : 0),
-            end: Offset.zero,
-          ),
-        ),
-        child: widget.child,
       ),
     );
   }

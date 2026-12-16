@@ -1,8 +1,6 @@
 import '../../../shared/widgets/no_copy_shield.dart';
-import '../../../core/utils/nav_guard.dart';
 import '../../../shared/widgets/reveal.dart';
 import '../../../core/theme/app_motion.dart';
-import '../../../core/utils/section_heading.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/delayed_appear.dart';
 import '../../../core/config/debug_loading.dart';
@@ -11,22 +9,22 @@ import 'package:flutter/material.dart';
 import '../../../core/language/language_controller.dart';
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_typography.dart';
-import '../../../shared/widgets/editorial_card.dart';
 import '../../../shared/widgets/editorial_search_field.dart';
 import '../../../shared/widgets/editorial_skeleton.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_view.dart';
-import '../../../shared/widgets/law_label_badge.dart';
 import '../../bookmarks/controllers/bookmark_controller.dart';
 import '../../history/controllers/history_controller.dart';
-import '../../sections/models/bns_section.dart';
+import '../../sections/models/legal_section.dart';
 import '../../sections/models/chapter.dart';
 import '../../sections/models/law_metadata.dart';
 import '../../sections/screens/section_detail_screen.dart';
 import '../../sections/services/section_repository.dart';
+import '../widgets/compendium_info_sheet.dart';
 import '../widgets/expandable_chapter_card.dart';
 import '../widgets/law_banner.dart';
+import '../widgets/law_selector_bar.dart';
+import '../widgets/search_result_card.dart';
 
 /// Premium Editorial Explore Laws screen allowing users to browse and search
 /// strictly within one of the three criminal statutes: BNS, BNSS, or BSA.
@@ -379,19 +377,15 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
   }
 
   void _openSectionDetail(dynamic sectionNumber) {
-    NavGuard.push(
+    SectionDetailScreen.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => SectionDetailScreen(
-          sectionNumber: sectionNumber,
-          heroTag: 'sec_$sectionNumber',
-          act: _selectedAct,
-          repository: _repository,
-          bookmarkController: widget.bookmarkController,
-          historyController: widget.historyController,
-          languageController: widget.languageController,
-        ),
-      ),
+      sectionNumber: sectionNumber,
+      heroTag: 'sec_$sectionNumber',
+      act: _selectedAct,
+      repository: _repository,
+      bookmarkController: widget.bookmarkController,
+      historyController: widget.historyController,
+      languageController: widget.languageController,
     );
   }
 
@@ -407,165 +401,111 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
           : AppColors.lightBackground,
       body: NoCopyShield(
         child: SafeArea(
-        bottom: false,
-        child: RefreshIndicator(
-          color: isDark
-              ? AppColors.antiqueGoldLight
-              : AppColors.champagneGoldSolid,
-          onRefresh: () async => _loadChaptersForAct(_selectedAct),
-          child: ListView(
-            controller: _scrollController,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.only(bottom: 28),
-            children: [
-              // Reference-Matched Full-Bleed Architectural Hero + Overlapping Selector
-              _buildHeroWithSelector(context, theme, isDark),
+          bottom: false,
+          child: RefreshIndicator(
+            color: isDark
+                ? AppColors.antiqueGoldLight
+                : AppColors.champagneGoldSolid,
+            onRefresh: () async => _loadChaptersForAct(_selectedAct),
+            child: ListView(
+              controller: _scrollController,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.only(bottom: 28),
+              children: [
+                // Reference-Matched Full-Bleed Architectural Hero + Overlapping Selector
+                _buildHeroWithSelector(context, theme, isDark),
 
-              // Centered Publication Column
-              Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const SizedBox(height: 8),
+                // Centered Publication Column
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 760),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 8),
 
-                      // Reference Legislation Panel (with Emblem + 3-Col Stats Strip)
-                      _hasEverLoaded
-                          ? LawBanner(
-                              key: ValueKey('banner_${activeLaw.actCode}'),
-                              law: activeLaw,
-                            )
-                          : const DelayedAppear(
-                              delay: Duration(milliseconds: 300),
-                              child: LawCardSkeleton(),
-                            ),
-
-                      // Pill Search Control matching Reference
-                      _hasEverLoaded
-                          ? EditorialSearchField(
-                              controller: _searchController,
-                              clearButtonKey: const Key(
-                                'explore_search_clear_button',
+                        // Reference Legislation Panel (with Emblem + 3-Col Stats Strip)
+                        _hasEverLoaded
+                            ? LawBanner(
+                                key: ValueKey('banner_${activeLaw.actCode}'),
+                                law: activeLaw,
+                              )
+                            : const DelayedAppear(
+                                delay: Duration(milliseconds: 300),
+                                child: LawCardSkeleton(),
                               ),
-                              hintText:
-                                  'Search sections, provisions or topics...',
-                              margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                              onChanged: _onSearchChanged,
-                              onSubmitted: _executeSearch,
-                              onClear: _clearSearch,
-                            )
-                          : const DelayedAppear(
-                              delay: Duration(milliseconds: 300),
-                              child: SearchFieldSkeleton(),
-                            ),
 
-                      // Search Results or Chapters List
-                      if (_currentSearchQuery.isNotEmpty) ...[
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 6, 20, 2),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.filter_center_focus_rounded,
-                                size: 13,
-                                color: isDark
-                                    ? AppColors.antiqueGoldLight
-                                    : AppColors.champagneGoldText,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Searching within ${activeLaw.shortName}',
-                                key: const Key('explore_search_scope_label'),
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.lightTextSecondary,
+                        // Pill Search Control matching Reference
+                        _hasEverLoaded
+                            ? EditorialSearchField(
+                                controller: _searchController,
+                                clearButtonKey: const Key(
+                                  'explore_search_clear_button',
                                 ),
+                                hintText:
+                                    'Search sections, provisions or topics...',
+                                margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                                onChanged: _onSearchChanged,
+                                onSubmitted: _executeSearch,
+                                onClear: _clearSearch,
+                              )
+                            : const DelayedAppear(
+                                delay: Duration(milliseconds: 300),
+                                child: SearchFieldSkeleton(),
                               ),
-                            ],
-                          ),
-                        ),
-                        _buildSearchResults(theme, isDark, activeLaw),
-                      ] else
-                        _buildChapterAccordion(theme, isDark, activeLaw),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      )),
-    );
-  }
 
-  void _showCompendiumInfoSheet(BuildContext context, LawMetadata activeLaw) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetCtx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  ShaderMask(
-                    shaderCallback: (bounds) =>
-                        AppColors.richGoldGradient.createShader(bounds),
-                    child: const Icon(
-                      Icons.balance_rounded,
-                      color: Colors.white,
-                      size: 22,
+                        // Search Results or Chapters List
+                        if (_currentSearchQuery.isNotEmpty) ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 6, 20, 2),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.filter_center_focus_rounded,
+                                  size: 13,
+                                  color: isDark
+                                      ? AppColors.antiqueGoldLight
+                                      : AppColors.champagneGoldText,
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    'Searching within ${activeLaw.shortName}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    key: const Key(
+                                      'explore_search_scope_label',
+                                    ),
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: isDark
+                                          ? AppColors.darkTextSecondary
+                                          : AppColors.lightTextSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          _buildSearchResults(theme, isDark, activeLaw),
+                        ] else
+                          _buildChapterAccordion(theme, isDark, activeLaw),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'Nyaya Mitra Statutory Compendium',
-                    style: AppTypography.legislationHeadline(
-                      sheetCtx,
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.legalNavy,
-                    ).copyWith(fontSize: 18),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Browse the three Bharatiya Criminal Codes (BNS, BNSS, BSA) with verified statutory headings, bilingual BNS Telugu provisions, and exact section-number search.',
-                style: Theme.of(sheetCtx).textTheme.bodyMedium?.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.bodyText,
                 ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Currently viewing: ${activeLaw.officialTitle} (${activeLaw.totalChapters} Chapters · ${activeLaw.totalSections} Sections)',
-                style: Theme.of(sheetCtx).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: isDark
-                      ? AppColors.antiqueGoldLight
-                      : AppColors.champagneGoldText,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  void _showCompendiumInfoSheet(BuildContext context, LawMetadata activeLaw) =>
+      showCompendiumInfoSheet(context, activeLaw);
 
   Widget _buildHeroWithSelector(
     BuildContext context,
@@ -660,131 +600,12 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
     );
   }
 
-  Widget _buildSegmentedLawSelector(ThemeData theme, bool isDark) {
-    const laws = LawMetadata.allLaws;
-    final activeIdx = laws.indexWhere((l) => l.actCode == _selectedAct);
-    final selectedIdx = activeIdx < 0 ? 0 : activeIdx;
-
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(3.5),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.champagneBorder,
-          width: 0.9,
-        ),
-        boxShadow: isDark
-            ? const []
-            : const [
-                BoxShadow(
-                  color: Color(0x1614243B),
-                  blurRadius: 12,
-                  offset: Offset(0, 4),
-                ),
-              ],
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final segmentWidth = constraints.maxWidth / laws.length;
-
-          return SizedBox(
-            height: 44,
-            child: Stack(
-              children: [
-                // Subtle hairline separators between adjacent segments
-                for (int sep = 1; sep < laws.length; sep++)
-                  Positioned(
-                    left: segmentWidth * sep - 0.5,
-                    top: 11,
-                    bottom: 11,
-                    child: Container(
-                      width: 1,
-                      color: isDark
-                          ? AppColors.darkDivider
-                          : AppColors.subtleOutlineLight,
-                    ),
-                  ),
-
-                // Smoothly gliding opaque burnished champagne-gold block
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 320),
-                  curve: Curves.easeInOutCubic,
-                  left: segmentWidth * selectedIdx,
-                  top: 0,
-                  bottom: 0,
-                  width: segmentWidth,
-                  child: Container(
-                    key: const Key('explore_tab_indicator'),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.antiqueGoldLight
-                          : AppColors.antiqueGold,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: isDark
-                          ? const []
-                          : const [
-                              BoxShadow(
-                                color: Color(0x38966924),
-                                blurRadius: 8,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                    ),
-                  ),
-                ),
-
-                // Interactive tab labels on top of the sliding bar
-                Row(
-                  children: [
-                    for (int i = 0; i < laws.length; i++)
-                      Expanded(
-                        child: Semantics(
-                          button: true,
-                          selected: laws[i].actCode == _selectedAct,
-                          label: '${laws[i].shortName} law tab',
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              key: Key('explore_tab_${laws[i].actCode}'),
-                              onTap: () => selectLaw(laws[i].actCode),
-                              borderRadius: BorderRadius.circular(10),
-                              child: Center(
-                                child: AnimatedDefaultTextStyle(
-                                  duration: const Duration(milliseconds: 200),
-                                  curve: Curves.easeOut,
-                                  style: TextStyle(
-                                    fontFamily: AppTypography.bodySerifFamily,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.4,
-                                    color: laws[i].actCode == _selectedAct
-                                        ? (isDark
-                                              ? AppColors.darkBackground
-                                              : AppColors.white)
-                                        : (isDark
-                                              ? AppColors.darkTextPrimary
-                                              : AppColors.legalNavy),
-                                    fontFamilyFallback:
-                                        AppTypography.editorialSerifFallbacks,
-                                  ),
-                                  child: Text(laws[i].shortName),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
+  Widget _buildSegmentedLawSelector(ThemeData theme, bool isDark) =>
+      SegmentedLawSelector(
+        selectedAct: _selectedAct,
+        isDark: isDark,
+        onSelectLaw: selectLaw,
+      );
 
   Widget _buildSearchResults(
     ThemeData theme,
@@ -890,181 +711,13 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
     required bool isDark,
     required LawMetadata activeLaw,
     required BnsSectionSummary section,
-  }) {
-    final chapterTitle = section.displayChapterTitle;
-    final snippet = _extractNonKeywordSnippet(section, _currentSearchQuery);
-
-    return EditorialCard(
-      key: Key('search_result_${activeLaw.actCode}_${section.sectionNumber}'),
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      borderRadius: 12,
-      onTap: () => _openSectionDetail(section.sectionNumber),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    LawLabelBadge(actCode: activeLaw.shortName),
-                    SectionNumberPill(sectionNumber: section.sectionNumber),
-                    if (chapterTitle.isNotEmpty)
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 200),
-                        child: Text(
-                          chapterTitle,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: isDark
-                                ? AppColors.darkTextSecondary
-                                : AppColors.lightTextSecondary,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                _buildHighlightedText(
-                  text: section.headingEn.trim().isNotEmpty
-                      ? displaySectionHeading(section.headingEn)
-                      : 'Section ${section.sectionNumber}',
-                  query: _currentSearchQuery,
-                  baseStyle:
-                      theme.textTheme.titleSmall?.copyWith(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.legalNavy,
-                        height: 1.35,
-                      ) ??
-                      const TextStyle(),
-                  isDark: isDark,
-                ),
-                if (snippet != null && snippet.isNotEmpty) ...[
-                  const SizedBox(height: 5),
-                  _buildHighlightedText(
-                    text: snippet,
-                    query: _currentSearchQuery,
-                    maxLines: 2,
-                    baseStyle:
-                        theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 12,
-                          height: 1.4,
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.lightTextSecondary,
-                        ) ??
-                        const TextStyle(),
-                    isDark: isDark,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Icon(
-            Icons.chevron_right_rounded,
-            size: 20,
-            color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Extracts a brief context snippet strictly from displayed non-keyword fields.
-  /// Never exposes internal keywords.
-  String? _extractNonKeywordSnippet(BnsSectionSummary section, String query) {
-    final q = query.trim().toLowerCase();
-    if (q.isEmpty) return null;
-
-    if (section.headingEn.toLowerCase().contains(q)) {
-      return null; // Already highlighted in main heading
-    }
-
-    for (final candidate in [
-      section.headingTe.trim(),
-      section.chapterNameTe.trim(),
-      section.textEn.trim(),
-      section.textTe.trim(),
-    ]) {
-      if (candidate.isEmpty) continue;
-      final idx = candidate.toLowerCase().indexOf(q);
-      if (idx >= 0) {
-        if (candidate.length <= 120) return candidate;
-        final start = idx > 36 ? idx - 36 : 0;
-        final end = (start + 120) < candidate.length
-            ? start + 120
-            : candidate.length;
-        final prefix = start > 0 ? '...' : '';
-        final suffix = end < candidate.length ? '...' : '';
-        return '$prefix${candidate.substring(start, end).trim()}$suffix';
-      }
-    }
-    return null;
-  }
-
-  Widget _buildHighlightedText({
-    required String text,
-    required String query,
-    required TextStyle baseStyle,
-    required bool isDark,
-    int? maxLines,
-  }) {
-    final q = query.trim();
-    if (q.isEmpty) {
-      return Text(
-        text,
-        style: baseStyle,
-        maxLines: maxLines,
-        overflow: maxLines != null ? TextOverflow.ellipsis : null,
-      );
-    }
-
-    final lowerText = text.toLowerCase();
-    final lowerQuery = q.toLowerCase();
-    final matchIndex = lowerText.indexOf(lowerQuery);
-    if (matchIndex < 0) {
-      return Text(
-        text,
-        style: baseStyle,
-        maxLines: maxLines,
-        overflow: maxLines != null ? TextOverflow.ellipsis : null,
-      );
-    }
-
-    final matchEnd = matchIndex + q.length;
-    return Text.rich(
-      TextSpan(
-        style: baseStyle,
-        children: [
-          if (matchIndex > 0) TextSpan(text: text.substring(0, matchIndex)),
-          TextSpan(
-            text: text.substring(matchIndex, matchEnd),
-            style: baseStyle.copyWith(
-              backgroundColor: isDark
-                  ? AppColors.antiqueGold.withValues(alpha: 0.35)
-                  : AppColors.champagneTint,
-              color: isDark ? AppColors.antiqueGoldLight : AppColors.legalNavy,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          if (matchEnd < text.length) TextSpan(text: text.substring(matchEnd)),
-        ],
-      ),
-      maxLines: maxLines,
-      overflow: maxLines != null ? TextOverflow.ellipsis : TextOverflow.clip,
-    );
-  }
+  }) => ExploreSearchResultCard(
+    isDark: isDark,
+    activeLaw: activeLaw,
+    section: section,
+    query: _currentSearchQuery,
+    onTap: () => _openSectionDetail(section.sectionNumber),
+  );
 
   Widget _buildChapterAccordion(
     ThemeData theme,
@@ -1134,26 +787,36 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'CHAPTERS (${_chapters.length})',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.9,
-                  color: isDark
-                      ? AppColors.antiqueGoldLight
-                      : AppColors.champagneGoldText,
+              Expanded(
+                child: Text(
+                  'CHAPTERS (${_chapters.length})',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.9,
+                    color: isDark
+                        ? AppColors.antiqueGoldLight
+                        : AppColors.champagneGoldText,
+                  ),
                 ),
               ),
-              Text(
-                'Scope: ${activeLaw.shortName}',
-                key: const Key('explore_search_scope_label'),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Scope: ${activeLaw.shortName}',
+                  key: const Key('explore_search_scope_label'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
+                  ),
                 ),
               ),
             ],

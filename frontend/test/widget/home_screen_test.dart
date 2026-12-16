@@ -13,7 +13,7 @@ import 'package:nyaya_mitra/features/browse/screens/explore_laws_screen.dart';
 import 'package:nyaya_mitra/features/history/controllers/history_controller.dart';
 import 'package:nyaya_mitra/features/history/models/history_item.dart';
 import 'package:nyaya_mitra/features/home/screens/home_screen.dart';
-import 'package:nyaya_mitra/features/saved/screens/saved_screen.dart';
+import 'package:nyaya_mitra/features/bookmarks/screens/saved_screen.dart';
 import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
 import 'package:nyaya_mitra/features/sections/services/section_repository.dart';
 import 'package:nyaya_mitra/navigation/main_navigation.dart';

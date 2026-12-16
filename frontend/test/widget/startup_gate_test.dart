@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nyaya_mitra/core/security/token_storage.dart';
 import 'package:nyaya_mitra/features/account/controllers/account_controller.dart';
 import 'package:nyaya_mitra/features/account/screens/startup_gate.dart';
 import 'package:nyaya_mitra/features/account/screens/welcome_screen.dart';
@@ -9,12 +10,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('StartupGate.shouldShowWelcome', () {
-    bool show(AccountAuthState s, {bool done = false, bool unverified = false}) =>
-        StartupGate.shouldShowWelcome(
-          state: s,
-          completed: done,
-          hasUnverifiedStoredSession: unverified,
-        );
+    bool show(
+      AccountAuthState s, {
+      bool done = false,
+      bool unverified = false,
+    }) => StartupGate.shouldShowWelcome(
+      state: s,
+      completed: done,
+      hasUnverifiedStoredSession: unverified,
+    );
 
     test('registered session goes straight into the app', () {
       expect(show(AccountAuthState.registered), isFalse);
@@ -59,8 +63,14 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
       expect(find.text('NYAYA MITRA'), findsOneWidget);
-      expect(find.byKey(const Key('welcome_email_login_button')), findsOneWidget);
-      expect(find.byKey(const Key('welcome_create_account_button')), findsOneWidget);
+      expect(
+        find.byKey(const Key('welcome_email_login_button')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('welcome_create_account_button')),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('welcome_guest_button')), findsOneWidget);
       expect(find.text('Continue with Google'), findsOneWidget);
 
@@ -83,6 +93,42 @@ void main() {
       );
       await tester.pumpAndSettle(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('exitGuestMode and logout return StartupGate to WelcomeScreen', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'nyaya_mitra_welcome_completed': true,
+      });
+      final controller = AccountController(
+        tokenStorage: TokenStorage(store: InMemorySecureKeyValueStore()),
+      );
+      await controller.initialize();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StartupGate(
+            accountController: controller,
+            child: const Scaffold(body: Text('Main App')),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Main App'), findsOneWidget);
+
+      await controller.exitGuestMode();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(const ValueKey('startup_welcome')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('welcome_guest_button')));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Main App'), findsOneWidget);
+
+      await controller.logout();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(const ValueKey('startup_welcome')), findsOneWidget);
     });
   });
 }

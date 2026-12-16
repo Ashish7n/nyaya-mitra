@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 
-/// Complete ThemeData configurations for LexIndia-AI.
+/// Complete ThemeData configurations for Nyaya Mitra.
 /// Supports Light theme (default) and Dark theme.
 abstract class AppTheme {
   static ThemeData get lightTheme {

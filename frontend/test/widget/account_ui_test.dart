@@ -45,7 +45,9 @@ void main() {
   );
 
   setUp(() {
-    SharedPreferences.setMockInitialValues(<String, Object>{'nyaya_mitra_welcome_completed': true});
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'nyaya_mitra_welcome_completed': true,
+    });
   });
 
   group('Account UI & Navigation Integration Widget Tests', () {

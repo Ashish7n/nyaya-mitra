@@ -592,6 +592,17 @@ void main() {
             }
             ''', 200);
           }
+          if (path == '/sections/48/language/te') {
+            return utf8Response('''
+            {
+              "section_number": 48,
+              "language": "te",
+              "heading": "",
+              "text": "BNS సెక్షన్ 48 తెలుగు చట్ట వచనం.",
+              "translation_status": "translated"
+            }
+            ''', 200);
+          }
           if (path == '/sections/358') {
             return utf8Response('''
             {
@@ -623,6 +634,17 @@ void main() {
               "language": "en",
               "heading": "Repeal and savings",
               "text": "The Indian Penal Code is hereby repealed..."
+            }
+            ''', 200);
+          }
+          if (path == '/sections/358/language/te') {
+            return utf8Response('''
+            {
+              "section_number": 358,
+              "language": "te",
+              "heading": "రద్దు చేయట మరియు భద్రపరచుట.",
+              "text": "BNS సెక్షన్-358 తెలుగు చట్ట వచనం.",
+              "translation_status": "translated"
             }
             ''', 200);
           }
@@ -677,7 +699,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // English statutory heading & text visible
+        // English statutory heading & text visible by default
         expect(
           find.text('Mischief by killing or maiming animal'),
           findsWidgets,
@@ -689,35 +711,26 @@ void main() {
           findsOneWidget,
         );
 
-        // Supplied Telugu statutory text visible with proper Telugu label
-        expect(find.text('TELUGU TEXT / TRANSLATION'), findsOneWidget);
+        // Related IPC section numbers displayed cleanly as 428, 429 — never raw 428429
+        expect(find.text('RELATED IPC REFERENCE'), findsOneWidget);
         expect(
-          find.text('జంతువులను కావాలని చంపడం లేదా అంగవైకల్యం కలిగించడం.'),
+          find.byKey(const Key('section_related_ipc_value')),
           findsOneWidget,
         );
-        expect(
-          find.text(
-            'BNS సెక్షన్-325 – జంతువులను హింసించడం లేదా చంపడం పూర్తి చట్ట వచనం.',
-          ),
-          findsOneWidget,
-        );
-
-        // Related IPC section numbers displayed as 428, 429 — never raw 428429
-        expect(find.text('Related IPC Sections:'), findsOneWidget);
-        expect(find.text('428, 429'), findsOneWidget);
+        expect(find.textContaining('428, 429'), findsOneWidget);
         expect(find.textContaining('428429'), findsNothing);
 
         // Internal keywords remain hidden
         expect(find.text('Cruelty to Animals'), findsNothing);
 
-        // Switch language toggle to Telugu -> English reference remains displayed too
-        await tester.tap(find.text('తెలుగు (Telugu)'));
+        // Switch language toggle to Telugu -> Telugu label and translation render
+        await tester.tap(find.byKey(const Key('language_pill_te')));
         await tester.pumpAndSettle();
 
-        expect(find.text('ENGLISH STATUTORY TEXT'), findsOneWidget);
+        expect(find.text('TELUGU TEXT / TRANSLATION'), findsOneWidget);
         expect(
-          find.text('Mischief by killing or maiming animal'),
-          findsWidgets,
+          find.text('జంతువులను కావాలని చంపడం లేదా అంగవైకల్యం కలిగించడం'),
+          findsOneWidget,
         );
         expect(
           find.text(
@@ -726,7 +739,7 @@ void main() {
           findsOneWidget,
         );
 
-        // Verify Section 48 with empty heading_te and new provision flag (fresh screen key)
+        // Verify Section 48: switches to Telugu cleanly, no false IPC panel when no IPC match
         await tester.pumpWidget(
           MaterialApp(
             home: SectionDetailScreen(
@@ -742,15 +755,14 @@ void main() {
           find.text('Abetment outside India for offence in India'),
           findsWidgets,
         );
+        expect(find.byKey(const Key('section_related_ipc_card')), findsNothing);
+        await tester.tap(find.byKey(const Key('language_pill_te')));
+        await tester.pumpAndSettle();
         expect(find.text('BNS సెక్షన్ 48 తెలుగు చట్ట వచనం.'), findsOneWidget);
         expect(find.text('TELUGU TEXT / TRANSLATION'), findsOneWidget);
-        expect(
-          find.text('New Provision in BNS (No IPC Equivalent)'),
-          findsOneWidget,
-        );
         expect(find.textContaining('క్రొత్తగా చేర్చబడింది'), findsNothing);
 
-        // Verify Section 358: no false IPC reference, no new provision label, both EN/TE visible
+        // Verify Section 358: no false IPC reference, Telugu works on toggle, bottom tones right
         await tester.pumpWidget(
           MaterialApp(
             home: SectionDetailScreen(
@@ -763,20 +775,18 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Repeal and savings'), findsWidgets);
-        expect(find.text('BNS సెక్షన్-358 తెలుగు చట్ట వచనం.'), findsOneWidget);
-        expect(find.text('Related IPC Sections:'), findsNothing);
-        expect(
-          find.text('New Provision in BNS (No IPC Equivalent)'),
-          findsNothing,
-        );
+        expect(find.byKey(const Key('section_related_ipc_card')), findsNothing);
         expect(find.textContaining('వర్తించదు'), findsNothing);
+        await tester.tap(find.byKey(const Key('language_pill_te')));
+        await tester.pumpAndSettle();
+        expect(find.text('BNS సెక్షన్-358 తెలుగు చట్ట వచనం.'), findsOneWidget);
         final nav358 = tester.widget<SectionNavButtons>(
           find.byKey(const Key('section_nav_buttons')),
         );
         expect(nav358.tones.previous, NavTone.normal);
         expect(nav358.tones.next, NavTone.disabled);
 
-        // Verify Section 203 displays its Chapter 12 metadata, Telugu content & IPC 169
+        // Verify Section 203 displays its Chapter 12 metadata & IPC 169
         await tester.pumpWidget(
           MaterialApp(
             home: SectionDetailScreen(
@@ -793,7 +803,7 @@ void main() {
           find.text('Public servant unlawfully buying or bidding for property'),
           findsWidgets,
         );
-        expect(find.text('169'), findsOneWidget);
+        expect(find.textContaining('169'), findsOneWidget);
       },
     );
 

@@ -219,7 +219,7 @@ void main() {
         expect(historyController.history.length, 1);
 
         // Switch to Telugu
-        await tester.tap(find.text('తెలుగు (Telugu)'));
+        await tester.tap(find.byKey(const Key('language_pill_te')));
         await tester.pumpAndSettle();
 
         // History count should remain 1
@@ -227,7 +227,7 @@ void main() {
         expect(historyController.history[0].sectionNumber, 42);
 
         // Switch back to English
-        await tester.tap(find.text('English'));
+        await tester.tap(find.byKey(const Key('language_pill_en')));
         await tester.pumpAndSettle();
 
         // History count still remains 1

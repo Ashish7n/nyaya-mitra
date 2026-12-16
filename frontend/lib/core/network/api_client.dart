@@ -145,15 +145,15 @@ class ApiClient {
       rethrow;
     } on SocketException {
       throw const NetworkException(
-        'Unable to connect to the legal database server. Please verify the backend service is running.',
+        'Unable to connect to the Nyaya Mitra server. Please verify the backend service is running.',
       );
     } on HttpException {
       throw const NetworkException(
-        'A communication error occurred with the legal database server. Please try again.',
+        'A communication error occurred with the Nyaya Mitra server. Please try again.',
       );
     } on http.ClientException {
       throw const NetworkException(
-        'Unable to connect to the legal database server. Please verify the backend service is running.',
+        'Unable to connect to the Nyaya Mitra server. Please verify the backend service is running.',
       );
     } on FormatException catch (e) {
       throw MalformedResponseException(

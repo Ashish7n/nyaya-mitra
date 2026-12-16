@@ -6,15 +6,17 @@ import '../services/auth_validation.dart';
 import '../widgets/auth_form_widgets.dart';
 import 'email_login_screen.dart';
 
-/// Sets a new password using a single-use 1-hour reset token, revoking all sessions.
+/// Sets a new password using the reset token returned by `/api/v1/auth/verify-reset-otp`.
 class ResetPasswordScreen extends StatefulWidget {
   final AccountController accountController;
-  final String? initialToken;
+  final String resetToken;
+  final String? email;
 
   const ResetPasswordScreen({
     super.key,
     required this.accountController,
-    this.initialToken,
+    required this.resetToken,
+    this.email,
   });
 
   @override
@@ -23,7 +25,6 @@ class ResetPasswordScreen extends StatefulWidget {
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _tokenController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
 
@@ -34,9 +35,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialToken != null && widget.initialToken!.trim().isNotEmpty) {
-      _tokenController.text = widget.initialToken!.trim();
-    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.accountController.clearMessages();
     });
@@ -44,7 +42,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   void dispose() {
-    _tokenController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
@@ -53,19 +50,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Future<void> _submitReset() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final extractedToken = AuthValidation.extractOneTimeToken(
-      _tokenController.text,
-    );
-    if (extractedToken == null) {
-      widget.accountController.reportWebSignInError(
-        'Please enter a valid password reset link or token.',
-      );
-      return;
-    }
-
     final ok = await widget.accountController.resetPassword(
-      token: extractedToken,
+      resetToken: widget.resetToken,
       newPassword: _passwordController.text,
+      email: widget.email,
     );
     if (!mounted) return;
     if (ok) {
@@ -76,10 +64,15 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   }
 
   void _openLogin() {
+    final normalizedEmail = widget.email?.trim().toLowerCase();
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (_) =>
-            EmailLoginScreen(accountController: widget.accountController),
+        builder: (_) => EmailLoginScreen(
+          accountController: widget.accountController,
+          initialEmail: (normalizedEmail == null || normalizedEmail.isEmpty)
+              ? null
+              : normalizedEmail,
+        ),
       ),
     );
   }
@@ -95,9 +88,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         final isBusy = widget.accountController.isBusy;
         final error = widget.accountController.errorMessage;
         final notice = widget.accountController.statusNotice;
-        final hasPrefilledToken =
-            widget.initialToken != null &&
-            widget.initialToken!.trim().isNotEmpty;
 
         return AuthScreenShell(
           appBarTitle: 'Reset Password',
@@ -121,119 +111,107 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 child: const Text('Sign In with New Password'),
               ),
             ] else
-              Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (!hasPrefilledToken) ...[
+              AutofillGroup(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                       TextFormField(
-                        key: const Key('reset_token_input'),
-                        controller: _tokenController,
+                        key: const Key('reset_new_password_input'),
+                        controller: _passwordController,
                         enabled: !isBusy,
+                        obscureText: _obscurePassword,
                         textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.newPassword],
                         decoration: InputDecoration(
-                          labelText: 'Reset Link or Token',
+                          labelText: 'New Password',
+                          helperText:
+                              'Minimum 12 characters. Spaces and long passphrases are welcome.',
+                          helperMaxLines: 2,
                           filled: true,
                           fillColor: surface,
-                          prefixIcon: const Icon(Icons.key_outlined),
+                          prefixIcon: const Icon(Icons.lock_outline_rounded),
+                          suffixIcon: IconButton(
+                            key: const Key(
+                              'reset_new_password_visibility_toggle',
+                            ),
+                            tooltip: _obscurePassword
+                                ? 'Show new password'
+                                : 'Hide new password',
+                            icon: PasswordVisibilityIcon(
+                              obscured: _obscurePassword,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                _obscurePassword = !_obscurePassword;
+                              });
+                            },
+                          ),
                         ),
-                        validator: (value) {
-                          final extracted = AuthValidation.extractOneTimeToken(
-                            value ?? '',
-                          );
-                          if (extracted == null) {
-                            return 'Please paste a valid reset link or token.';
-                          }
-                          return null;
-                        },
+                        validator: AuthValidation.validateNewPassword,
                       ),
                       const SizedBox(height: 14),
-                    ],
-                    TextFormField(
-                      key: const Key('reset_new_password_input'),
-                      controller: _passwordController,
-                      enabled: !isBusy,
-                      obscureText: _obscurePassword,
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: 'New Password',
-                        helperText: 'Minimum 12 characters.',
-                        filled: true,
-                        fillColor: surface,
-                        prefixIcon: const Icon(Icons.lock_outline_rounded),
-                        suffixIcon: IconButton(
-                          key: const Key(
-                            'reset_new_password_visibility_toggle',
+                      TextFormField(
+                        key: const Key('reset_confirm_password_input'),
+                        controller: _confirmController,
+                        enabled: !isBusy,
+                        obscureText: _obscureConfirm,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.newPassword],
+                        onFieldSubmitted: (_) => isBusy ? null : _submitReset(),
+                        decoration: InputDecoration(
+                          labelText: 'Confirm New Password',
+                          filled: true,
+                          fillColor: surface,
+                          prefixIcon: const Icon(Icons.lock_outline_rounded),
+                          suffixIcon: IconButton(
+                            key: const Key(
+                              'reset_confirm_password_visibility_toggle',
+                            ),
+                            tooltip: _obscureConfirm
+                                ? 'Show confirm password'
+                                : 'Hide confirm password',
+                            icon: PasswordVisibilityIcon(
+                              obscured: _obscureConfirm,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                _obscureConfirm = !_obscureConfirm;
+                              });
+                            },
                           ),
-                          tooltip: _obscurePassword
-                              ? 'Show new password'
-                              : 'Hide new password',
-                          icon: PasswordVisibilityIcon(obscured: _obscurePassword),
-                          onPressed: () {
-                            setState(() {
-                              _obscurePassword = !_obscurePassword;
-                            });
-                          },
                         ),
+                        validator: (value) =>
+                            AuthValidation.validateConfirmPassword(
+                              value,
+                              _passwordController.text,
+                            ),
                       ),
-                      validator: AuthValidation.validateNewPassword,
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      key: const Key('reset_confirm_password_input'),
-                      controller: _confirmController,
-                      enabled: !isBusy,
-                      obscureText: _obscureConfirm,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => isBusy ? null : _submitReset(),
-                      decoration: InputDecoration(
-                        labelText: 'Confirm New Password',
-                        filled: true,
-                        fillColor: surface,
-                        prefixIcon: const Icon(Icons.lock_outline_rounded),
-                        suffixIcon: IconButton(
-                          key: const Key(
-                            'reset_confirm_password_visibility_toggle',
-                          ),
-                          tooltip: _obscureConfirm
-                              ? 'Show confirm password'
-                              : 'Hide confirm password',
-                          icon: PasswordVisibilityIcon(obscured: _obscureConfirm),
-                          onPressed: () {
-                            setState(() {
-                              _obscureConfirm = !_obscureConfirm;
-                            });
-                          },
+                      if (error != null) ...[
+                        const SizedBox(height: 14),
+                        AuthBannerMessage(
+                          key: const Key('reset_password_error_banner'),
+                          message: error,
+                          isError: true,
                         ),
-                      ),
-                      validator: (value) =>
-                          AuthValidation.validateConfirmPassword(
-                            value,
-                            _passwordController.text,
-                          ),
-                    ),
-                    if (error != null) ...[
-                      const SizedBox(height: 14),
-                      AuthBannerMessage(
-                        key: const Key('reset_password_error_banner'),
-                        message: error,
-                        isError: true,
+                      ],
+                      const SizedBox(height: 20),
+                      FilledButton(
+                        key: const Key('reset_password_submit_button'),
+                        onPressed: isBusy ? null : _submitReset,
+                        child: isBusy
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Reset Password'),
                       ),
                     ],
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      key: const Key('reset_password_submit_button'),
-                      onPressed: isBusy ? null : _submitReset,
-                      child: isBusy
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Reset Password'),
-                    ),
-                  ],
+                  ),
                 ),
               ),
           ],

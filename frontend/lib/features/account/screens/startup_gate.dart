@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -51,11 +50,14 @@ class _StartupGateState extends State<StartupGate> {
   bool _completed = false;
   bool _timedOut = false;
   bool? _showWelcome; // null while still deciding; latched once decided
+  int _lastWelcomeGateRevision = 0;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
+    _lastWelcomeGateRevision =
+        widget.accountController?.welcomeGateRevision ?? 0;
     unawaited(_load());
     _timer = Timer(widget.maxWait, () {
       if (mounted) setState(() => _timedOut = true);
@@ -87,6 +89,11 @@ class _StartupGateState extends State<StartupGate> {
 
   bool? _evaluate(AccountController c) {
     if (!_prefsLoaded) return null;
+    if (c.welcomeGateRevision != _lastWelcomeGateRevision) {
+      _lastWelcomeGateRevision = c.welcomeGateRevision;
+      _completed = false;
+      return _showWelcome = true;
+    }
     if (c.state == AccountAuthState.registered) {
       if (_showWelcome != false) unawaited(WelcomePrefs.markCompleted());
       return _showWelcome = false;

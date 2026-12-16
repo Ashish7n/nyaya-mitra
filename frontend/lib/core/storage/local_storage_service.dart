@@ -1,4 +1,25 @@
+import 'dart:async';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Serializes async write operations so rapid back-to-back mutations
+/// cannot overtake older writes in storage.
+class SerializedWriteQueue {
+  Future<void> _tail = Future.value();
+
+  Future<T> enqueue<T>(Future<T> Function() operation) async {
+    final previous = _tail;
+    final completer = Completer<void>();
+    _tail = completer.future;
+
+    try {
+      await previous;
+      return await operation();
+    } finally {
+      completer.complete();
+    }
+  }
+}
 
 /// Exception thrown when a local storage read, write, or removal operation fails.
 class StorageException implements Exception {

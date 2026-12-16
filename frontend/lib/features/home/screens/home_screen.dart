@@ -184,18 +184,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openSectionDetail(dynamic sectionNumber, {String act = 'bns'}) {
-    NavGuard.push(
+    SectionDetailScreen.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => SectionDetailScreen(
-          sectionNumber: sectionNumber,
-          act: act,
-          repository: widget.sectionRepository ?? SectionRepository(),
-          bookmarkController: _bookmarkController,
-          historyController: _historyController,
-          languageController: widget.languageController,
-        ),
-      ),
+      sectionNumber: sectionNumber,
+      act: act,
+      repository: widget.sectionRepository ?? SectionRepository(),
+      bookmarkController: _bookmarkController,
+      historyController: _historyController,
+      languageController: widget.languageController,
     );
   }
 

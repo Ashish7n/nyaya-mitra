@@ -733,12 +733,12 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tap Telugu segment in language switcher
-        await tester.tap(find.text('తెలుగు (Telugu)'));
+        await tester.tap(find.byKey(const Key('language_pill_te')));
         await tester.pumpAndSettle();
 
         expect(find.text('సాధారణ వివరణలు'), findsOneWidget);
 
-        // 2. BNSS untranslated provision
+        // 2. BNSS English-only provision omits Telugu pill cleanly
         await tester.pumpWidget(
           MaterialApp(
             home: SectionDetailScreen(
@@ -753,18 +753,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Switch to Telugu on BNSS
-        await tester.tap(find.text('తెలుగు (Telugu)'));
-        await tester.pumpAndSettle();
-
-        // Untranslated notice is shown
+        expect(find.byKey(const Key('language_pill_te')), findsNothing);
         expect(
-          find.text(
-            'Telugu translation is not yet available for this section.',
-          ),
-          findsOneWidget,
+          find.text('Trial of offences under Bharatiya Nyaya Sanhita'),
+          findsWidgets,
         );
-        expect(find.text('View English Provision'), findsOneWidget);
       },
     );
   });

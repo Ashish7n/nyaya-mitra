@@ -22,7 +22,9 @@ void main() {
     late SectionRepository offlineRepository;
 
     setUp(() async {
-      SharedPreferences.setMockInitialValues({'nyaya_mitra_welcome_completed': true});
+      SharedPreferences.setMockInitialValues({
+        'nyaya_mitra_welcome_completed': true,
+      });
       final storage = LocalStorageService();
       themeController = ThemeController(storageService: storage);
       languageController = LanguageController(storageService: storage);
@@ -157,14 +159,11 @@ void main() {
           const Key('chapter_1_section_1'),
         );
 
-        await tester.tap(find.byKey(const Key('language_pill_te')));
-        await tester.pumpAndSettle();
+        expect(find.text('SECTION 1'), findsOneWidget);
         expect(
-          find.text(
-            'Telugu translation is not yet available for this section.',
-          ),
-          findsOneWidget,
-        );
+          find.byKey(const Key('language_pill_te')),
+          findsNothing,
+        ); // BNSS has no Telugu statutory edition yet
 
         await tester.tap(find.byKey(const Key('section_back_button')));
         await tester.pumpAndSettle();

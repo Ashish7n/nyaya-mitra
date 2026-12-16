@@ -85,6 +85,33 @@ class AccountMessageResult {
   }
 }
 
+/// Response returned by `POST /api/v1/auth/verify-reset-otp`.
+class VerifyResetOtpResult {
+  final String status;
+  final String message;
+  final String resetToken;
+
+  const VerifyResetOtpResult({
+    required this.status,
+    required this.message,
+    required this.resetToken,
+  });
+
+  factory VerifyResetOtpResult.fromJson(Map<String, dynamic> json) {
+    final token = (json['reset_token']?.toString() ?? '').trim();
+    if (token.isEmpty) {
+      throw const FormatException(
+        'Verify reset OTP response missing reset_token',
+      );
+    }
+    return VerifyResetOtpResult(
+      status: json['status']?.toString() ?? 'success',
+      message: json['message']?.toString() ?? '',
+      resetToken: token,
+    );
+  }
+}
+
 /// Response from `/api/v1/auth/google`, `/api/v1/auth/login`, and `/api/v1/auth/refresh`.
 class AuthSessionResult {
   final StoredAuthTokens tokens;

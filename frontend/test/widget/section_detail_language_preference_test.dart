@@ -219,8 +219,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Switch to Telugu on this screen using 'తెలుగు (Telugu)' button
-        await tester.tap(find.text('తెలుగు (Telugu)'));
+        // Switch to Telugu on this screen using language pill
+        await tester.tap(find.byKey(const Key('language_pill_te')));
         await tester.pumpAndSettle();
 
         final state = tester.state<SectionDetailScreenState>(

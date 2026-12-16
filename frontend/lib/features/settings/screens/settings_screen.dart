@@ -9,11 +9,6 @@ import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/reveal.dart';
 import '../../account/controllers/account_controller.dart';
 import '../../account/screens/account_profile_screen.dart';
-import '../../account/screens/active_sessions_screen.dart';
-import '../../account/screens/delete_account_screen.dart';
-import '../../account/screens/email_login_screen.dart';
-import '../../account/screens/register_screen.dart';
-import '../../account/widgets/google_web_sign_in_button.dart';
 import 'about_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -211,102 +206,128 @@ class _SettingsScreenState extends State<SettingsScreen> {
             final initial = (profile?.displayName.trim().isNotEmpty ?? false)
                 ? profile!.displayName.trim()[0].toUpperCase()
                 : 'G';
-            final accountWidget = InkWell(
-              key: const Key('settings_account_profile_tile'),
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => AccountProfileScreen(
-                    accountController: _accountController,
-                    languageController: widget.languageController,
-                  ),
-                ),
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: surface,
+            final accountWidget = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InkWell(
+                  key: const Key('settings_account_profile_tile'),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: cardBorder),
-                ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 24,
-                      backgroundColor: gold,
-                      child: Text(
-                        initial,
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.legalNavy,
-                        ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => AccountProfileScreen(
+                        accountController: _accountController,
+                        languageController: widget.languageController,
                       ),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (profile != null)
-                            Row(
-                              children: [
-                                Text(
-                                  profile.publicUserId,
-                                  key: const Key('settings_account_public_id'),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                    color: gold,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    profile.displayName,
-                                    key: const Key(
-                                      'settings_account_display_name',
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: ink,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          else
-                            Text(
-                              'Guest',
-                              key: const Key('settings_account_status_label'),
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: ink,
-                              ),
-                            ),
-                          const SizedBox(height: 4),
-                          Text(
-                            profile?.email ??
-                                'Browsing without an account. Tap to create one.',
-                            key: profile != null
-                                ? const Key('settings_account_email')
-                                : null,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: sub,
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: surface,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: cardBorder),
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 24,
+                          backgroundColor: gold,
+                          child: Text(
+                            initial,
+                            style: const TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.legalNavy,
                             ),
                           ),
-                        ],
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (profile != null)
+                                Row(
+                                  children: [
+                                    Text(
+                                      profile.publicUserId,
+                                      key: const Key(
+                                        'settings_account_public_id',
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color: gold,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        profile.displayName,
+                                        key: const Key(
+                                          'settings_account_display_name',
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                          color: ink,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              else
+                                Text(
+                                  'Guest',
+                                  key: const Key(
+                                    'settings_account_status_label',
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: ink,
+                                  ),
+                                ),
+                              const SizedBox(height: 4),
+                              Text(
+                                profile?.email ??
+                                    'Browsing without an account. Tap to create one.',
+                                key: profile != null
+                                    ? const Key('settings_account_email')
+                                    : null,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: sub,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.arrow_forward_ios, size: 14, color: sub),
+                      ],
+                    ),
+                  ),
+                ),
+                if (profile == null) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    key: const Key('settings_guest_logout_button'),
+                    onPressed: _accountController.isBusy
+                        ? null
+                        : () => _accountController.exitGuestMode(),
+                    icon: const Icon(Icons.logout_rounded, size: 18),
+                    label: const Text('Log Out'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    Icon(Icons.arrow_forward_ios, size: 14, color: sub),
-                  ],
-                ),
-              ),
+                  ),
+                ],
+              ],
             );
             return SingleChildScrollView(
               child: Column(

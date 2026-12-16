@@ -3,7 +3,7 @@ import 'package:flutter/services.dart' show ByteData, rootBundle;
 
 import '../../../core/network/api_exceptions.dart';
 import '../../bookmarks/models/bookmarked_section.dart';
-import '../models/bns_section.dart';
+import '../models/legal_section.dart';
 import '../models/chapter.dart';
 import 'offline_gzip_decoder_stub.dart'
     if (dart.library.io) 'offline_gzip_decoder_io.dart'

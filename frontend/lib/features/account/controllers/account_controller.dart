@@ -6,7 +6,15 @@ import '../../../core/network/api_exceptions.dart';
 import '../../../core/security/token_storage.dart';
 import '../models/account_models.dart';
 import '../services/account_repository.dart';
+import '../services/auth_validation.dart';
 import '../services/google_auth_service.dart';
+import '../services/welcome_prefs.dart';
+
+/// Supported transactional OTP purposes matching backend `email_otp_challenges`.
+abstract final class OtpPurpose {
+  static const String emailVerification = 'email_verification';
+  static const String passwordReset = 'password_reset';
+}
 
 /// Account lifecycle states matching Nyaya Mitra's guest-first architecture.
 enum AccountAuthState {
@@ -23,6 +31,9 @@ enum AccountAuthState {
 /// Never manages, syncs, uploads, or clears device-local bookmarks or
 /// reading history across sign-in, logout, account switching, or deletion.
 class AccountController extends ChangeNotifier {
+  static const Duration otpValidityDuration = Duration(minutes: 5);
+  static const Duration otpResendCooldownDuration = Duration(seconds: 60);
+
   final AccountRepository _repository;
   final bool _ownsRepository;
   final GoogleAuthService _googleAuthService;
@@ -30,6 +41,7 @@ class AccountController extends ChangeNotifier {
   final TokenStorage _tokenStorage;
   final String? Function()? _deviceInfoProvider;
   final void Function(String preferredLanguage)? _onLanguageSynced;
+  final DateTime Function() _nowProvider;
 
   AccountAuthState _state = AccountAuthState.guest;
   AccountProfile? _profile;
@@ -40,7 +52,10 @@ class AccountController extends ChangeNotifier {
   bool _isMutating = false;
   bool _hasUnverifiedStoredSession = false;
   bool _lastLoginRequiresVerification = false;
+  int _welcomeGateRevision = 0;
   DateTime? _resendCooldownUntil;
+  final Map<String, DateTime> _otpCooldownsByKey = <String, DateTime>{};
+  final Map<String, DateTime> _otpExpiryByKey = <String, DateTime>{};
   String? _errorMessage;
   String? _statusNotice;
 
@@ -53,13 +68,15 @@ class AccountController extends ChangeNotifier {
     TokenStorage? tokenStorage,
     String? Function()? deviceInfoProvider,
     void Function(String preferredLanguage)? onLanguageSynced,
+    DateTime Function()? nowProvider,
   }) : _repository = repository ?? AccountRepository(),
        _ownsRepository = repository == null,
        _googleAuthService = googleAuthService ?? PluginGoogleAuthService(),
        _ownsGoogleAuthService = googleAuthService == null,
        _tokenStorage = tokenStorage ?? TokenStorage(),
        _deviceInfoProvider = deviceInfoProvider,
-       _onLanguageSynced = onLanguageSynced;
+       _onLanguageSynced = onLanguageSynced,
+       _nowProvider = nowProvider ?? DateTime.now;
 
   AccountAuthState get state => _state;
   AccountProfile? get profile => _profile;
@@ -75,14 +92,64 @@ class AccountController extends ChangeNotifier {
       _isMutating;
   bool get hasUnverifiedStoredSession => _hasUnverifiedStoredSession;
   bool get lastLoginRequiresVerification => _lastLoginRequiresVerification;
+  int get welcomeGateRevision => _welcomeGateRevision;
+
+  String _otpKey(String purpose, String email) =>
+      '$purpose:${AuthValidation.normalizeEmail(email)}';
+
+  int resendCooldownSecondsFor(String purpose, String email) {
+    final normalized = AuthValidation.normalizeEmail(email);
+    final until = normalized.isEmpty
+        ? _resendCooldownUntil
+        : _otpCooldownsByKey[_otpKey(purpose, normalized)];
+    if (until == null) return 0;
+    final remaining = until.difference(_nowProvider()).inSeconds;
+    return remaining > 0 ? remaining : 0;
+  }
+
+  int otpRemainingSecondsFor(String purpose, String email) {
+    final normalized = AuthValidation.normalizeEmail(email);
+    if (normalized.isEmpty) return 0;
+    final expiresAt = _otpExpiryByKey[_otpKey(purpose, normalized)];
+    if (expiresAt == null) return 0;
+    final remaining = expiresAt.difference(_nowProvider()).inSeconds;
+    return remaining > 0 ? remaining : 0;
+  }
+
+  bool hasTrackedOtpWindow(String purpose, String email) =>
+      _otpExpiryByKey.containsKey(_otpKey(purpose, email));
+
   int get resendCooldownSeconds {
     final until = _resendCooldownUntil;
     if (until == null) return 0;
-    final remaining = until.difference(DateTime.now()).inSeconds;
+    final remaining = until.difference(_nowProvider()).inSeconds;
     return remaining > 0 ? remaining : 0;
   }
 
   bool get isResendOnCooldown => resendCooldownSeconds > 0;
+  bool isResendOnCooldownFor(String purpose, String email) =>
+      resendCooldownSecondsFor(purpose, email) > 0;
+
+  void _recordOtpIssued(String purpose, String email) {
+    final now = _nowProvider();
+    final key = _otpKey(purpose, email);
+    final cooldownUntil = now.add(otpResendCooldownDuration);
+    _otpCooldownsByKey[key] = cooldownUntil;
+    _otpExpiryByKey[key] = now.add(otpValidityDuration);
+    if (purpose == OtpPurpose.emailVerification) {
+      _resendCooldownUntil = cooldownUntil;
+    }
+  }
+
+  void _clearOtpState(String purpose, String email) {
+    final key = _otpKey(purpose, email);
+    _otpCooldownsByKey.remove(key);
+    _otpExpiryByKey.remove(key);
+    if (purpose == OtpPurpose.emailVerification) {
+      _resendCooldownUntil = null;
+    }
+  }
+
   bool get isBackendConfigured => _repository.isBackendConfigured;
   bool get usesWebSignInButton =>
       kIsWeb && _googleAuthService is PluginGoogleAuthService;
@@ -114,8 +181,8 @@ class AccountController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Registers a new email/password account without creating an active session
-  /// or altering Guest/local bookmarks & reading history.
+  /// Registers a new email/password account and starts the 5-minute OTP window
+  /// without altering Guest mode or device-local bookmarks & reading history.
   Future<bool> registerWithEmail({
     required String displayName,
     required String email,
@@ -132,14 +199,15 @@ class AccountController extends ChangeNotifier {
       return false;
     }
 
+    final normalizedEmail = AuthValidation.normalizeEmail(email);
     _setMutating(true);
     try {
       final res = await _repository.registerWithEmail(
         displayName: displayName,
-        email: email,
+        email: normalizedEmail,
         password: password,
       );
-      _resendCooldownUntil = DateTime.now().add(const Duration(seconds: 60));
+      _recordOtpIssued(OtpPurpose.emailVerification, normalizedEmail);
       _statusNotice = res.message;
       return true;
     } on ApiException catch (e) {
@@ -153,10 +221,28 @@ class AccountController extends ChangeNotifier {
     }
   }
 
-  /// Validates a one-time email verification token against the backend.
-  Future<bool> verifyEmailToken({required String token}) async {
+  /// Validates a 6-digit email verification OTP against the backend.
+  Future<bool> verifyEmailOtp({
+    required String email,
+    required String otp,
+  }) async {
     _errorMessage = null;
     _statusNotice = null;
+
+    final normalizedEmail = AuthValidation.normalizeEmail(email);
+    final emailErr = AuthValidation.validateEmail(normalizedEmail);
+    if (emailErr != null) {
+      _errorMessage = emailErr;
+      notifyListeners();
+      return false;
+    }
+    final normalizedOtp = AuthValidation.normalizeOtp(otp);
+    final otpErr = AuthValidation.validateOtp(normalizedOtp);
+    if (otpErr != null) {
+      _errorMessage = otpErr;
+      notifyListeners();
+      return false;
+    }
 
     if (!_repository.isBackendConfigured) {
       _errorMessage =
@@ -167,7 +253,11 @@ class AccountController extends ChangeNotifier {
 
     _setMutating(true);
     try {
-      final res = await _repository.verifyEmail(token: token);
+      final res = await _repository.verifyEmail(
+        email: normalizedEmail,
+        otp: normalizedOtp,
+      );
+      _clearOtpState(OtpPurpose.emailVerification, normalizedEmail);
       _lastLoginRequiresVerification = false;
       _statusNotice = res.message;
       return true;
@@ -182,14 +272,26 @@ class AccountController extends ChangeNotifier {
     }
   }
 
-  /// Resends a 24h email verification link if cooldown has elapsed.
+  /// Resends a 6-digit verification OTP if the 60-second cooldown has elapsed.
   Future<bool> resendVerificationEmail({required String email}) async {
     _errorMessage = null;
     _statusNotice = null;
 
-    if (isResendOnCooldown) {
+    final normalizedEmail = AuthValidation.normalizeEmail(email);
+    final emailErr = AuthValidation.validateEmail(normalizedEmail);
+    if (emailErr != null) {
+      _errorMessage = emailErr;
+      notifyListeners();
+      return false;
+    }
+
+    final cooldown = resendCooldownSecondsFor(
+      OtpPurpose.emailVerification,
+      normalizedEmail,
+    );
+    if (cooldown > 0) {
       _errorMessage =
-          'Please wait ${resendCooldownSeconds}s before requesting another verification email.';
+          'Please wait ${cooldown}s before requesting another verification code.';
       notifyListeners();
       return false;
     }
@@ -203,8 +305,8 @@ class AccountController extends ChangeNotifier {
 
     _setMutating(true);
     try {
-      final res = await _repository.resendVerification(email: email);
-      _resendCooldownUntil = DateTime.now().add(const Duration(seconds: 60));
+      final res = await _repository.resendVerification(email: normalizedEmail);
+      _recordOtpIssued(OtpPurpose.emailVerification, normalizedEmail);
       _statusNotice = res.message;
       return true;
     } on ApiException catch (e) {
@@ -212,7 +314,7 @@ class AccountController extends ChangeNotifier {
       return false;
     } catch (_) {
       _errorMessage =
-          'Unable to resend verification email right now. Please try again.';
+          'Unable to resend verification code right now. Please try again.';
       return false;
     } finally {
       _setMutating(false);
@@ -295,10 +397,29 @@ class AccountController extends ChangeNotifier {
     }
   }
 
-  /// Sends a password reset request (always returns generic backend message).
+  /// Requests a 6-digit password reset OTP (always returns generic backend message).
   Future<bool> requestPasswordReset({required String email}) async {
     _errorMessage = null;
     _statusNotice = null;
+
+    final normalizedEmail = AuthValidation.normalizeEmail(email);
+    final emailErr = AuthValidation.validateEmail(normalizedEmail);
+    if (emailErr != null) {
+      _errorMessage = emailErr;
+      notifyListeners();
+      return false;
+    }
+
+    final cooldown = resendCooldownSecondsFor(
+      OtpPurpose.passwordReset,
+      normalizedEmail,
+    );
+    if (cooldown > 0) {
+      _errorMessage =
+          'Please wait ${cooldown}s before requesting another reset code.';
+      notifyListeners();
+      return false;
+    }
 
     if (!_repository.isBackendConfigured) {
       _errorMessage =
@@ -309,7 +430,8 @@ class AccountController extends ChangeNotifier {
 
     _setMutating(true);
     try {
-      final res = await _repository.forgotPassword(email: email);
+      final res = await _repository.forgotPassword(email: normalizedEmail);
+      _recordOtpIssued(OtpPurpose.passwordReset, normalizedEmail);
       _statusNotice = res.message;
       return true;
     } on ApiException catch (e) {
@@ -317,17 +439,69 @@ class AccountController extends ChangeNotifier {
       return false;
     } catch (_) {
       _errorMessage =
-          'Unable to send password reset instructions right now. Please try again.';
+          'Unable to send password reset code right now. Please try again.';
       return false;
     } finally {
       _setMutating(false);
     }
   }
 
-  /// Resets password using a single-use reset token (revokes sessions server-side).
+  /// Verifies a 6-digit password reset OTP and returns the single-use reset token.
+  Future<String?> verifyResetOtp({
+    required String email,
+    required String otp,
+  }) async {
+    _errorMessage = null;
+    _statusNotice = null;
+
+    final normalizedEmail = AuthValidation.normalizeEmail(email);
+    final emailErr = AuthValidation.validateEmail(normalizedEmail);
+    if (emailErr != null) {
+      _errorMessage = emailErr;
+      notifyListeners();
+      return null;
+    }
+    final normalizedOtp = AuthValidation.normalizeOtp(otp);
+    final otpErr = AuthValidation.validateOtp(normalizedOtp);
+    if (otpErr != null) {
+      _errorMessage = otpErr;
+      notifyListeners();
+      return null;
+    }
+
+    if (!_repository.isBackendConfigured) {
+      _errorMessage =
+          'Password reset requires a configured Nyaya Mitra backend server.';
+      notifyListeners();
+      return null;
+    }
+
+    _setMutating(true);
+    try {
+      final res = await _repository.verifyResetOtp(
+        email: normalizedEmail,
+        otp: normalizedOtp,
+      );
+      _clearOtpState(OtpPurpose.passwordReset, normalizedEmail);
+      _statusNotice = res.message;
+      return res.resetToken;
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+      return null;
+    } catch (_) {
+      _errorMessage =
+          'Unable to verify reset code right now. Please try again.';
+      return null;
+    } finally {
+      _setMutating(false);
+    }
+  }
+
+  /// Resets password using the verified short-lived reset token (revokes sessions server-side).
   Future<bool> resetPassword({
-    required String token,
+    required String resetToken,
     required String newPassword,
+    String? email,
   }) async {
     _errorMessage = null;
     _statusNotice = null;
@@ -342,8 +516,9 @@ class AccountController extends ChangeNotifier {
     _setMutating(true);
     try {
       final res = await _repository.resetPassword(
-        token: token,
+        resetToken: resetToken,
         newPassword: newPassword,
+        email: email,
       );
       if (isRegistered) {
         await _clearSessionState(
@@ -842,10 +1017,22 @@ class AccountController extends ChangeNotifier {
     }
 
     await _googleAuthService.signOut();
+    await WelcomePrefs.reset();
+    _welcomeGateRevision++;
     await _clearSessionState(
       nextState: AccountAuthState.guest,
       notice: 'Signed out. Local bookmarks and history remain on this device.',
     );
+  }
+
+  /// Exits Guest mode and returns the app to the Welcome screen without
+  /// modifying device-local bookmarks or reading history.
+  Future<void> exitGuestMode() async {
+    _errorMessage = null;
+    _statusNotice = null;
+    await WelcomePrefs.reset();
+    _welcomeGateRevision++;
+    notifyListeners();
   }
 
   /// Revokes all active sessions for the account and returns to Guest mode.
@@ -861,6 +1048,8 @@ class AccountController extends ChangeNotifier {
         (accessToken) => _repository.logoutAll(accessToken: accessToken),
       );
       await _googleAuthService.signOut();
+      await WelcomePrefs.reset();
+      _welcomeGateRevision++;
       await _clearSessionState(
         nextState: AccountAuthState.guest,
         notice:

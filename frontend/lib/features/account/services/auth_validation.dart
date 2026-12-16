@@ -1,14 +1,15 @@
-/// Shared input validation and safe token extraction utilities for
+/// Shared input validation and OTP normalization utilities for
 /// Nyaya Mitra email/password authentication.
 abstract final class AuthValidation {
   static const int minPasswordLength = 12;
   static const int maxPasswordLength = 256;
   static const int maxDisplayNameLength = 100;
+  static const int otpLength = 6;
 
   static final RegExp _emailRegex = RegExp(
     r"^[^\s@<>()\[\]\\,;:\x22]+@[^\s@<>()\[\]\\,;:\x22]+\.[^\s@<>()\[\]\\,;:\x22]{2,}$",
   );
-  static final RegExp _tokenRegex = RegExp(r'^[A-Za-z0-9_-]{16,256}$');
+  static final RegExp _otpRegex = RegExp(r'^\d{6}$');
 
   static String normalizeEmail(String raw) => raw.trim().toLowerCase();
 
@@ -74,24 +75,20 @@ abstract final class AuthValidation {
     return null;
   }
 
-  static bool isValidOneTimeTokenFormat(String raw) =>
-      _tokenRegex.hasMatch(raw.trim());
+  /// Normalizes a pasted or typed OTP string by removing spaces and hyphens.
+  static String normalizeOtp(String raw) =>
+      raw.replaceAll(RegExp(r'[\s-]+'), '').trim();
 
-  /// Extracts a one-time token from either a raw token string or a Nyaya Mitra
-  /// verification/reset URL. Returns null if malformed.
-  static String? extractOneTimeToken(String rawInput) {
-    final trimmed = rawInput.trim();
-    if (trimmed.isEmpty) return null;
-    if (_tokenRegex.hasMatch(trimmed)) {
-      return trimmed;
+  static bool isValidOtpFormat(String raw) =>
+      _otpRegex.hasMatch(normalizeOtp(raw));
+
+  static String? validateOtp(String? raw) {
+    final normalized = normalizeOtp(raw ?? '');
+    if (normalized.isEmpty) {
+      return 'Please enter the 6-digit verification code.';
     }
-
-    final uri = Uri.tryParse(trimmed);
-    if (uri != null && uri.hasScheme) {
-      final tokenParam = uri.queryParameters['token']?.trim() ?? '';
-      if (_tokenRegex.hasMatch(tokenParam)) {
-        return tokenParam;
-      }
+    if (!_otpRegex.hasMatch(normalized)) {
+      return 'Please enter all $otpLength digits of your verification code.';
     }
     return null;
   }

@@ -1,36 +1,46 @@
-import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI(title="Nyaya Mitra API")
+from app.core.auth_config import resolve_cors_settings
+from app.db.pg_database import load_backend_env
+from app.routes.api_v1_routes import router as api_v1_router
+from app.routes.chapter_routes import router as chapter_router
+from app.routes.section_routes import router as section_router
 
-_raw_origins = os.getenv("ALLOWED_ORIGINS", "").strip()
-_allowed_origins = (
-    [origin.strip() for origin in _raw_origins.split(",") if origin.strip()]
-    if _raw_origins
-    else ["*"]
-)
-_has_explicit_origins = bool(_raw_origins) and "*" not in _allowed_origins
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=_allowed_origins,
-    allow_credentials=_has_explicit_origins,
-    allow_methods=["GET", "HEAD", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "Accept"],
-)
+def create_app(
+    *,
+    environment: str | None = None,
+    allowed_origins_raw: str | None = None,
+) -> FastAPI:
+    """Create the FastAPI application after loading backend environment config."""
+    load_backend_env()
+    allowed_origins, allow_credentials = resolve_cors_settings(
+        environment=environment,
+        raw_origins=allowed_origins_raw,
+    )
 
-from section_routes import router as section_router
-from chapter_routes import router as chapter_router
-from api_v1_routes import router as api_v1_router
+    application = FastAPI(title="Nyaya Mitra API")
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=allowed_origins,
+        allow_credentials=allow_credentials,
+        allow_methods=["GET", "HEAD", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Accept"],
+    )
 
-app.include_router(section_router)
-app.include_router(chapter_router)
-app.include_router(api_v1_router)
+    application.include_router(section_router)
+    application.include_router(chapter_router)
+    application.include_router(api_v1_router)
 
-@app.get("/")
-def home():
-    return {
-        "message": "Nyaya Mitra backend is running",
-        "status": "success"
-    }
+    @application.get("/")
+    def home():
+        return {
+            "message": "Nyaya Mitra backend is running",
+            "status": "success",
+        }
+
+    return application
+
+
+app = create_app()

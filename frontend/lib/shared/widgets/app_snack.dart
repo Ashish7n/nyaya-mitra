@@ -20,9 +20,15 @@ abstract final class AppSnack {
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return;
     final (icon, color) = switch (kind) {
-      SnackKind.success => (Icons.check_circle_outline_rounded, AppColors.statusSuccess),
+      SnackKind.success => (
+        Icons.check_circle_outline_rounded,
+        AppColors.statusSuccess,
+      ),
       SnackKind.error => (Icons.error_outline_rounded, _brick),
-      SnackKind.warning => (Icons.warning_amber_rounded, AppColors.champagneGoldText),
+      SnackKind.warning => (
+        Icons.warning_amber_rounded,
+        AppColors.champagneGoldText,
+      ),
       SnackKind.info => (Icons.info_outline_rounded, AppColors.legalNavy),
     };
     messenger
@@ -52,7 +58,7 @@ abstract final class AppSnack {
               Expanded(
                 child: Text(
                   message,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontFamily: AppTypography.displaySerifFamily,
                     fontSize: 14,
                     height: 1.4,

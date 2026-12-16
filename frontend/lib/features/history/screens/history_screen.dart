@@ -1,4 +1,3 @@
-import '../../../core/utils/nav_guard.dart';
 import 'package:flutter/material.dart';
 import '../../../core/language/language_controller.dart';
 import '../../../core/theme/app_colors.dart';
@@ -54,19 +53,15 @@ class HistoryScreen extends StatelessWidget {
               return InkWell(
                 onTap: () {
                   final act = item.actCode.trim().toLowerCase();
-                  NavGuard.push(
+                  SectionDetailScreen.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => SectionDetailScreen(
-                        sectionNumber: item.sectionNumber,
-                        act: act,
-                        maxSectionNumber: LawMetadata.forAct(act).totalSections,
-                        repository: SectionRepository().withAct(act),
-                        bookmarkController: bookmarkController,
-                        historyController: historyController,
-                        languageController: languageController,
-                      ),
-                    ),
+                    sectionNumber: item.sectionNumber,
+                    act: act,
+                    maxSectionNumber: LawMetadata.forAct(act).totalSections,
+                    repository: SectionRepository().withAct(act),
+                    bookmarkController: bookmarkController,
+                    historyController: historyController,
+                    languageController: languageController,
                   );
                 },
                 child: Container(

@@ -13,8 +13,8 @@ _BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(_BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(_BACKEND_DIR))
 
-from account_models import AccountBase  # noqa: E402
-from pg_database import get_database_url, get_test_pg_schema  # noqa: E402
+from app.db.account_models import AccountBase  # noqa: E402
+from app.db.pg_database import get_database_url, get_test_pg_schema  # noqa: E402
 
 config = context.config
 

@@ -10,7 +10,6 @@ import 'package:nyaya_mitra/core/security/token_storage.dart';
 import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
 import 'package:nyaya_mitra/features/account/controllers/account_controller.dart';
 import 'package:nyaya_mitra/features/account/services/account_repository.dart';
-import 'package:nyaya_mitra/features/account/services/auth_link_service.dart';
 import 'package:nyaya_mitra/features/account/services/auth_validation.dart';
 import 'package:nyaya_mitra/features/account/services/google_auth_service.dart';
 import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
@@ -679,7 +678,7 @@ void main() {
     );
 
     test(
-      'AuthValidation & AuthLinkService enforce 12+ char passphrases and controlled deep links',
+      'AuthValidation enforces 12+ char passphrases, emails, and 6-digit OTP normalization',
       () {
         expect(AuthValidation.validateNewPassword('short123'), isNotNull);
         expect(
@@ -689,44 +688,20 @@ void main() {
         expect(AuthValidation.validateEmail('not-an-email'), isNotNull);
         expect(AuthValidation.validateEmail('  Reader@Example.COM '), isNull);
 
-        final androidVerify = AuthLinkService.parseRawLink(
-          'nyayamitra://auth?action=verify-email&token=valid_Token-1234567890',
-        );
-        expect(androidVerify?.type, AuthLinkActionType.verifyEmail);
-        expect(androidVerify?.token, 'valid_Token-1234567890');
-
-        final webReset = AuthLinkService.parseActionUri(
-          Uri.parse(
-            'http://localhost:7357/?action=reset-password&token=reset_Token-1234567890',
-          ),
-        );
-        expect(webReset?.type, AuthLinkActionType.resetPassword);
-        expect(webReset?.token, 'reset_Token-1234567890');
-
-        // Reject arbitrary schemes, paths, or malformed tokens
-        expect(
-          AuthLinkService.parseRawLink(
-            'https://evil.com/phish?action=verify-email&token=valid_Token-1234567890',
-          ),
-          isNull,
-        );
-        expect(
-          AuthLinkService.parseRawLink(
-            'nyayamitra://other?action=verify-email&token=valid_Token-1234567890',
-          ),
-          isNull,
-        );
-        expect(
-          AuthLinkService.parseRawLink(
-            'nyayamitra://auth?action=verify-email&token=short',
-          ),
-          isNull,
-        );
+        expect(AuthValidation.normalizeOtp(' 123 456 '), '123456');
+        expect(AuthValidation.normalizeOtp('123-456'), '123456');
+        expect(AuthValidation.isValidOtpFormat('123456'), isTrue);
+        expect(AuthValidation.isValidOtpFormat('123-456'), isTrue);
+        expect(AuthValidation.isValidOtpFormat('12345'), isFalse);
+        expect(AuthValidation.isValidOtpFormat('12ab56'), isFalse);
+        expect(AuthValidation.validateOtp(''), isNotNull);
+        expect(AuthValidation.validateOtp('1234'), isNotNull);
+        expect(AuthValidation.validateOtp('098 765'), isNull);
       },
     );
 
     test(
-      'Email registration, verification cooldown, login, change-password, and password-deletion preserve local bookmarks/history cleanly',
+      'Email OTP registration, cooldown/expiry, reset-OTP -> reset-password, and password deletion preserve local data cleanly',
       () async {
         final prefs = await SharedPreferences.getInstance();
         final storageService = LocalStorageService();
@@ -754,7 +729,10 @@ void main() {
           ),
         );
 
+        var now = DateTime.utc(2026, 12, 15, 9, 0, 0);
         var verified = false;
+        var resendCalls = 0;
+        var forgotCalls = 0;
         final requests = <String>[];
         final client = MockClient((req) async {
           requests.add('${req.method} ${req.url.path}');
@@ -764,11 +742,25 @@ void main() {
 
           if (req.url.path == '/api/v1/auth/register') {
             return http.Response(
-              jsonEncode({'status': 'accepted', 'message': 'Sent email.'}),
+              jsonEncode({'status': 'accepted', 'message': 'Sent OTP.'}),
+              202,
+            );
+          }
+          if (req.url.path == '/api/v1/auth/resend-verification') {
+            resendCalls += 1;
+            return http.Response(
+              jsonEncode({'status': 'accepted', 'message': 'Resent OTP.'}),
               202,
             );
           }
           if (req.url.path == '/api/v1/auth/verify-email') {
+            expect(body['email'], 'reader@example.com');
+            if (body['otp'] != '123456') {
+              return http.Response(
+                jsonEncode({'detail': 'Invalid or expired verification code.'}),
+                400,
+              );
+            }
             verified = true;
             return http.Response(
               jsonEncode({'status': 'success', 'message': 'Verified.'}),
@@ -806,6 +798,41 @@ void main() {
               200,
             );
           }
+          if (req.url.path == '/api/v1/auth/forgot-password') {
+            forgotCalls += 1;
+            return http.Response(
+              jsonEncode({'status': 'accepted', 'message': 'Reset OTP sent.'}),
+              202,
+            );
+          }
+          if (req.url.path == '/api/v1/auth/verify-reset-otp') {
+            expect(body['email'], 'reader@example.com');
+            if (body['otp'] != '654321') {
+              return http.Response(
+                jsonEncode({'detail': 'Too many failed attempts.'}),
+                400,
+              );
+            }
+            return http.Response(
+              jsonEncode({
+                'status': 'success',
+                'message': 'Reset OTP confirmed.',
+                'reset_token': 'reset-session-tok-abcdef123456',
+              }),
+              200,
+            );
+          }
+          if (req.url.path == '/api/v1/auth/reset-password') {
+            expect(body['reset_token'], 'reset-session-tok-abcdef123456');
+            expect(body['new_password'], 'reset new passphrase 123');
+            return http.Response(
+              jsonEncode({
+                'status': 'success',
+                'message': 'Password has been reset.',
+              }),
+              200,
+            );
+          }
           if (req.url.path == '/api/v1/auth/change-password') {
             return http.Response(
               jsonEncode({
@@ -839,6 +866,7 @@ void main() {
           ),
           googleAuthService: _FakeGoogleAuthService(),
           tokenStorage: TokenStorage(store: secureStore),
+          nowProvider: () => now,
         );
         await controller.initialize();
 
@@ -852,11 +880,34 @@ void main() {
         );
         expect(controller.isGuest, isTrue);
         expect(controller.isResendOnCooldown, isTrue);
+        expect(
+          controller.otpRemainingSecondsFor(
+            OtpPurpose.emailVerification,
+            'reader@example.com',
+          ),
+          300,
+        );
 
         // Cooldown prevents immediate resend call
         expect(
           await controller.resendVerificationEmail(email: 'reader@example.com'),
           isFalse,
+        );
+        expect(resendCalls, 0);
+
+        // After 61 seconds, resend works and resets 5-minute validity window
+        now = now.add(const Duration(seconds: 61));
+        expect(
+          await controller.resendVerificationEmail(email: 'reader@example.com'),
+          isTrue,
+        );
+        expect(resendCalls, 1);
+        expect(
+          controller.otpRemainingSecondsFor(
+            OtpPurpose.emailVerification,
+            'reader@example.com',
+          ),
+          300,
         );
 
         // Unverified login blocked with flag set
@@ -869,9 +920,28 @@ void main() {
         );
         expect(controller.lastLoginRequiresVerification, isTrue);
 
-        // Verify then login
+        // Rejects malformed OTP locally, propagates server wrong OTP cleanly
         expect(
-          await controller.verifyEmailToken(token: 'verify-tok-1234567890'),
+          await controller.verifyEmailOtp(
+            email: 'reader@example.com',
+            otp: '12',
+          ),
+          isFalse,
+        );
+        expect(
+          await controller.verifyEmailOtp(
+            email: 'reader@example.com',
+            otp: '000000',
+          ),
+          isFalse,
+        );
+
+        // Verify valid 6-digit OTP (including pasted whitespace/hyphen normalization) then login
+        expect(
+          await controller.verifyEmailOtp(
+            email: 'reader@example.com',
+            otp: '123 456',
+          ),
           isTrue,
         );
         expect(
@@ -897,6 +967,48 @@ void main() {
           isTrue,
         );
 
+        // Password reset OTP flow: request -> cooldown -> verify-reset-otp -> reset-password (clears local session!)
+        expect(
+          await controller.requestPasswordReset(email: 'reader@example.com'),
+          isTrue,
+        );
+        expect(forgotCalls, 1);
+        expect(
+          await controller.requestPasswordReset(email: 'reader@example.com'),
+          isFalse,
+        );
+        expect(forgotCalls, 1);
+        expect(
+          await controller.verifyResetOtp(
+            email: 'reader@example.com',
+            otp: '111111',
+          ),
+          isNull,
+        );
+        final resetToken = await controller.verifyResetOtp(
+          email: 'reader@example.com',
+          otp: '654-321',
+        );
+        expect(resetToken, 'reset-session-tok-abcdef123456');
+        expect(
+          await controller.resetPassword(
+            resetToken: resetToken!,
+            newPassword: 'reset new passphrase 123',
+            email: 'reader@example.com',
+          ),
+          isTrue,
+        );
+        expect(controller.state, AccountAuthState.guest);
+        expect(secureStore.debugSnapshot, isEmpty);
+
+        // Re-login and delete account with password
+        expect(
+          await controller.loginWithEmail(
+            email: 'reader@example.com',
+            password: 'initial passphrase 1234',
+          ),
+          isTrue,
+        );
         final del = await controller.deleteAccountWithPassword(
           password: 'changed new passphrase 2',
           confirmation: 'DELETE MY ACCOUNT',

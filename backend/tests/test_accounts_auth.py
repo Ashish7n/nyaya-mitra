@@ -6,7 +6,6 @@ import base64
 import hashlib
 import hmac
 import json
-import os
 import sqlite3
 import sys
 import threading
@@ -28,38 +27,37 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from account_models import (  # noqa: E402
+from app.core.auth_config import AuthConfigurationError, AuthSettings, get_auth_settings  # noqa: E402
+from app.core.google_oauth import GoogleTokenVerificationError, verify_google_id_token  # noqa: E402
+from app.core.jwt_tokens import (  # noqa: E402
+    TokenValidationError,
+    create_access_token,
+    decode_access_token,
+    hash_refresh_token,
+)
+from app.db.account_models import (  # noqa: E402
     AccountDeletionRequest,
     AuthIdentity,
     SecurityEvent,
     User,
     UserSession,
 )
-from account_service import (  # noqa: E402
-    finalize_user_deletion_idempotent,
-    suspend_user_account,
+from app.db.pg_database import (  # noqa: E402
+    get_pg_engine,
+    get_pg_session_factory,
 )
-from api_v1_routes import (  # noqa: E402
+from app.routes.api_v1_routes import (  # noqa: E402
     AuthRateLimiter,
     get_google_verifier_dependency,
     get_rate_limiter,
 )
-from auth_config import AuthConfigurationError, AuthSettings, get_auth_settings  # noqa: E402
-from google_oauth import GoogleTokenVerificationError, verify_google_id_token  # noqa: E402
-from jwt_tokens import (  # noqa: E402
-    TokenValidationError,
-    create_access_token,
-    decode_access_token,
-    hash_refresh_token,
+from app.services.account_service import (  # noqa: E402
+    finalize_user_deletion_idempotent,
+    suspend_user_account,
 )
 from main import app  # noqa: E402
-from pg_database import (  # noqa: E402
-    get_pg_engine,
-    get_pg_session_factory,
-)
 
 TEST_GOOGLE_CLIENT_ID = "test-web-client-12345.apps.googleusercontent.com"
-TEST_FRONTEND_URL = "https://staging.nyayamitra.example"
 
 
 @pytest.fixture
@@ -81,9 +79,10 @@ def staging_auth_settings() -> AuthSettings:
         email_api_key="test-resend-key-never-real",
         email_from_address="security@nyayamitra.example",
         email_from_name="Nyaya Mitra",
-        frontend_app_url=TEST_FRONTEND_URL,
-        verification_token_expire_hours=24,
-        password_reset_token_expire_minutes=60,
+        otp_expire_minutes=5,
+        otp_max_attempts=5,
+        otp_resend_cooldown_seconds=60,
+        password_reset_session_expire_minutes=10,
     )
 
 
@@ -825,8 +824,8 @@ def test_public_telugu_endpoints_and_postgres_sqlite_isolation():
         "auth_identities",
         "user_sessions",
         "user_credentials",
-        "email_verification_tokens",
-        "password_reset_tokens",
+        "email_otp_challenges",
+        "auth_rate_limits",
         "user_preferences",
         "security_events",
         "account_deletion_requests",

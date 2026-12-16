@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../../../core/storage/local_storage_service.dart';
@@ -28,7 +27,7 @@ class HistoryController extends ChangeNotifier {
   String? _errorMessage;
 
   // Serialized queue for write operations to prevent race conditions
-  Future<void> _writeQueue = Future.value();
+  final SerializedWriteQueue _writeQueue = SerializedWriteQueue();
 
   HistoryController({LocalStorageService? storageService})
     : _storageService = storageService ?? LocalStorageService();
@@ -117,21 +116,6 @@ class HistoryController extends ChangeNotifier {
     }
   }
 
-  /// Serializes write operations so rapid consecutive actions
-  /// cannot cause stale writes to overwrite newer history state.
-  Future<T> _enqueueWrite<T>(Future<T> Function() operation) async {
-    final previous = _writeQueue;
-    final completer = Completer<void>();
-    _writeQueue = completer.future;
-
-    try {
-      await previous;
-      return await operation();
-    } finally {
-      completer.complete();
-    }
-  }
-
   /// Records a visit to a section.
   ///
   /// If [item] was already visited, it moves to the top with the updated [item.lastViewedAt].
@@ -157,7 +141,7 @@ class HistoryController extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    return _enqueueWrite(() async {
+    return _writeQueue.enqueue(() async {
       try {
         await _persist();
       } catch (e) {
@@ -181,7 +165,7 @@ class HistoryController extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    return _enqueueWrite(() async {
+    return _writeQueue.enqueue(() async {
       try {
         await _persist();
       } catch (e) {

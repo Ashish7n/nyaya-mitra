@@ -75,12 +75,9 @@ void main() {
         findsOneWidget,
       );
 
-      // Verify provenance
-      expect(find.text('STATUTORY PROVENANCE'), findsOneWidget);
-      expect(
-        find.text('India Code - Bharatiya Nyaya Sanhita, 2023'),
-        findsOneWidget,
-      );
+      // Verify statutory law identity & legal disclaimer
+      expect(find.text('Bharatiya Nyaya Sanhita, 2023'), findsOneWidget);
+      expect(find.byKey(const Key('section_disclaimer')), findsOneWidget);
     });
 
     testWidgets('switches to Telugu and displays translation disclaimer', (
@@ -137,7 +134,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Switch to Telugu
-      await tester.tap(find.text('తెలుగు (Telugu)'));
+      await tester.tap(find.byKey(const Key('language_pill_te')));
       await tester.pumpAndSettle();
 
       // Verify Telugu heading and text
@@ -211,7 +208,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Switch to Telugu
-        await tester.tap(find.text('తెలుగు (Telugu)'));
+        await tester.tap(find.byKey(const Key('language_pill_te')));
         await tester.pumpAndSettle();
 
         // Verify honest untranslated notice
@@ -236,10 +233,12 @@ void main() {
       },
     );
 
-    testWidgets('copy button triggers copy feedback', (tester) async {
-      final mockClient = MockClient((request) async {
-        if (request.url.path == '/sections/1') {
-          return utf8Response('''
+    testWidgets(
+      'statutory text is wrapped in copy-shield without copy button',
+      (tester) async {
+        final mockClient = MockClient((request) async {
+          if (request.url.path == '/sections/1') {
+            return utf8Response('''
           {
             "section_number": 1,
             "heading_en": "Short title",
@@ -251,9 +250,9 @@ void main() {
             "updated_at": ""
           }
           ''', 200);
-        }
-        if (request.url.path == '/sections/1/language/en') {
-          return utf8Response('''
+          }
+          if (request.url.path == '/sections/1/language/en') {
+            return utf8Response('''
           {
             "section_number": 1,
             "language": "en",
@@ -261,30 +260,28 @@ void main() {
             "text": "Text 1..."
           }
           ''', 200);
-        }
-        return http.Response('Not Found', 404);
-      });
+          }
+          return http.Response('Not Found', 404);
+        });
 
-      final apiClient = ApiClient(client: mockClient, config: testConfig);
-      final repository = SectionRepository(apiClient: apiClient);
+        final apiClient = ApiClient(client: mockClient, config: testConfig);
+        final repository = SectionRepository(apiClient: apiClient);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: SectionDetailScreen(sectionNumber: 1, repository: repository),
-        ),
-      );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SectionDetailScreen(sectionNumber: 1, repository: repository),
+          ),
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Tap copy action button
-      await tester.tap(find.byIcon(Icons.copy_outlined));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-
-      // Verify SnackBar feedback
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.text('BNS Section 1 copied to clipboard'), findsOneWidget);
-    });
+        expect(find.byIcon(Icons.copy_outlined), findsNothing);
+        expect(
+          find.byKey(const Key('section_reading_surface')),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets(
       'navigates from Section 42 to Section 41 on Previous tap and Section 43 on Next tap',
@@ -607,7 +604,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Switch to Telugu on Section 10
-        await tester.tap(find.text('తెలుగు (Telugu)'));
+        await tester.tap(find.byKey(const Key('language_pill_te')));
         await tester.pumpAndSettle();
 
         expect(find.text('సెక్షన్ 10 తెలుగు'), findsOneWidget);
