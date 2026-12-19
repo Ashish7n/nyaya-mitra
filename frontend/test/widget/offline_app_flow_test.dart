@@ -36,7 +36,7 @@ void main() {
       await historyController.initialize();
 
       OfflineLegalDataSource.instance.resetCacheForTesting();
-      offlineRepository = SectionRepository();
+      offlineRepository = SectionRepository.offlineOnly();
     });
 
     Future<void> scrollAndTapInScreen<T extends StatefulWidget>(

@@ -83,7 +83,9 @@ void main() {
     test(
       'preserves IPC fields, previous/next links, and language rules across laws',
       () async {
-        final repoBns = SectionRepository(offlineDataSource: offlineDataSource);
+        final repoBns = SectionRepository.offlineOnly(
+          offlineDataSource: offlineDataSource,
+        );
         expect(repoBns.isOfflineOnly, isTrue);
 
         final sec1 = await repoBns.getSectionDetail(1);
@@ -126,7 +128,9 @@ void main() {
     test(
       'search preserves exact numeric, suffix numeric, text, and hidden keyword parity',
       () async {
-        final repo = SectionRepository(offlineDataSource: offlineDataSource);
+        final repo = SectionRepository.offlineOnly(
+          offlineDataSource: offlineDataSource,
+        );
 
         final exact5 = await repo.getSections(search: '5');
         expect(exact5.total, 1);
@@ -208,11 +212,14 @@ void main() {
     );
 
     test(
-      'AppConfig.tryFromEnvironment returns null offline without weakening AppConfig.production',
+      'AppConfig.tryFromEnvironment falls back to defaultApiBaseUrl without weakening HTTPS checks',
       () {
         expect(AppConfig.hasConfiguredEnvUrl, isFalse);
-        expect(AppConfig.tryFromEnvironment(), isNull);
-        expect(() => AppConfig.production(), throwsA(isA<StateError>()));
+        expect(
+          AppConfig.tryFromEnvironment()?.baseUrl,
+          AppConfig.defaultApiBaseUrl,
+        );
+        expect(AppConfig.production().baseUrl, AppConfig.defaultApiBaseUrl);
         expect(
           () => AppConfig.production(
             overrideBaseUrl: 'http://insecure.example.com',

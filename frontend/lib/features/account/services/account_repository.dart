@@ -13,11 +13,13 @@ class AccountRepository {
   AccountRepository({ApiClient? apiClient})
     : _apiClient = apiClient ?? _createConfiguredClient();
 
-  static ApiClient? _createConfiguredClient() {
-    final config = AppConfig.tryFromEnvironment(
-      timeout: const Duration(seconds: 25),
+  /// Creates an unconfigured repository for tests exercising offline-only behavior.
+  AccountRepository.offline() : _apiClient = null;
+
+  static ApiClient _createConfiguredClient() {
+    final config = AppConfig.fromEnvironment(
+      timeout: const Duration(seconds: 60),
     );
-    if (config == null) return null;
     return ApiClient(config: config);
   }
 

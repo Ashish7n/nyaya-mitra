@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'dart:io' as io;
 
 /// Centralized, environment-aware API configuration for Nyaya Mitra.
 ///
@@ -59,6 +58,11 @@ import 'dart:io' as io;
 ///    or pass `--dart-define=API_BASE_URL=http://<IP>:8000` directly to `flutter run`.
 /// ============================================================================
 class AppConfig {
+  /// Default hosted HTTPS API base URL used across all platforms when no
+  /// explicit `--dart-define=API_BASE_URL=...` override is provided.
+  static const String defaultApiBaseUrl =
+      'https://nyaya-mitra-api-preview.onrender.com';
+
   /// Public Google Web OAuth 2.0 Client ID used as `serverClientId` when
   /// requesting ID tokens for the Nyaya Mitra backend audience.
   static const String defaultGoogleServerClientId =
@@ -86,18 +90,15 @@ class AppConfig {
   static bool get hasConfiguredEnvUrl =>
       const String.fromEnvironment('API_BASE_URL').trim().isNotEmpty;
 
-  /// Optional environment configuration that returns `null` when no API URL
-  /// was configured, letting offline-capable repositories use bundled assets
-  /// without triggering production URL errors.
+  /// Resolves the effective environment configuration.
+  ///
+  /// Always falls back to [defaultApiBaseUrl] when no explicit
+  /// `--dart-define=API_BASE_URL=...` or [overrideBaseUrl] is supplied, so all
+  /// platforms connect to the hosted HTTPS backend out of the box.
   static AppConfig? tryFromEnvironment({
     String? overrideBaseUrl,
     Duration timeout = const Duration(seconds: 10),
   }) {
-    final hasOverride =
-        overrideBaseUrl != null && overrideBaseUrl.trim().isNotEmpty;
-    if (!hasOverride && !hasConfiguredEnvUrl) {
-      return null;
-    }
     return AppConfig.fromEnvironment(
       overrideBaseUrl: overrideBaseUrl,
       timeout: timeout,
@@ -125,14 +126,12 @@ class AppConfig {
     );
   }
 
-  /// Factory for local development environments (Physical Phone, Emulator, Web, Desktop).
+  /// Factory for development/debug environments (Physical Phone, Emulator, Web, Desktop).
   ///
   /// Resolution priority:
   /// 1. Explicit [overrideBaseUrl] (e.g. unit/widget test mock servers).
-  /// 2. Compile-time `--dart-define=API_BASE_URL=...` (injected by `run-phone.ps1` or dev tools).
-  /// 3. Platform-specific development fallback:
-  ///    - Android Emulator: `http://10.0.2.2:8000`
-  ///    - Web and Desktop: `http://127.0.0.1:8000`
+  /// 2. Compile-time `--dart-define=API_BASE_URL=...` override.
+  /// 3. Centralized hosted HTTPS fallback: [defaultApiBaseUrl].
   factory AppConfig.development({
     String? overrideBaseUrl,
     Duration timeout = const Duration(seconds: 10),
@@ -146,27 +145,14 @@ class AppConfig {
 
     // 2. Compile-time environment variable override
     const envBaseUrl = String.fromEnvironment('API_BASE_URL');
-    if (envBaseUrl.isNotEmpty) {
+    if (envBaseUrl.trim().isNotEmpty) {
       final normalized = normalizeUrl(envBaseUrl);
       validateUrl(normalized, isProduction: false);
       return AppConfig(baseUrl: normalized, timeout: timeout);
     }
 
-    // 3. Platform-specific development defaults
-    String defaultUrl = 'http://127.0.0.1:8000';
-    if (!kIsWeb) {
-      try {
-        if (io.Platform.isAndroid) {
-          // Default Android fallback targets the standard Android Emulator router alias.
-          // Physical devices should always be launched with `--dart-define=API_BASE_URL=http://<PC-IP>:8000`.
-          defaultUrl = 'http://10.0.2.2:8000';
-        }
-      } catch (_) {
-        defaultUrl = 'http://127.0.0.1:8000';
-      }
-    }
-
-    return AppConfig(baseUrl: defaultUrl, timeout: timeout);
+    // 3. Universal hosted HTTPS default across all platforms (no localhost/emulator fallback).
+    return AppConfig(baseUrl: defaultApiBaseUrl, timeout: timeout);
   }
 
   /// Named factory explicitly configured for Android Emulator development.
@@ -193,26 +179,19 @@ class AppConfig {
   /// Named factory for production builds.
   ///
   /// Guarantees:
-  /// - An explicit HTTPS URL is provided (via [overrideBaseUrl] or `API_BASE_URL`).
+  /// - Uses explicit [overrideBaseUrl] or `--dart-define=API_BASE_URL=...`,
+  ///   falling back to [defaultApiBaseUrl] when neither is supplied.
   /// - Never silently falls back to localhost, 127.0.0.1, 10.0.2.2, or LAN IPs.
-  /// - Throws a descriptive [StateError] if no URL is provided.
-  /// - Throws an [ArgumentError] if the provided URL is insecure (non-HTTPS) or points to local/LAN addresses.
+  /// - Throws an [ArgumentError] if the resolved URL is insecure (non-HTTPS) or points to local/LAN addresses.
   factory AppConfig.production({
     String? overrideBaseUrl,
     Duration timeout = const Duration(seconds: 10),
   }) {
+    const envUrl = String.fromEnvironment('API_BASE_URL');
     final rawUrl =
         (overrideBaseUrl != null && overrideBaseUrl.trim().isNotEmpty)
         ? overrideBaseUrl
-        : const String.fromEnvironment('API_BASE_URL');
-
-    if (rawUrl.isEmpty) {
-      throw StateError(
-        'Production API base URL is not configured. Production builds require an explicit '
-        'HTTPS backend URL supplied via --dart-define=API_BASE_URL=https://<api-domain>. '
-        'Production builds will never silently fall back to local development or emulator addresses.',
-      );
-    }
+        : (envUrl.trim().isNotEmpty ? envUrl : defaultApiBaseUrl);
 
     final normalized = normalizeUrl(rawUrl);
     validateUrl(normalized, isProduction: true);

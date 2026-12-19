@@ -83,9 +83,17 @@ class SectionRepository {
            offlineDataSource ?? OfflineLegalDataSource.instance,
        _enableOfflineFallback = enableOfflineFallback ?? (apiClient == null);
 
-  static ApiClient? _createConfiguredClient() {
-    final config = AppConfig.tryFromEnvironment();
-    if (config == null) return null;
+  /// Creates a repository restricted strictly to the bundled offline dataset.
+  SectionRepository.offlineOnly({
+    OfflineLegalDataSource? offlineDataSource,
+    this.act = 'bns',
+  }) : _apiClient = null,
+       _offlineDataSource =
+           offlineDataSource ?? OfflineLegalDataSource.instance,
+       _enableOfflineFallback = true;
+
+  static ApiClient _createConfiguredClient() {
+    final config = AppConfig.fromEnvironment();
     return ApiClient(config: config);
   }
 
@@ -93,12 +101,21 @@ class SectionRepository {
   bool get isOfflineOnly => _apiClient == null;
 
   /// Returns a new [SectionRepository] scoped to the specified legislation act.
-  SectionRepository withAct(String newAct) => SectionRepository(
-    apiClient: _apiClient,
-    offlineDataSource: _offlineDataSource,
-    enableOfflineFallback: _enableOfflineFallback,
-    act: newAct,
-  );
+  SectionRepository withAct(String newAct) {
+    final client = _apiClient;
+    if (client == null) {
+      return SectionRepository.offlineOnly(
+        offlineDataSource: _offlineDataSource,
+        act: newAct,
+      );
+    }
+    return SectionRepository(
+      apiClient: client,
+      offlineDataSource: _offlineDataSource,
+      enableOfflineFallback: _enableOfflineFallback,
+      act: newAct,
+    );
+  }
 
   Future<T> _runWithFallback<T>({
     required Future<T> Function(ApiClient client) remoteCall,

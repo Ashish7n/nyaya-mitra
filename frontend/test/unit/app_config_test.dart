@@ -89,11 +89,11 @@ void main() {
     });
 
     test(
-      'AppConfig.development provides default development URL and timeout',
+      'AppConfig.development provides universal HTTPS default URL and timeout',
       () {
         final config = AppConfig.development();
-        expect(config.baseUrl, isNotEmpty);
-        expect(config.baseUrl.startsWith('http://'), isTrue);
+        expect(config.baseUrl, AppConfig.defaultApiBaseUrl);
+        expect(config.baseUrl.startsWith('https://'), isTrue);
         expect(config.timeout, const Duration(seconds: 10));
       },
     );
@@ -105,18 +105,14 @@ void main() {
       expect(config.baseUrl, 'https://api.example.com');
     });
 
-    test('AppConfig.production throws StateError when no URL is provided', () {
-      expect(
-        () => AppConfig.production(),
-        throwsA(
-          isA<StateError>().having(
-            (e) => e.message,
-            'message',
-            contains('Production API base URL is not configured'),
-          ),
-        ),
-      );
-    });
+    test(
+      'AppConfig.production defaults to hosted HTTPS backend when no override is provided',
+      () {
+        final config = AppConfig.production();
+        expect(config.baseUrl, AppConfig.defaultApiBaseUrl);
+        expect(config.baseUrl.startsWith('https://'), isTrue);
+      },
+    );
 
     test('AppConfig.production rejects insecure plain HTTP URLs', () {
       expect(

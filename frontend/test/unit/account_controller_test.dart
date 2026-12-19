@@ -97,8 +97,7 @@ void main() {
       () async {
         final secureStore = InMemorySecureKeyValueStore();
         final tokenStorage = TokenStorage(store: secureStore);
-        final offlineRepo =
-            AccountRepository(); // null client when no API_BASE_URL
+        final offlineRepo = AccountRepository.offline();
         final googleAuth = _FakeGoogleAuthService();
 
         final controller = AccountController(
@@ -115,7 +114,7 @@ void main() {
         expect(googleAuth.authCalls, 0);
 
         // Telugu remains accessible to guests offline without sign-in
-        final legalRepo = SectionRepository(
+        final legalRepo = SectionRepository.offlineOnly(
           offlineDataSource: OfflineLegalDataSource(),
         );
         final te103 = await legalRepo.getSectionByLanguage(103, 'te');
