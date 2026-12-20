@@ -121,9 +121,6 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
-    final sub = isDark
-        ? AppColors.darkTextSecondary
-        : AppColors.lightTextSecondary;
 
     return ListenableBuilder(
       listenable: widget.accountController,
@@ -135,9 +132,8 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
 
         return AuthScreenShell(
           appBarTitle: 'Sign In',
-          headline: 'Sign in with email',
-          subtitle:
-              'Access your Nyaya Mitra account. Reading legal provisions and Telugu content stays free and available as Guest anytime.',
+          headline: 'Login',
+          subtitle: 'Welcome back to Nyaya Mitra.',
           children: [
             Form(
               key: _formKey,
@@ -192,7 +188,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                     child: TextButton(
                       key: const Key('login_forgot_password_link'),
                       onPressed: isBusy ? null : _openForgotPassword,
-                      child: const Text('Forgot Password?'),
+                      child: const Text('Forgot password?'),
                     ),
                   ),
                   if (error != null) ...[
@@ -224,7 +220,12 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Sign In'),
+                        : const Text('Login'),
+                  ),
+                  AuthGoogleOptionSection(
+                    accountController: widget.accountController,
+                    buttonKey: const Key('login_google_signin_button'),
+                    onSignedIn: _onGoogleSignedIn,
                   ),
                   const SizedBox(height: 12),
                   Wrap(
@@ -232,26 +233,27 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        'Need an account?',
-                        style: TextStyle(fontSize: 13, color: sub),
+                        'New to Nyaya Mitra?',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: ink,
+                        ),
                       ),
                       TextButton(
                         key: const Key('login_to_register_link'),
                         onPressed: isBusy ? null : _openRegister,
                         child: Text(
-                          'Create Account',
+                          'Create account',
                           style: TextStyle(
-                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
                             color: ink,
                           ),
                         ),
                       ),
                     ],
-                  ),
-                  AuthGoogleOptionSection(
-                    accountController: widget.accountController,
-                    buttonKey: const Key('login_google_signin_button'),
-                    onSignedIn: _onGoogleSignedIn,
                   ),
                 ],
               ),

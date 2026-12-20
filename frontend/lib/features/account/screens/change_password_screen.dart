@@ -94,9 +94,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
         return AuthScreenShell(
           appBarTitle: 'Change Password',
-          headline: 'Change your password',
-          subtitle:
-              'Changing your password keeps this device signed in and signs out all other active device sessions.',
+          headline: 'Change password',
+          subtitle: 'Update the password for your account.',
           children: [
             Form(
               key: _formKey,
@@ -139,7 +138,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
                       hintText: 'At least 12 characters',
-                      helperText: 'Minimum 12 characters.',
                       filled: true,
                       fillColor: surface,
                       suffixIcon: IconButton(
@@ -223,7 +221,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Update Password'),
+                        : const Text('Update password'),
                   ),
                 ],
               ),

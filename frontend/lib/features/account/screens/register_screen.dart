@@ -127,9 +127,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         return AuthScreenShell(
           appBarTitle: 'Create Account',
-          headline: 'Create your Nyaya Mitra account',
-          subtitle:
-              'Register with email and a strong passphrase. Your bookmarks and reading history stay strictly on this device.',
+          headline: 'Create account',
+          subtitle: 'Save your details with a Nyaya Mitra account.',
           children: [
             Form(
               key: _formKey,
@@ -173,8 +172,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
                       hintText: 'At least 12 characters',
-                      helperText:
-                          'Minimum 12 characters. Spaces and long passphrases are welcome.',
                       helperMaxLines: 2,
                       filled: true,
                       fillColor: surface,
@@ -255,6 +252,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           : null,
                     ),
                   ],
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.darkSurfaceVariant
+                          : AppColors.lightBorder.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'We will email you a 6-digit code. Verify it to finish setting up your account.',
+                      style: TextStyle(fontSize: 13, height: 1.5, color: sub),
+                    ),
+                  ),
                   const SizedBox(height: 20),
                   FilledButton(
                     key: const Key('register_submit_button'),
@@ -265,34 +276,40 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Create Account'),
+                        : const Text('Create account'),
                   ),
                   const SizedBox(height: 12),
+                  AuthGoogleOptionSection(
+                    accountController: widget.accountController,
+                    buttonKey: const Key('register_google_signin_button'),
+                    onSignedIn: _onGoogleSignedIn,
+                  ),
                   Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         'Already have an account?',
-                        style: TextStyle(fontSize: 13, color: sub),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: ink,
+                        ),
                       ),
                       TextButton(
                         key: const Key('register_to_login_link'),
                         onPressed: isBusy ? null : _openLogin,
                         child: Text(
-                          'Sign In',
+                          'Login',
                           style: TextStyle(
-                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
                             color: ink,
                           ),
                         ),
                       ),
                     ],
-                  ),
-                  AuthGoogleOptionSection(
-                    accountController: widget.accountController,
-                    buttonKey: const Key('register_google_signin_button'),
-                    onSignedIn: _onGoogleSignedIn,
                   ),
                 ],
               ),

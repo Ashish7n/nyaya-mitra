@@ -269,7 +269,7 @@ void main() {
         expect(find.text('Code expires in 05:00'), findsOneWidget);
         expect(
           tester
-              .widget<OutlinedButton>(
+              .widget<TextButton>(
                 find.byKey(const Key('verification_resend_button')),
               )
               .onPressed,

@@ -142,14 +142,7 @@ class WelcomeScreen extends StatelessWidget {
               ),
             ),
           )
-        : FittedBox(
-            fit: BoxFit.scaleDown,
-            child: AnimatedOpacity(
-              opacity: h.titleVisible ? 1 : 0,
-              duration: const Duration(milliseconds: 260),
-              child: LogoWordmark(key: h.titleKey, fontSize: 38),
-            ),
-          );
+        : HandoffTitle(handoff: h);
     return Column(
       children: [
         g(
@@ -171,18 +164,11 @@ class WelcomeScreen extends StatelessWidget {
         const SizedBox(height: 10),
         title,
         const SizedBox(height: 12),
-        // The short gold rule is part of the logo: it lands with the title.
+        // The short gold rule belongs to the logo.
         h == null
             ? Container(width: 40, height: 3, color: AppColors.antiqueGold)
-            : AnimatedOpacity(
-                opacity: h.titleVisible ? 1 : 0,
-                duration: const Duration(milliseconds: 260),
-                child: Container(
-                  width: 40,
-                  height: 3,
-                  color: AppColors.antiqueGold,
-                ),
-              ),
+            // During the launch the animated logo draws this rule itself.
+            : const SizedBox(width: 40, height: 3),
         const SizedBox(height: 12),
         g(
           0.25,

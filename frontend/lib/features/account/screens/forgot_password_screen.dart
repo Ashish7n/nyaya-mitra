@@ -83,9 +83,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
         return AuthScreenShell(
           appBarTitle: 'Forgot Password',
-          headline: 'Reset your password',
-          subtitle:
-              'Enter the email address for your Nyaya Mitra email/password account. We will send a 6-digit verification code valid for 5 minutes.',
+          headline: 'Forgot password',
+          subtitle: 'Enter your email and we will send a 6-digit reset code.',
           children: [
             Form(
               key: _formKey,
@@ -126,7 +125,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Send Reset Code'),
+                        : const Text('Send reset code'),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
@@ -140,7 +139,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     onPressed: isBusy
                         ? null
                         : () => Navigator.of(context).pop(),
-                    child: const Text('Back to Sign In'),
+                    child: const Text('Back to login'),
                   ),
                 ],
               ),

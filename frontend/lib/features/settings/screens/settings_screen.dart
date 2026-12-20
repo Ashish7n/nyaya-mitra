@@ -100,7 +100,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onTap: onTap,
           child: Container(
             constraints: const BoxConstraints(minHeight: 52),
-            padding: const EdgeInsets.symmetric(vertical: 8),
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: line)),
             ),
@@ -112,18 +111,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     style: TextStyle(
                       fontSize: 15,
                       color: ink,
-                      fontWeight: on ? FontWeight.w900 : FontWeight.w600,
+                      fontWeight: on ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
                 ),
-                // Selected option: gold check. Others: a quiet chevron.
-                on
-                    ? Icon(Icons.check_rounded, size: 20, color: gold)
-                    : Icon(
-                        Icons.chevron_right_rounded,
-                        size: 20,
-                        color: ink.withValues(alpha: 0.4),
-                      ),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: on ? gold : Colors.transparent,
+                    border: Border.all(color: on ? gold : line, width: 2),
+                  ),
+                ),
               ],
             ),
           ),

@@ -91,10 +91,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
         return AuthScreenShell(
           appBarTitle: 'Reset Password',
-          headline: _completed ? 'Password updated' : 'Choose a new password',
+          headline: _completed ? 'Password updated' : 'Reset password',
           subtitle: _completed
               ? 'All existing sessions have been signed out for your security.'
-              : 'Enter a new passphrase (at least 12 characters). Your Nyaya Mitra account ID stays unchanged.',
+              : 'Choose a new password for your account.',
           children: [
             if (_completed) ...[
               AuthBannerMessage(
@@ -108,7 +108,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               FilledButton(
                 key: const Key('reset_to_login_button'),
                 onPressed: _openLogin,
-                child: const Text('Sign In with New Password'),
+                child: const Text('Go to login'),
               ),
             ] else
               AutofillGroup(
@@ -126,8 +126,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         autofillHints: const [AutofillHints.newPassword],
                         decoration: InputDecoration(
                           hintText: 'At least 12 characters',
-                          helperText:
-                              'Minimum 12 characters. Spaces and long passphrases are welcome.',
                           helperMaxLines: 2,
                           filled: true,
                           fillColor: surface,
@@ -206,7 +204,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text('Reset Password'),
+                            : const Text('Reset password'),
                       ),
                     ],
                   ),

@@ -165,14 +165,10 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
     final sub = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
-    final gold = isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold;
-    final errAccent = isDark ? AuthTheme.errorDark : AuthTheme.error;
 
     return ListenableBuilder(
       listenable: widget.accountController,
@@ -195,19 +191,21 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         final notice = widget.accountController.statusNotice;
         final fixedEmail = widget.email?.trim().toLowerCase() ?? '';
 
+        final shownError =
+            combinedError ?? (isOtpExpired ? 'Code expired.' : null);
+        final canResend = !isBusy && cooldown <= 0;
         return AuthScreenShell(
           appBarTitle: 'Email Verification',
-          headline: _verified ? 'Email verified' : 'Enter verification code',
+          headline: _verified ? 'Email verified' : 'Verify your email',
           subtitle: _verified
-              ? 'Your email address has been confirmed. You can now sign in with your password.'
-              : 'Enter the 6-digit verification code sent to your email. Codes expire in 5 minutes.',
+              ? 'Your account is ready.'
+              : 'Enter the 6-digit code sent to your email.',
           children: [
-            _VerificationStateIcon(
-              verified: _verified,
-              failed: !_verified && combinedError != null,
-            ),
-            const SizedBox(height: 18),
             if (_verified) ...[
+              const Center(
+                child: _VerificationStateIcon(verified: true, failed: false),
+              ),
+              const SizedBox(height: 18),
               AuthBannerMessage(
                 key: const Key('verification_success_banner'),
                 message:
@@ -219,110 +217,74 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               FilledButton(
                 key: const Key('verification_back_to_login_button'),
                 onPressed: _goToLogin,
-                child: const Text('Continue to Sign In'),
+                child: const Text('Continue to login'),
               ),
             ] else ...[
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: border),
+              if (notice != null) ...[
+                AuthBannerMessage(
+                  key: const Key('verification_notice_banner'),
+                  message: notice,
+                  isSuccess: true,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.mark_email_read_outlined, color: gold),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            fixedEmail.isNotEmpty
-                                ? 'Verification code sent to:'
-                                : 'Enter your registered email address',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: sub,
-                            ),
-                          ),
-                        ),
-                      ],
+                const SizedBox(height: 16),
+              ],
+              if (shownError != null) ...[
+                AuthBannerMessage(
+                  key: const Key('verification_error_banner'),
+                  message: shownError,
+                  isError: true,
+                  detail: isOtpExpired
+                      ? 'Request a new code to continue.'
+                      : 'Check the 6 digits and try again.',
+                  action: canResend
+                      ? AuthMessageLink(
+                          label: 'Send a new code',
+                          onTap: _resendVerification,
+                        )
+                      : null,
+                ),
+                const SizedBox(height: 16),
+              ],
+              if (fixedEmail.isNotEmpty) ...[
+                Text(
+                  'Code sent to',
+                  style: TextStyle(fontSize: 13, color: sub),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  fixedEmail,
+                  key: const Key('verification_email_display'),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: ink,
+                  ),
+                ),
+              ] else
+                AuthLabeledField(
+                  label: 'Email address',
+                  child: TextField(
+                    key: const Key('verification_resend_email_input'),
+                    controller: _emailController,
+                    enabled: !isBusy,
+                    keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
+                    onChanged: (_) {
+                      if (_localValidationError != null) {
+                        setState(() => _localValidationError = null);
+                      }
+                    },
+                    decoration: const InputDecoration(
+                      hintText: 'name@example.com',
                     ),
-                    const SizedBox(height: 8),
-                    if (fixedEmail.isNotEmpty)
-                      Text(
-                        fixedEmail,
-                        key: const Key('verification_email_display'),
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: ink,
-                        ),
-                      )
-                    else
-                      AuthLabeledField(label: 'Email address', child: TextField(
-                        key: const Key('verification_resend_email_input'),
-                        controller: _emailController,
-                        enabled: !isBusy,
-                        keyboardType: TextInputType.emailAddress,
-                        autocorrect: false,
-                        onChanged: (_) {
-                          if (_localValidationError != null) {
-                            setState(() => _localValidationError = null);
-                          }
-                        },
-                        decoration: const InputDecoration(
-                          hintText: 'name@example.com',
-                        ),
-                      )),
-                    if (hasTrackedExpiry) ...[
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Icon(
-                            isOtpExpired
-                                ? Icons.timer_off_outlined
-                                : Icons.timer_outlined,
-                            size: 16,
-                            color: isOtpExpired ? errAccent : gold,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              isOtpExpired
-                                  ? 'Code expired. Request a new code below.'
-                                  : 'Code expires in ${_formatCountdown(remainingOtpSeconds)}',
-                              key: const Key('verification_otp_timer_text'),
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: isOtpExpired ? errAccent : sub,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                '6-Digit Verification Code',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: ink,
-                ),
-              ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 16),
               OtpCodeInput(
                 controller: _otpController,
                 keyPrefix: 'verify_otp',
                 enabled: !isBusy,
-                hasError: combinedError != null,
+                hasError: shownError != null,
                 onChanged: (_) {
                   if (_localValidationError != null) {
                     setState(() => _localValidationError = null);
@@ -330,22 +292,22 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 },
                 onSubmitted: isBusy ? null : _verifyOtp,
               ),
+              if (hasTrackedExpiry && !isOtpExpired) ...[
+                const SizedBox(height: 10),
+                Text(
+                  'Code expires in ${_formatCountdown(remainingOtpSeconds)}',
+                  key: const Key('verification_otp_timer_text'),
+                  style: TextStyle(fontSize: 12, color: sub),
+                ),
+              ],
+              if (cooldown > 0) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'New code in ${_formatCountdown(cooldown)}',
+                  style: TextStyle(fontSize: 12, color: sub),
+                ),
+              ],
               const SizedBox(height: 16),
-              if (notice != null) ...[
-                AuthBannerMessage(
-                  key: const Key('verification_notice_banner'),
-                  message: notice,
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (combinedError != null) ...[
-                AuthBannerMessage(
-                  key: const Key('verification_error_banner'),
-                  message: combinedError,
-                  isError: true,
-                ),
-                const SizedBox(height: 12),
-              ],
               FilledButton(
                 key: const Key('verify_otp_submit_button'),
                 onPressed: isBusy ? null : _verifyOtp,
@@ -355,26 +317,22 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Verify Email'),
+                    : const Text('Verify code'),
               ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
+              const SizedBox(height: 4),
+              TextButton(
                 key: const Key('verification_resend_button'),
-                onPressed: (isBusy || cooldown > 0)
-                    ? null
-                    : _resendVerification,
-                icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: Text(
+                onPressed: canResend ? _resendVerification : null,
+                child: Text(
                   cooldown > 0
-                      ? 'Resend Code (${cooldown}s)'
-                      : 'Resend Verification Code',
+                      ? 'Send a new code (${cooldown}s)'
+                      : 'Send a new code',
                 ),
               ),
-              const SizedBox(height: 12),
               TextButton(
                 key: const Key('verification_back_to_login_button'),
                 onPressed: isBusy ? null : _goToLogin,
-                child: const Text('Back to Sign In'),
+                child: const Text('Back to login'),
               ),
             ],
           ],

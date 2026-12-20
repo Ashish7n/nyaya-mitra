@@ -281,26 +281,98 @@ class _SoftWipe extends StatelessWidget {
 
 /// What the Welcome screen needs from the launch sequence.
 class WelcomeHandoff {
-  const WelcomeHandoff({
-    required this.reveal,
-    required this.titleKey,
-    required this.titleVisible,
-  });
+  const WelcomeHandoff({required this.reveal, required this.clock});
 
   /// 0 to 1 while the rest of the Welcome screen fades in.
   final Animation<double> reveal;
 
-  /// Marks where the Welcome title sits, so the logo can land on it.
-  final GlobalKey titleKey;
+  /// The whole launch timeline, 0 to 1.
+  final Animation<double> clock;
+}
 
-  /// False until the logo has landed; then the real title replaces it.
-  final bool titleVisible;
+/// The Welcome title during the launch sequence. The animated logo lives
+/// inside the title slot itself and is moved with a transform, so there is no
+/// separate overlay to swap in: it cannot jump when it settles, and its gold
+/// rule is exactly the Welcome screen's own rule.
+class HandoffTitle extends StatefulWidget {
+  const HandoffTitle({super.key, required this.handoff});
+
+  final WelcomeHandoff handoff;
+
+  /// Size of the title slot at its final size.
+  static Size slotSize() {
+    final w = _measure('N', _kLogoSize).width +
+        _measure('yaya Mitra', _kLogoSize).width;
+    return Size(w * _kFinalScale, _kTitleSize);
+  }
+
+  @override
+  State<HandoffTitle> createState() => _HandoffTitleState();
+}
+
+class _HandoffTitleState extends State<HandoffTitle> {
+  bool _measured = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The slot's position is known after the first layout.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _measured = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context);
+    final slot = HandoffTitle.slotSize();
+    final w = slot.width / _kFinalScale;
+    return SizedBox(
+      width: slot.width,
+      height: slot.height,
+      child: AnimatedBuilder(
+        animation: widget.handoff.clock,
+        builder: (context, _) {
+          final ms = widget.handoff.clock.value * _kTotal;
+          final dock = _seg(ms, _kDockStart, _kDockEnd, Curves.easeInOutCubic);
+          var origin = Offset.zero;
+          final ro = context.findRenderObject();
+          if (ro is RenderBox && ro.hasSize && ro.attached) {
+            origin = ro.localToGlobal(Offset.zero);
+          }
+          // Start centred on the screen, end exactly in the slot.
+          final dx = ((screen.width - w) / 2 - origin.dx) * (1 - dock);
+          final dy =
+              (screen.height / 2 - _kLogoSize / 2 - origin.dy) * (1 - dock);
+          final scale = 1 + (_kFinalScale - 1) * dock;
+          return Opacity(
+            opacity: _measured ? 1 : 0,
+            child: OverflowBox(
+              alignment: Alignment.topLeft,
+              minWidth: 0,
+              minHeight: 0,
+              maxWidth: double.infinity,
+              maxHeight: double.infinity,
+              child: Transform.translate(
+                offset: Offset(dx, dy),
+                child: Transform.scale(
+                  scale: scale,
+                  alignment: Alignment.topLeft,
+                  child: AnimatedLockup(ms: ms),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
 /// The launch sequence, shown on every cold start:
-/// the N is written, slides left as the name is revealed, a gold rule is
-/// drawn, then either the logo glides to the Welcome title and the rest of
-/// Welcome fades in slowly, or (signed in) the app fades in.
+/// the N is written, slides left as the name is revealed, a short gold rule
+/// is drawn, then either the logo glides into the Welcome title and the rest
+/// of Welcome fades in slowly, or (signed in) the app fades in.
 class LaunchSequence extends StatefulWidget {
   const LaunchSequence({
     super.key,
@@ -341,10 +413,7 @@ class _LaunchSequenceState extends State<LaunchSequence>
     parent: _c,
     curve: const Interval(_kDockEnd / _kTotal, 1),
   );
-  final _stackKey = GlobalKey();
-  final _titleKey = GlobalKey();
-  Offset? _slot;
-  bool _titleVisible = false;
+  bool _interactive = false;
   bool _reduced = false;
   bool _finishedCalled = false;
   bool _started = false;
@@ -369,8 +438,7 @@ class _LaunchSequenceState extends State<LaunchSequence>
       _reducedTimer = Timer(const Duration(seconds: 1), () {
         if (!mounted) return;
         _c.value = 1;
-        _titleVisible = true;
-        setState(() {});
+        setState(() => _interactive = true);
         _maybeFinish();
       });
     } else {
@@ -395,15 +463,16 @@ class _LaunchSequenceState extends State<LaunchSequence>
       _c.stop(); // wait for the decision; resumed in didUpdateWidget
       return;
     }
-    if (!_titleVisible && ms >= _kDockEnd && widget.welcomeNeeded == true) {
-      setState(() => _titleVisible = true);
+    if (!_interactive && ms >= _kDockEnd && widget.welcomeNeeded == true) {
+      setState(() => _interactive = true);
     }
     _maybeFinish();
   }
 
   void _maybeFinish() {
     if (_finishedCalled) return;
-    if (widget.welcomeNeeded == false && (_ms >= _kDockStart || _reduced && _c.value >= 1)) {
+    final atDock = _ms >= _kDockStart || (_reduced && _c.value >= 1);
+    if (widget.welcomeNeeded == false && atDock) {
       _finishedCalled = true;
       scheduleMicrotask(() {
         if (mounted) widget.onFinished();
@@ -414,16 +483,12 @@ class _LaunchSequenceState extends State<LaunchSequence>
   void _skip() {
     if (_reduced || _c.value >= _kDockEnd / _kTotal) return;
     unawaited(
-      _c.animateTo(1, duration: const Duration(milliseconds: 700), curve: Curves.easeInOut),
+      _c.animateTo(
+        1,
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeInOut,
+      ),
     );
-  }
-
-  void _measureSlot() {
-    final stack = _stackKey.currentContext?.findRenderObject();
-    final title = _titleKey.currentContext?.findRenderObject();
-    if (stack is! RenderBox || title is! RenderBox || !title.hasSize) return;
-    final local = stack.globalToLocal(title.localToGlobal(Offset.zero));
-    if (_slot != local && mounted) setState(() => _slot = local);
   }
 
   @override
@@ -435,91 +500,55 @@ class _LaunchSequenceState extends State<LaunchSequence>
 
   @override
   Widget build(BuildContext context) {
-    final welcome = widget.welcomeNeeded == true;
-    if (welcome) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _measureSlot());
-    }
-    final showOverlay = !welcome || _slot != null || !_titleVisible;
-    return Material(
-      type: MaterialType.transparency,
-      child: LayoutBuilder(
-      builder: (context, box) => Stack(
-        key: _stackKey,
-        fit: StackFit.expand,
-        children: [
-          if (welcome)
-            RepaintBoundary(
-              child: IgnorePointer(
-                ignoring: !_titleVisible && !_reduced,
-                child: WelcomeScreen(
-                  accountController: widget.accountController,
-                  onGuest: widget.onGuest,
-                  handoff: WelcomeHandoff(
-                    reveal: _reveal,
-                    titleKey: _titleKey,
-                    titleVisible: _titleVisible,
-                  ),
-                ),
-              ),
-            )
-          else
-            const ColoredBox(color: AppColors.lightBackground),
-          if (showOverlay)
-            Positioned.fill(
-              child: IgnorePointer(
-                ignoring: _titleVisible,
-                // Cross-fades into the real Welcome title once landed, so
-                // sub-pixel differences never show as a jump.
-                child: AnimatedOpacity(
-                  opacity: _titleVisible && welcome ? 0 : 1,
-                  duration: const Duration(milliseconds: 260),
-                  child: GestureDetector(
-                    key: const Key('launch_intro'),
-                    behavior: HitTestBehavior.translucent,
-                    onTap: _skip,
-                    child: RepaintBoundary(
-                      child: AnimatedBuilder(
-                        animation: _c,
-                        builder: (context, _) => _overlay(box.biggest),
-                      ),
-                    ),
-                  ),
-                ),
+    if (widget.welcomeNeeded == true) {
+      return Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            IgnorePointer(
+              ignoring: !_interactive && !_reduced,
+              child: WelcomeScreen(
+                accountController: widget.accountController,
+                onGuest: widget.onGuest,
+                handoff: WelcomeHandoff(reveal: _reveal, clock: _c),
               ),
             ),
-        ],
-      ),
-    ),
-    );
-  }
-
-  Widget _overlay(Size screen) {
-    final ms = _ms;
-    const f = _kLogoSize;
-    final w = _measure('N', f).width + _measure('yaya Mitra', f).width;
-    final dock = _slot == null
-        ? 0.0
-        : _seg(ms, _kDockStart, _kDockEnd, Curves.easeInOutCubic);
-    final left0 = (screen.width - w) / 2;
-    final top0 = screen.height / 2 - f / 2;
-    final left = _slot == null ? left0 : left0 + (_slot!.dx - left0) * dock;
-    final top = _slot == null ? top0 : top0 + (_slot!.dy - top0) * dock;
-    final scale = 1 + (_kTitleSize / f - 1) * dock;
-    return IgnorePointer(
-      child: Stack(
-        children: [
-          Positioned(
-            left: left,
-            top: top,
-            child: Transform.scale(
-              scale: scale,
-              alignment: Alignment.topLeft,
-              child: AnimatedLockup(
-                ms: ms,
+            // Tap to fast-forward while the logo is still being written.
+            if (!_interactive && !_reduced)
+              Positioned.fill(
+                child: GestureDetector(
+                  key: const Key('launch_intro'),
+                  behavior: HitTestBehavior.translucent,
+                  onTap: _skip,
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+    // Not decided yet, or heading into the app: the logo alone on ivory.
+    return Material(
+      type: MaterialType.transparency,
+      child: GestureDetector(
+        key: const Key('launch_intro'),
+        behavior: HitTestBehavior.opaque,
+        onTap: _skip,
+        child: ColoredBox(
+          color: AppColors.lightBackground,
+          child: Center(
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _c,
+                builder: (context, _) => Transform.translate(
+                  // Keep the row centred; the rule hangs below it.
+                  offset: const Offset(0, (15 / _kFinalScale) / 2),
+                  child: AnimatedLockup(ms: _ms),
+                ),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
