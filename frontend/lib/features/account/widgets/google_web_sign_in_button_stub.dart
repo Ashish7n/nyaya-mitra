@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 Widget buildPlatformWebGoogleSignInButton({
   required Future<void> Function() ensureInitialized,
   required bool isDark,
+  required double width,
   bool preferContinueLabel = true,
 }) {
   return const SizedBox.shrink();

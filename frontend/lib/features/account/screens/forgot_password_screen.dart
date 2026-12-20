@@ -92,7 +92,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextFormField(
+                  AuthLabeledField(label: 'Email address', child: TextFormField(
                     key: const Key('forgot_password_email_input'),
                     controller: _emailController,
                     enabled: !isBusy,
@@ -102,13 +102,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     autocorrect: false,
                     onFieldSubmitted: (_) => isBusy ? null : _submitRequest(),
                     decoration: InputDecoration(
-                      labelText: 'Email Address',
+                      hintText: 'name@example.com',
                       filled: true,
                       fillColor: surface,
-                      prefixIcon: const Icon(Icons.email_outlined),
                     ),
                     validator: AuthValidation.validateEmail,
-                  ),
+                  )),
                   if (error != null) ...[
                     const SizedBox(height: 14),
                     AuthBannerMessage(

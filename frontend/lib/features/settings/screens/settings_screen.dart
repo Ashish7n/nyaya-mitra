@@ -104,6 +104,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           onTap: onTap,
           child: Container(
             constraints: const BoxConstraints(minHeight: 52),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: line)),
             ),
@@ -115,20 +116,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: TextStyle(
                       fontSize: 15,
                       color: ink,
-                      fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: on ? FontWeight.w900 : FontWeight.w600,
                     ),
                   ),
                 ),
-                AnimatedContainer(
-                  duration: AppMotion.icon,
-                  width: 18,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: on ? gold : Colors.transparent,
-                    border: Border.all(color: on ? gold : line, width: 2),
-                  ),
-                ),
+                // Selected option: gold check. Others: a quiet chevron.
+                on
+                    ? Icon(Icons.check_rounded, size: 20, color: gold)
+                    : Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: ink.withValues(alpha: 0.4),
+                      ),
               ],
             ),
           ),

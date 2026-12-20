@@ -62,7 +62,7 @@ void main() {
       );
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      expect(find.text('NYAYA MITRA'), findsOneWidget);
+      expect(find.text('Nyaya Mitra'), findsOneWidget);
       expect(
         find.byKey(const Key('welcome_email_login_button')),
         findsOneWidget,
@@ -129,6 +129,36 @@ void main() {
       await controller.logout();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byKey(const ValueKey('startup_welcome')), findsOneWidget);
+    });
+
+    testWidgets('returning guest sees the launch intro, then the app', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'nyaya_mitra_welcome_completed': true,
+      });
+      final controller = AccountController(
+        tokenStorage: TokenStorage(store: InMemorySecureKeyValueStore()),
+      );
+      await controller.initialize();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StartupGate(
+            accountController: controller,
+            introDuration: const Duration(seconds: 2),
+            child: const Scaffold(body: Text('Main App')),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(const ValueKey('startup_intro')), findsOneWidget);
+      expect(find.byKey(const Key('launch_intro')), findsOneWidget);
+      expect(find.text('Main App'), findsNothing);
+
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Main App'), findsOneWidget);
     });
   });
 }

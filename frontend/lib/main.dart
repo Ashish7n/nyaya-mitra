@@ -25,6 +25,7 @@ void main() async {
 
   runApp(
     NyayaMitraApp(
+      introDuration: const Duration(milliseconds: 3900),
       themeController: themeController,
       languageController: languageController,
       accountController: accountController,

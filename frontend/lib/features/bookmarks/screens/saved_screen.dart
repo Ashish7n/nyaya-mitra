@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_snack.dart';
 import '../../../core/utils/nav_guard.dart';
 import '../../../shared/widgets/entrance_slide.dart';
 import '../../../shared/widgets/reveal.dart';
@@ -91,67 +92,20 @@ class _SavedScreenState extends State<SavedScreen> {
       );
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const Icon(
-                Icons.check_circle_outline,
-                color: AppColors.legalNavy,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '$actPrefix Section ${bookmark.sectionNumber} removed from bookmarks',
-                  style: const TextStyle(
-                    color: AppColors.legalNavy,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: AppColors.ivory,
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-        ),
+      AppSnack.show(
+        context,
+        '$actPrefix Section ${bookmark.sectionNumber} removed from bookmarks',
+        kind: SnackKind.success,
       );
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const Icon(
-                Icons.error_outline,
-                color: AppColors.legalNavy,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Failed to remove bookmark: $e',
-                  style: const TextStyle(
-                    color: AppColors.legalNavy,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: AppColors.ivory,
-          duration: const Duration(seconds: 3),
-          behavior: SnackBarBehavior.floating,
-          action: SnackBarAction(
-            label: 'Retry',
-            textColor: AppColors.antiqueGold,
-            onPressed: () => _removeBookmark(bookmark),
-          ),
-        ),
+      AppSnack.show(
+        context,
+        'Failed to remove bookmark. Please try again.',
+        kind: SnackKind.error,
+        actionLabel: 'Retry',
+        onAction: () => _removeBookmark(bookmark),
       );
     }
   }

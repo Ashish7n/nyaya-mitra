@@ -158,7 +158,10 @@ class PluginGoogleAuthService implements GoogleAuthService {
 
       if (!GoogleSignIn.instance.supportsAuthenticate()) {
         throw const GoogleSignInAuthException(
-          'Use the Google Sign-In button shown above to sign in on Web.',
+          kIsWeb
+              ? 'Use the Google Sign-In button shown above to sign in on Web.'
+              : 'Google Sign-In is not available on this device. '
+                    'Use Login with Email instead.',
         );
       }
 
@@ -168,7 +171,24 @@ class PluginGoogleAuthService implements GoogleAuthService {
         } catch (_) {}
       }
 
-      final account = await GoogleSignIn.instance.authenticate();
+      final started = Stopwatch()..start();
+      final GoogleSignInAccount account;
+      try {
+        account = await GoogleSignIn.instance.authenticate();
+      } on GoogleSignInException catch (e) {
+        // A "cancel" within a fraction of a second means no sheet was shown
+        // (no Google account on the device, or a setup problem), not a user
+        // choice. Say so instead of failing silently.
+        if (!kIsWeb &&
+            e.code == GoogleSignInExceptionCode.canceled &&
+            started.elapsedMilliseconds < 600) {
+          throw const GoogleSignInAuthException(
+            'Google sign-in could not open. Add a Google account to this '
+            'device and try again, or use Login with Email.',
+          );
+        }
+        rethrow;
+      }
       final idToken = account.authentication.idToken?.trim() ?? '';
       if (idToken.isEmpty) {
         throw const GoogleSignInAuthException(

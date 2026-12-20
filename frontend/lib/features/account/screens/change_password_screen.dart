@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../controllers/account_controller.dart';
 import '../services/auth_validation.dart';
 import '../widgets/auth_form_widgets.dart';
+import 'forgot_password_screen.dart';
 
 /// Authenticated password update screen for email/password accounts.
 ///
@@ -102,17 +103,16 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextFormField(
+                  AuthLabeledField(label: 'Current password', child: TextFormField(
                     key: const Key('change_current_password_input'),
                     controller: _currentPasswordController,
                     enabled: !isBusy,
                     obscureText: _obscureCurrent,
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
-                      labelText: 'Current Password',
+                      hintText: 'Current password',
                       filled: true,
                       fillColor: surface,
-                      prefixIcon: const Icon(Icons.lock_outline_rounded),
                       suffixIcon: IconButton(
                         key: const Key(
                           'change_current_password_visibility_toggle',
@@ -129,20 +129,19 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       ),
                     ),
                     validator: AuthValidation.validateLoginPassword,
-                  ),
+                  )),
                   const SizedBox(height: 14),
-                  TextFormField(
+                  AuthLabeledField(label: 'New password', child: TextFormField(
                     key: const Key('change_new_password_input'),
                     controller: _newPasswordController,
                     enabled: !isBusy,
                     obscureText: _obscureNew,
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
-                      labelText: 'New Password',
+                      hintText: 'At least 12 characters',
                       helperText: 'Minimum 12 characters.',
                       filled: true,
                       fillColor: surface,
-                      prefixIcon: const Icon(Icons.lock_outline_rounded),
                       suffixIcon: IconButton(
                         key: const Key('change_new_password_visibility_toggle'),
                         tooltip: _obscureNew
@@ -157,9 +156,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       ),
                     ),
                     validator: AuthValidation.validateNewPassword,
-                  ),
+                  )),
                   const SizedBox(height: 14),
-                  TextFormField(
+                  AuthLabeledField(label: 'Confirm new password', child: TextFormField(
                     key: const Key('change_confirm_password_input'),
                     controller: _confirmController,
                     enabled: !isBusy,
@@ -167,10 +166,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => isBusy ? null : _submitChange(),
                     decoration: InputDecoration(
-                      labelText: 'Confirm New Password',
+                      hintText: 'Re-enter password',
                       filled: true,
                       fillColor: surface,
-                      prefixIcon: const Icon(Icons.lock_outline_rounded),
                       suffixIcon: IconButton(
                         key: const Key(
                           'change_confirm_password_visibility_toggle',
@@ -191,13 +189,28 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           value,
                           _newPasswordController.text,
                         ),
-                  ),
+                  )),
                   if (error != null) ...[
                     const SizedBox(height: 14),
                     AuthBannerMessage(
                       key: const Key('change_password_error_banner'),
                       message: error,
                       isError: true,
+                      detail: error.toLowerCase().contains('current')
+                          ? 'Re-enter it, or reset your password.'
+                          : null,
+                      action: error.toLowerCase().contains('current')
+                          ? AuthMessageLink(
+                              label: 'Forgot password?',
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => ForgotPasswordScreen(
+                                    accountController: widget.accountController,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : null,
                     ),
                   ],
                   const SizedBox(height: 20),

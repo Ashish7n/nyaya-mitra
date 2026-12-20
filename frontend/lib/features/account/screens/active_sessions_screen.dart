@@ -1,3 +1,5 @@
+import '../../../shared/widgets/editorial_skeleton.dart';
+import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/app_snack.dart';
 import 'package:flutter/material.dart';
 
@@ -181,15 +183,12 @@ class _ActiveSessionsScreenState extends State<ActiveSessionsScreen> {
                 ),
               Expanded(
                 child: isBusy && sessions.isEmpty
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const SingleChildScrollView(child: EditorialSkeletonList())
                     : sessions.isEmpty
-                    ? Center(
-                        child: Text(
-                          'No active sessions found.',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: sub,
-                          ),
-                        ),
+                    ? const EmptyState(
+                        icon: Icons.devices_outlined,
+                        title: 'No sessions',
+                        message: 'No active sessions found.',
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),

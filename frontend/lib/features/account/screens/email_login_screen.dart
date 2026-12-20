@@ -144,7 +144,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextFormField(
+                  AuthLabeledField(label: 'Email address', child: TextFormField(
                     key: const Key('login_email_input'),
                     controller: _emailController,
                     enabled: !isBusy,
@@ -152,15 +152,14 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                     textInputAction: TextInputAction.next,
                     autocorrect: false,
                     decoration: InputDecoration(
-                      labelText: 'Email Address',
+                      hintText: 'name@example.com',
                       filled: true,
                       fillColor: surface,
-                      prefixIcon: const Icon(Icons.email_outlined),
                     ),
                     validator: AuthValidation.validateEmail,
-                  ),
+                  )),
                   const SizedBox(height: 14),
-                  TextFormField(
+                  AuthLabeledField(label: 'Password', child: TextFormField(
                     key: const Key('login_password_input'),
                     controller: _passwordController,
                     enabled: !isBusy,
@@ -168,10 +167,9 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => isBusy ? null : _submitLogin(),
                     decoration: InputDecoration(
-                      labelText: 'Password',
+                      hintText: 'Enter your password',
                       filled: true,
                       fillColor: surface,
-                      prefixIcon: const Icon(Icons.lock_outline_rounded),
                       suffixIcon: IconButton(
                         key: const Key('login_password_visibility_toggle'),
                         tooltip: _obscurePassword
@@ -188,7 +186,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                       ),
                     ),
                     validator: AuthValidation.validateLoginPassword,
-                  ),
+                  )),
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(

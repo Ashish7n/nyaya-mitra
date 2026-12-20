@@ -262,7 +262,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                         ),
                       )
                     else
-                      TextField(
+                      AuthLabeledField(label: 'Email address', child: TextField(
                         key: const Key('verification_resend_email_input'),
                         controller: _emailController,
                         enabled: !isBusy,
@@ -274,9 +274,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                           }
                         },
                         decoration: const InputDecoration(
-                          labelText: 'Email Address',
+                          hintText: 'name@example.com',
                         ),
-                      ),
+                      )),
                     if (hasTrackedExpiry) ...[
                       const SizedBox(height: 10),
                       Row(

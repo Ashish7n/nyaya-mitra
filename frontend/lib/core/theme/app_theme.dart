@@ -57,7 +57,7 @@ abstract class AppTheme {
           fontSize: 20,
           fontWeight: FontWeight.w900,
         ),
-        iconTheme: IconThemeData(color: AppColors.white),
+        iconTheme: IconThemeData(color: AppColors.legalNavy),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.lightSurface,

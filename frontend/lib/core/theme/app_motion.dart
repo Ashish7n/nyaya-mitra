@@ -39,7 +39,10 @@ class FadeSlideTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (AppMotion.reduced(context)) return child;
-    final curved = animation.drive(CurveTween(curve: AppMotion.enter));
+    final curved = animation.drive(CurveTween(curve: Curves.easeInOutCubic));
+    final fade = animation.drive(
+      CurveTween(curve: const Interval(0, 0.75, curve: Curves.easeOut)),
+    );
     final outgoing = secondaryAnimation.drive(
       CurveTween(curve: Curves.easeInOut),
     );
@@ -50,10 +53,10 @@ class FadeSlideTransitionsBuilder extends PageTransitionsBuilder {
           Tween(begin: Offset.zero, end: const Offset(-0.025, 0)),
         ),
         child: FadeTransition(
-          opacity: curved,
+          opacity: fade,
           child: SlideTransition(
             position: curved.drive(
-              Tween(begin: const Offset(0.06, 0), end: Offset.zero),
+              Tween(begin: const Offset(0.04, 0), end: Offset.zero),
             ),
             child: child,
           ),

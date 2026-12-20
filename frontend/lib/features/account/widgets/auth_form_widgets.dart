@@ -38,7 +38,7 @@ class AuthScreenShell extends StatelessWidget {
             body: SafeArea(
               child: Column(
                 children: [
-                  _AuthHeader(title: headline, subtitle: subtitle),
+                  AuthHeader(title: headline, subtitle: subtitle),
                   Expanded(
                     child: SingleChildScrollView(
                       keyboardDismissBehavior:
@@ -70,16 +70,27 @@ class AuthScreenShell extends StatelessWidget {
   }
 }
 
-/// Back arrow, Nyaya Mitra brand row, page title and subtitle with a hairline.
-class _AuthHeader extends StatelessWidget {
+/// Back arrow, optional Nyaya Mitra brand row, page title and subtitle with a
+/// hairline.
+class AuthHeader extends StatelessWidget {
   final String title;
   final String subtitle;
+  final Key? backKey;
+  final bool showBrand;
+  final bool alwaysShowBack;
 
-  const _AuthHeader({required this.title, required this.subtitle});
+  const AuthHeader({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    this.backKey,
+    this.showBrand = true,
+    this.alwaysShowBack = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final canPop = Navigator.of(context).canPop();
+    final showBack = alwaysShowBack || Navigator.of(context).canPop();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
     final sub = isDark
@@ -88,23 +99,23 @@ class _AuthHeader extends StatelessWidget {
     final line = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(canPop ? 12 : 24, 8, 24, 14),
+      padding: EdgeInsets.fromLTRB(showBack ? 12 : 24, 8, 24, 14),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: line)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (canPop)
+          if (showBack)
             IconButton(
-              key: const Key('auth_back_button'),
+              key: backKey ?? const Key('auth_back_button'),
               tooltip: 'Back',
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               icon: Text(
                 '\u2190',
                 style: TextStyle(
                   fontFamily: 'Inter',
-                  fontSize: 26,
+                  fontSize: 24,
                   fontWeight: FontWeight.w700,
                   color: ink,
                 ),
@@ -114,35 +125,41 @@ class _AuthHeader extends StatelessWidget {
           else
             const SizedBox(height: 12),
           Padding(
-            padding: EdgeInsets.only(left: canPop ? 12 : 0),
+            padding: EdgeInsets.only(left: showBack ? 12 : 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    ShaderMask(
-                      shaderCallback: (b) =>
-                          AppColors.richGoldGradient.createShader(b),
-                      child: const Icon(
-                        Icons.balance_rounded,
-                        size: 22,
-                        color: Colors.white,
+                if (showBrand) ...[
+                  Row(
+                    children: [
+                      ShaderMask(
+                        shaderCallback: (b) =>
+                            AppColors.richGoldGradient.createShader(b),
+                        child: const Icon(
+                          Icons.balance_rounded,
+                          size: 22,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Nyaya Mitra',
-                      style: AppTypography.brandTitle(context, color: ink),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Nyaya Mitra',
+                        style: AppTypography.brandTitle(context, color: ink)
+                            .copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                ],
                 Text(
                   title,
                   style: AppTypography.legislationHeadline(
                     context,
                     color: ink,
-                  ).copyWith(fontSize: 28, fontWeight: FontWeight.w900),
+                  ).copyWith(fontSize: 32, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -221,10 +238,58 @@ class PasswordVisibilityIcon extends StatelessWidget {
       duration: AppMotion.reduced(context) ? Duration.zero : AppMotion.icon,
       transitionBuilder: (child, anim) =>
           FadeTransition(opacity: anim, child: child),
-      child: Icon(
-        obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+      child: Text(
+        obscured ? 'Show' : 'Hide',
         key: ValueKey(obscured),
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.antiqueGoldLight
+              : AppColors.champagneGoldText,
+        ),
       ),
+    );
+  }
+}
+
+/// A field with its label above it (13px) and the placeholder inside,
+/// as in the approved design.
+class AuthLabeledField extends StatelessWidget {
+  const AuthLabeledField({super.key, required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: ink,
+            ),
+          ),
+        ),
+        Theme(
+          data: theme.copyWith(
+            textTheme: theme.textTheme.copyWith(
+              bodyLarge: (theme.textTheme.bodyLarge ?? const TextStyle())
+                  .copyWith(fontSize: 15, fontWeight: FontWeight.w400),
+            ),
+          ),
+          child: child,
+        ),
+      ],
     );
   }
 }
@@ -257,13 +322,19 @@ class _Appear extends StatelessWidget {
 /// Editorial status/error message box for authentication screens.
 class AuthBannerMessage extends StatelessWidget {
   final String message;
+
+  /// Optional second line under the message.
+  final String? detail;
   final bool isError;
   final bool isSuccess;
+
+  /// Optional next-step links, usually [AuthMessageLink]s.
   final Widget? action;
 
   const AuthBannerMessage({
     super.key,
     required this.message,
+    this.detail,
     this.isError = false,
     this.isSuccess = false,
     this.action,
@@ -273,56 +344,81 @@ class AuthBannerMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final errAccent = isDark ? AuthTheme.errorDark : AuthTheme.error;
+    final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
+    final sub = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final accent = isError
         ? errAccent
         : (isSuccess
               ? AppColors.statusSuccess
-              : (isDark ? AppColors.antiqueGoldLight : AppColors.antiqueGold));
-    final textColor = isError
-        ? errAccent
-        : (isDark ? AppColors.darkTextPrimary : AppColors.legalNavy);
+              : (isDark
+                    ? AppColors.antiqueGoldLight
+                    : AppColors.champagneGoldText));
 
+    // One bordered box: a short bold line, an optional second line, and
+    // optional gold links.
     return _Appear(
       child: Container(
-        padding: const EdgeInsets.all(14),
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: accent.withValues(alpha: 0.35)),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: accent),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  isError
-                      ? Icons.error_outline_rounded
-                      : (isSuccess
-                            ? Icons.check_circle_outline_rounded
-                            : Icons.info_outline_rounded),
-                  size: 18,
-                  color: accent,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    message,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: textColor,
-                    ),
-                  ),
-                ),
-              ],
+            Text(
+              message,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                height: 1.4,
+                color: isError || isSuccess ? accent : ink,
+              ),
             ),
+            if (detail != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                detail!,
+                style: TextStyle(fontSize: 13, height: 1.5, color: sub),
+              ),
+            ],
             if (action != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Align(alignment: Alignment.centerLeft, child: action!),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A gold text link used inside [AuthBannerMessage].
+class AuthMessageLink extends StatelessWidget {
+  const AuthMessageLink({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: isDark
+                ? AppColors.antiqueGoldLight
+                : AppColors.champagneGoldText,
+          ),
         ),
       ),
     );

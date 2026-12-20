@@ -6,6 +6,7 @@ import '../../bookmarks/controllers/bookmark_controller.dart';
 import '../../sections/models/law_metadata.dart';
 import '../../sections/screens/section_detail_screen.dart';
 import '../../sections/services/section_repository.dart';
+import '../../../shared/widgets/empty_state.dart';
 import '../controllers/history_controller.dart';
 
 /// Full reading history, most recent first. Opens the exact provision.
@@ -35,11 +36,10 @@ class HistoryScreen extends StatelessWidget {
         builder: (context, _) {
           final items = historyController.history;
           if (items.isEmpty) {
-            return Center(
-              child: Text(
-                'Your reading journey starts here',
-                style: theme.textTheme.titleMedium,
-              ),
+            return const EmptyState(
+              icon: Icons.history_rounded,
+              title: 'No reading history yet',
+              message: 'Your reading journey starts here',
             );
           }
           return ListView.builder(

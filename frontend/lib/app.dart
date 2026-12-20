@@ -19,6 +19,7 @@ class NyayaMitraApp extends StatelessWidget {
   final SectionRepository? sectionRepository;
   final BookmarkController? bookmarkController;
   final HistoryController? historyController;
+  final Duration introDuration;
 
   const NyayaMitraApp({
     super.key,
@@ -28,6 +29,7 @@ class NyayaMitraApp extends StatelessWidget {
     this.sectionRepository,
     this.bookmarkController,
     this.historyController,
+    this.introDuration = Duration.zero,
   });
 
   @override
@@ -46,6 +48,7 @@ class NyayaMitraApp extends StatelessWidget {
               ThemeFade(child: child ?? const SizedBox.shrink()),
           home: StartupGate(
             accountController: accountController,
+            introDuration: introDuration,
             child: MainNavigation(
               themeController: themeController,
               languageController: languageController,

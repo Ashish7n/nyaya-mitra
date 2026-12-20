@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_snack.dart';
 import '../../../shared/widgets/no_copy_shield.dart';
 import '../../../shared/widgets/delayed_appear.dart';
 import '../models/law_metadata.dart';
@@ -417,69 +418,22 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
       final isNowSaved = await _bookmarkController.toggleBookmark(bookmark);
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(
-                isNowSaved ? Icons.bookmark : Icons.bookmark_border,
-                color: AppColors.legalNavy,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  isNowSaved
+      AppSnack.show(
+        context,
+        isNowSaved
                       ? '$actPrefix Section ${detail.sectionNumber} saved to bookmarks'
                       : '$actPrefix Section ${detail.sectionNumber} removed from bookmarks',
-                  style: const TextStyle(
-                    color: AppColors.legalNavy,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: AppColors.ivory,
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-        ),
+        kind: SnackKind.success,
       );
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const Icon(
-                Icons.error_outline,
-                color: AppColors.legalNavy,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Failed to update bookmark: $e',
-                  style: const TextStyle(
-                    color: AppColors.legalNavy,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: AppColors.ivory,
-          duration: const Duration(seconds: 3),
-          behavior: SnackBarBehavior.floating,
-          action: SnackBarAction(
-            label: 'Retry',
-            textColor: AppColors.antiqueGold,
-            onPressed: _toggleBookmark,
-          ),
-        ),
+      AppSnack.show(
+        context,
+        'Failed to update bookmark. Please try again.',
+        kind: SnackKind.error,
+        actionLabel: 'Retry',
+        onAction: _toggleBookmark,
       );
     }
   }

@@ -291,6 +291,10 @@ void main() {
         expect(find.byKey(const Key('profile_public_user_id')), findsOneWidget);
         expect(find.byKey(const Key('profile_email_readonly')), findsOneWidget);
 
+        final editBtn = find.byKey(const Key('profile_edit_button'));
+        await tester.ensureVisible(editBtn);
+        await tester.tap(editBtn);
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('profile_display_name_input')),
           'Meera Dev',

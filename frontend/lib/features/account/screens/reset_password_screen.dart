@@ -117,7 +117,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      TextFormField(
+                      AuthLabeledField(label: 'New password', child: TextFormField(
                         key: const Key('reset_new_password_input'),
                         controller: _passwordController,
                         enabled: !isBusy,
@@ -125,13 +125,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.newPassword],
                         decoration: InputDecoration(
-                          labelText: 'New Password',
+                          hintText: 'At least 12 characters',
                           helperText:
                               'Minimum 12 characters. Spaces and long passphrases are welcome.',
                           helperMaxLines: 2,
                           filled: true,
                           fillColor: surface,
-                          prefixIcon: const Icon(Icons.lock_outline_rounded),
                           suffixIcon: IconButton(
                             key: const Key(
                               'reset_new_password_visibility_toggle',
@@ -150,9 +149,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           ),
                         ),
                         validator: AuthValidation.validateNewPassword,
-                      ),
+                      )),
                       const SizedBox(height: 14),
-                      TextFormField(
+                      AuthLabeledField(label: 'Confirm new password', child: TextFormField(
                         key: const Key('reset_confirm_password_input'),
                         controller: _confirmController,
                         enabled: !isBusy,
@@ -161,10 +160,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         autofillHints: const [AutofillHints.newPassword],
                         onFieldSubmitted: (_) => isBusy ? null : _submitReset(),
                         decoration: InputDecoration(
-                          labelText: 'Confirm New Password',
+                          hintText: 'Re-enter password',
                           filled: true,
                           fillColor: surface,
-                          prefixIcon: const Icon(Icons.lock_outline_rounded),
                           suffixIcon: IconButton(
                             key: const Key(
                               'reset_confirm_password_visibility_toggle',
@@ -187,7 +185,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                               value,
                               _passwordController.text,
                             ),
-                      ),
+                      )),
                       if (error != null) ...[
                         const SizedBox(height: 14),
                         AuthBannerMessage(

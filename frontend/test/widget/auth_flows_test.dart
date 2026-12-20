@@ -45,6 +45,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Profile'), findsOneWidget);
+    expect(find.byKey(const Key('profile_back_button')), findsOneWidget);
+    expect(find.text('Nyaya Mitra'), findsNothing);
+    expect(find.byIcon(Icons.balance_rounded), findsNothing);
     expect(find.byKey(const Key('profile_guest_label')), findsOneWidget);
     expect(find.byKey(const Key('settings_register_button')), findsOneWidget);
     expect(

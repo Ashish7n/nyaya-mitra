@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../controllers/account_controller.dart';
 import '../services/welcome_prefs.dart';
+import '../../../shared/widgets/nyaya_logo.dart';
 import 'welcome_screen.dart';
 
 /// Decides what the app shows first.
@@ -24,11 +25,16 @@ class StartupGate extends StatefulWidget {
     required this.accountController,
     required this.child,
     this.maxWait = const Duration(milliseconds: 2500),
+    this.introDuration = Duration.zero,
   });
 
   final AccountController? accountController;
   final Widget child;
   final Duration maxWait;
+
+  /// How long the launch animation plays on every cold start, before the
+  /// Welcome screen or the app fades in. Zero skips it.
+  final Duration introDuration;
 
   @visibleForTesting
   static bool shouldShowWelcome({
@@ -52,6 +58,12 @@ class _StartupGateState extends State<StartupGate> {
   bool? _showWelcome; // null while still deciding; latched once decided
   int _lastWelcomeGateRevision = 0;
   Timer? _timer;
+  late final bool _sequenceEnabled = widget.introDuration > Duration.zero;
+  bool _sequenceDone = false;
+
+  void _sequenceFinished() {
+    if (mounted && !_sequenceDone) setState(() => _sequenceDone = true);
+  }
 
   @override
   void initState() {
@@ -116,7 +128,16 @@ class _StartupGateState extends State<StartupGate> {
       builder: (context, _) {
         final welcome = _evaluate(controller);
         final Widget content;
-        if (welcome == null) {
+        if (_sequenceEnabled && (!_sequenceDone || welcome == true)) {
+          content = LaunchSequence(
+            key: const ValueKey('startup_intro'),
+            accountController: controller,
+            onGuest: _chooseGuest,
+            welcomeNeeded: welcome,
+            speed: widget.introDuration,
+            onFinished: _sequenceFinished,
+          );
+        } else if (welcome == null) {
           content = const _Splash(key: ValueKey('startup_splash'));
         } else if (welcome) {
           content = WelcomeScreen(
@@ -133,7 +154,7 @@ class _StartupGateState extends State<StartupGate> {
         return AnimatedSwitcher(
           duration: AppMotion.reduced(context)
               ? Duration.zero
-              : const Duration(milliseconds: 350),
+              : const Duration(milliseconds: 500),
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeIn,
           child: content,

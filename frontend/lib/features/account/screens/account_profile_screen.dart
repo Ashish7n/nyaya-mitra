@@ -1,10 +1,9 @@
 import '../../../shared/widgets/app_snack.dart';
-import '../../../shared/widgets/page_header.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/language/language_controller.dart';
-import '../../../core/theme/app_colors.dart';
 import '../controllers/account_controller.dart';
+import '../widgets/auth_form_widgets.dart';
 import '../widgets/profile_guest_view.dart';
 import '../widgets/profile_registered_view.dart';
 /// Displays and updates the signed-in user's Nyaya Mitra profile (`NM` ID,
@@ -53,26 +52,22 @@ class _AccountProfileScreenState extends State<AccountProfileScreen> {
     super.dispose();
   }
 
-  Future<void> _saveChanges() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+  Future<bool> _saveChanges() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return false;
 
     final ok = await widget.accountController.updateProfile(
       displayName: _nameController.text.trim(),
       preferredLanguage: _selectedLanguage,
     );
-    if (!mounted) return;
+    if (!mounted) return false;
 
     if (ok) {
       await widget.languageController?.setDefaultLanguage(_selectedLanguage);
-      if (!mounted) return;
+      if (!mounted) return true;
       AppSnack.show(context, 'Profile updated.', kind: SnackKind.success);
-    } else {
-      AppSnack.show(
-        context,
-        widget.accountController.errorMessage ?? 'Failed to update profile.',
-        kind: SnackKind.error,
-      );
     }
+    // Failures are shown inside the Edit profile screen.
+    return ok;
   }
 
   Future<void> _switchGoogleAccount() async {
@@ -100,44 +95,19 @@ class _AccountProfileScreenState extends State<AccountProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
-
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            PageHeader(
+            AuthHeader(
+              backKey: const Key('profile_back_button'),
+              showBrand: false,
+              alwaysShowBack: true,
               title: 'Profile',
               subtitle: widget.accountController.isRegistered
                   ? 'Your Nyaya Mitra account.'
                   : 'You are using Nyaya Mitra as a guest.',
-              backdrop: false,
-              horizontal: 16,
-              leading: Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: IconButton(
-                  key: const Key('profile_back_button'),
-                  tooltip: 'Back',
-                  constraints: const BoxConstraints(
-                    minWidth: 40,
-                    minHeight: 40,
-                  ),
-                  padding: EdgeInsets.zero,
-                  icon: Text(
-                    '\u2190',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: ink,
-                    ),
-                  ),
-                  onPressed: () => Navigator.of(context).maybePop(),
-                ),
-              ),
             ),
             Expanded(
               child: ListenableBuilder(

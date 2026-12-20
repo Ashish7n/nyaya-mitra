@@ -45,7 +45,7 @@ class ProfileGuestView extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 26,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.legalNavy,
                   ),
                 ),
@@ -61,7 +61,7 @@ class ProfileGuestView extends StatelessWidget {
                       style: AppTypography.legislationHeadline(
                         context,
                         color: ink,
-                      ).copyWith(fontSize: 20, fontWeight: FontWeight.w900),
+                      ).copyWith(fontSize: 20, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -126,7 +126,7 @@ class ProfileGuestView extends StatelessWidget {
               'Create account',
               style: TextStyle(
                 fontFamily: 'Inter',
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),

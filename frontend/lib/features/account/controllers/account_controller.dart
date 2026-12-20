@@ -596,6 +596,12 @@ class AccountController extends ChangeNotifier {
   Future<void> initialize() async {
     if (_isInitialized) return;
 
+    // Warm up Google Sign-In now so the first tap on the button is instant.
+    final google = _googleAuthService;
+    if (google is PluginGoogleAuthService) {
+      unawaited(google.ensureInitialized().catchError((_) {}));
+    }
+
     try {
       final stored = await _tokenStorage.readTokens();
       if (stored == null) {
@@ -720,7 +726,6 @@ class AccountController extends ChangeNotifier {
   }) async {
     final previousState = _state;
     final previousProfile = _profile;
-    final previousTokens = await _tokenStorage.readTokens();
 
     _errorMessage = null;
     _statusNotice = null;
@@ -732,8 +737,10 @@ class AccountController extends ChangeNotifier {
       return false;
     }
 
+    // Show "Signing in..." immediately, before any storage or SDK work.
     _state = AccountAuthState.signingIn;
     notifyListeners();
+    final previousTokens = await _tokenStorage.readTokens();
 
     try {
       final idToken = await obtainToken();

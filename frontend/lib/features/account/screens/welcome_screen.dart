@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/reveal.dart';
 import '../../../shared/widgets/typewriter_text.dart';
+import '../../../shared/widgets/nyaya_logo.dart';
 import '../controllers/account_controller.dart';
 import '../widgets/google_web_sign_in_button.dart';
 import 'email_login_screen.dart';
@@ -19,12 +20,35 @@ class WelcomeScreen extends StatelessWidget {
     super.key,
     required this.accountController,
     required this.onGuest,
+    this.handoff,
   });
 
   final AccountController accountController;
   final VoidCallback onGuest;
 
+  /// Set while the launch sequence hands over to this screen.
+  final WelcomeHandoff? handoff;
+
   static const _font = AppTypography.displaySerifFamily;
+
+  /// Fades a group in during the launch hand-off; outside of it, falls back to
+  /// the screen's usual [Reveal].
+  Widget _stage(int order, double start, Widget child) {
+    final h = handoff;
+    if (h == null) return Reveal(order: order, child: child);
+    return AnimatedBuilder(
+      animation: h.reveal,
+      builder: (context, _) {
+        final t = Curves.easeOut.transform(
+          ((h.reveal.value - start) / 0.4).clamp(0.0, 1.0),
+        );
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(offset: Offset(0, 8 * (1 - t)), child: child),
+        );
+      },
+    );
+  }
 
   Future<void> _google(BuildContext context) async {
     final ok = await accountController.signInWithGoogle();
@@ -63,9 +87,10 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-                    child: Reveal(
-                      order: 3,
-                      child: _actions(context, accountController.isBusy),
+                    child: _stage(
+                      3,
+                      0.65,
+                      _actions(context, accountController.isBusy),
                     ),
                   ),
                 ],
@@ -81,9 +106,10 @@ class WelcomeScreen extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Reveal(
-          order: 0,
-          child: SizedBox(
+        _stage(
+          0,
+          0,
+          SizedBox(
             height: 110,
             width: double.infinity,
             child: ExcludeSemantics(
@@ -91,84 +117,120 @@ class WelcomeScreen extends StatelessWidget {
             ),
           ),
         ),
-        Reveal(order: 1, child: _brand()),
+        handoff == null ? Reveal(order: 1, child: _brand()) : _brand(),
         const SizedBox(height: 18),
-        Reveal(order: 2, child: _features()),
+        _stage(2, 0.5, _features()),
       ],
     );
   }
 
   Widget _brand() {
+    final h = handoff;
+    Widget g(double start, Widget w) => h == null ? w : _stage(1, start, w);
+    final title = h == null
+        ? const FittedBox(
+            fit: BoxFit.scaleDown,
+            child: TypewriterText(
+              'Nyaya Mitra',
+              id: 'welcome_title',
+              style: TextStyle(
+                fontFamily: _font,
+                fontSize: 38,
+                fontWeight: FontWeight.w900,
+                height: 1,
+                color: AppColors.legalNavy,
+              ),
+            ),
+          )
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: AnimatedOpacity(
+              opacity: h.titleVisible ? 1 : 0,
+              duration: const Duration(milliseconds: 260),
+              child: LogoWordmark(key: h.titleKey, fontSize: 38),
+            ),
+          );
     return Column(
       children: [
-        const Text(
-          'THE NEW CRIMINAL LAWS OF INDIA',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: _font,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 2,
-            color: AppColors.champagneGoldText,
-          ),
-        ),
-        const SizedBox(height: 16),
-        const SizedBox(width: 84, height: 84, child: _Emblem()),
-        const SizedBox(height: 10),
-        const FittedBox(
-          fit: BoxFit.scaleDown,
-          child: TypewriterText(
-            'NYAYA MITRA',
-            id: 'welcome_title',
+        g(
+          0,
+          const Text(
+            'THE NEW CRIMINAL LAWS OF INDIA',
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: _font,
-              fontSize: 38,
-              letterSpacing: -1,
-              fontWeight: FontWeight.w900,
-              color: AppColors.legalNavy,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2,
+              color: AppColors.champagneGoldText,
             ),
           ),
         ),
+        const SizedBox(height: 16),
+        g(0.12, const SizedBox(width: 84, height: 84, child: _Emblem())),
+        const SizedBox(height: 10),
+        title,
         const SizedBox(height: 12),
-        Container(width: 40, height: 3, color: AppColors.antiqueGold),
+        // The short gold rule is part of the logo: it lands with the title.
+        h == null
+            ? Container(width: 40, height: 3, color: AppColors.antiqueGold)
+            : AnimatedOpacity(
+                opacity: h.titleVisible ? 1 : 0,
+                duration: const Duration(milliseconds: 260),
+                child: Container(
+                  width: 40,
+                  height: 3,
+                  color: AppColors.antiqueGold,
+                ),
+              ),
         const SizedBox(height: 12),
-        const Text(
-          'Understanding the Law. Simplifying Justice.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: _font,
-            fontSize: 15,
-            height: 1.5,
-            color: AppColors.lightTextSecondary,
+        g(
+          0.25,
+          const Column(
+            children: [
+              Text(
+                'Understanding the Law. Simplifying Justice.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: _font,
+                  fontSize: 15,
+                  height: 1.5,
+                  color: AppColors.lightTextSecondary,
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 16),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          children: [
-            for (final t in const ['BNS', 'BNSS', 'BSA'])
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.antiqueGold),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  t,
-                  style: const TextStyle(
-                    fontFamily: _font,
-                    fontSize: 11,
-                    letterSpacing: 1,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.champagneGoldText,
+        g(
+          0.38,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            children: [
+              for (final t in const ['BNS', 'BNSS', 'BSA'])
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.antiqueGold),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    t,
+                    style: const TextStyle(
+                      fontFamily: _font,
+                      fontSize: 11,
+                      letterSpacing: 1,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.champagneGoldText,
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -343,7 +405,7 @@ class _WelcomeButton extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: AppTypography.displaySerifFamily,
                       fontSize: primary ? 16 : 15,
-                      fontWeight: primary ? FontWeight.w900 : FontWeight.w700,
+                      fontWeight: primary ? FontWeight.w700 : FontWeight.w600,
                       color: AppColors.legalNavy,
                     ),
                   ),

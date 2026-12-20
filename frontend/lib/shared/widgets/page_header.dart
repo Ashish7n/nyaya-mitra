@@ -14,6 +14,7 @@ class PageHeader extends StatelessWidget {
     this.leading,
     this.trailing,
     this.backdrop = true,
+    this.showBrand = true,
   });
 
   final String title;
@@ -22,55 +23,72 @@ class PageHeader extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
   final bool backdrop;
+  final bool showBrand;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final ink = isDark ? AppColors.darkTextPrimary : AppColors.legalNavy;
+    final titleBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: AppTypography.editorialTitle(context, color: ink)),
+        if (subtitle != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            subtitle!,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.lightTextSecondary,
+            ),
+          ),
+        ],
+      ],
+    );
+
     final content = Padding(
       padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (leading != null) leading!,
-              ShaderMask(
-                shaderCallback: (b) =>
-                    AppColors.richGoldGradient.createShader(b),
-                child: const Icon(
-                  Icons.balance_rounded,
-                  size: 24,
-                  color: Colors.white,
+      child: showBrand
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    if (leading != null) leading!,
+                    ShaderMask(
+                      shaderCallback: (b) =>
+                          AppColors.richGoldGradient.createShader(b),
+                      child: const Icon(
+                        Icons.balance_rounded,
+                        size: 24,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Nyaya Mitra',
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.brandTitle(context, color: ink),
+                      ),
+                    ),
+                    if (trailing != null) trailing!,
+                  ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Nyaya Mitra',
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.brandTitle(context, color: ink),
-                ),
-              ),
-              if (trailing != null) trailing!,
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(title, style: AppTypography.editorialTitle(context, color: ink)),
-          if (subtitle != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              subtitle!,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.lightTextSecondary,
-              ),
+                const SizedBox(height: 14),
+                titleBlock,
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (leading != null) leading!,
+                Expanded(child: titleBlock),
+                if (trailing != null) trailing!,
+              ],
             ),
-          ],
-        ],
-      ),
     );
     return Container(
       width: double.infinity,

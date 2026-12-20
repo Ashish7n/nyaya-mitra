@@ -38,7 +38,7 @@ abstract final class AuthTheme {
     const label = TextStyle(
       fontFamily: 'Inter',
       fontSize: 16,
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w700,
     );
     return base.copyWith(
       scaffoldBackgroundColor: isDark
@@ -57,6 +57,11 @@ abstract final class AuthTheme {
         errorBorder: border(errColor, 1.6),
         focusedErrorBorder: border(errColor, 1.6),
         labelStyle: TextStyle(color: secondaryText),
+        hintStyle: TextStyle(
+          color: secondaryText,
+          fontSize: 15,
+          fontWeight: FontWeight.w400,
+        ),
         floatingLabelStyle: TextStyle(
           color: isDark
               ? AppColors.antiqueGoldLight

@@ -6,6 +6,7 @@ import '../controllers/account_controller.dart';
 import '../services/auth_validation.dart';
 import '../widgets/auth_form_widgets.dart';
 import 'email_login_screen.dart';
+import 'forgot_password_screen.dart';
 import 'email_verification_screen.dart';
 
 /// Registration screen for creating a Nyaya Mitra email/password account.
@@ -73,6 +74,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  bool _isExistingEmail(String error) {
+    final e = error.toLowerCase();
+    return e.contains('already') || e.contains('exists');
+  }
+
+  void _openForgotPassword() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            ForgotPasswordScreen(accountController: widget.accountController),
+      ),
+    );
+  }
+
   void _openLogin() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
@@ -121,22 +136,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextFormField(
+                  AuthLabeledField(label: 'Display name', child: TextFormField(
                     key: const Key('register_display_name_input'),
                     controller: _nameController,
                     enabled: !isBusy,
                     textInputAction: TextInputAction.next,
                     maxLength: AuthValidation.maxDisplayNameLength,
                     decoration: InputDecoration(
-                      labelText: 'Display Name',
+                      hintText: 'Your name',
                       filled: true,
                       fillColor: surface,
-                      prefixIcon: const Icon(Icons.person_outline_rounded),
                     ),
                     validator: AuthValidation.validateDisplayName,
-                  ),
+                  )),
                   const SizedBox(height: 12),
-                  TextFormField(
+                  AuthLabeledField(label: 'Email address', child: TextFormField(
                     key: const Key('register_email_input'),
                     controller: _emailController,
                     enabled: !isBusy,
@@ -144,28 +158,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     textInputAction: TextInputAction.next,
                     autocorrect: false,
                     decoration: InputDecoration(
-                      labelText: 'Email Address',
+                      hintText: 'name@example.com',
                       filled: true,
                       fillColor: surface,
-                      prefixIcon: const Icon(Icons.email_outlined),
                     ),
                     validator: AuthValidation.validateEmail,
-                  ),
+                  )),
                   const SizedBox(height: 14),
-                  TextFormField(
+                  AuthLabeledField(label: 'Password', child: TextFormField(
                     key: const Key('register_password_input'),
                     controller: _passwordController,
                     enabled: !isBusy,
                     obscureText: _obscurePassword,
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
-                      labelText: 'Password',
+                      hintText: 'At least 12 characters',
                       helperText:
                           'Minimum 12 characters. Spaces and long passphrases are welcome.',
                       helperMaxLines: 2,
                       filled: true,
                       fillColor: surface,
-                      prefixIcon: const Icon(Icons.lock_outline_rounded),
                       suffixIcon: IconButton(
                         key: const Key('register_password_visibility_toggle'),
                         tooltip: _obscurePassword
@@ -182,9 +194,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                     validator: AuthValidation.validateNewPassword,
-                  ),
+                  )),
                   const SizedBox(height: 14),
-                  TextFormField(
+                  AuthLabeledField(label: 'Confirm password', child: TextFormField(
                     key: const Key('register_confirm_password_input'),
                     controller: _confirmController,
                     enabled: !isBusy,
@@ -193,10 +205,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onFieldSubmitted: (_) =>
                         isBusy ? null : _submitRegistration(),
                     decoration: InputDecoration(
-                      labelText: 'Confirm Password',
+                      hintText: 'Re-enter password',
                       filled: true,
                       fillColor: surface,
-                      prefixIcon: const Icon(Icons.lock_outline_rounded),
                       suffixIcon: IconButton(
                         key: const Key(
                           'register_confirm_password_visibility_toggle',
@@ -217,13 +228,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           value,
                           _passwordController.text,
                         ),
-                  ),
+                  )),
                   if (error != null) ...[
                     const SizedBox(height: 14),
                     AuthBannerMessage(
                       key: const Key('register_error_banner'),
                       message: error,
                       isError: true,
+                      detail: _isExistingEmail(error)
+                          ? 'Log in, or reset your password.'
+                          : null,
+                      action: _isExistingEmail(error)
+                          ? Wrap(
+                              spacing: 18,
+                              children: [
+                                AuthMessageLink(
+                                  label: 'Login',
+                                  onTap: _openLogin,
+                                ),
+                                AuthMessageLink(
+                                  label: 'Reset password',
+                                  onTap: _openForgotPassword,
+                                ),
+                              ],
+                            )
+                          : null,
                     ),
                   ],
                   const SizedBox(height: 20),
