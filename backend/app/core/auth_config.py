@@ -82,9 +82,13 @@ def resolve_cors_settings(
     if not raw:
         if env == "production":
             raise AuthConfigurationError(
-                "ALLOWED_ORIGINS must be explicitly configured with HTTPS origins in production."
+                "ALLOWED_ORIGINS must be explicitly configured with HTTPS origins in production "
+                "(or set to 'none' for native/mobile-only deployments)."
             )
         return ["*"], False
+
+    if raw.lower() == "none":
+        return [], False
 
     origins = [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
     if not origins:

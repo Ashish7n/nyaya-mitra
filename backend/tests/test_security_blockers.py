@@ -111,9 +111,70 @@ def _settings_with_proxy(
 
 
 def test_cors_production_fails_closed_on_missing_empty_wildcard_or_http():
-    for bad_origins in (None, "", "   ", "*", "https://app.nyayamitra.in,*", "http://app.nyayamitra.in", "not-a-url"):
+    for bad_origins in (
+        None,
+        "",
+        "   ",
+        "*",
+        "https://app.nyayamitra.in,*",
+        "http://app.nyayamitra.in",
+        "not-a-url",
+        "none,https://app.nyayamitra.in",
+    ):
         with pytest.raises(AuthConfigurationError):
             resolve_cors_settings(environment="production", raw_origins=bad_origins)
+
+
+def test_cors_production_none_allows_native_clients_and_blocks_browsers():
+    for raw in ("none", "NONE", "  None  "):
+        origins, creds = resolve_cors_settings(
+            environment="production",
+            raw_origins=raw,
+        )
+        assert origins == []
+        assert creds is False
+
+    prod_app = create_app(
+        environment="production",
+        allowed_origins_raw="none",
+    )
+    cors_layers = [m for m in prod_app.user_middleware if m.cls is CORSMiddleware]
+    assert len(cors_layers) == 1
+    assert cors_layers[0].kwargs["allow_origins"] == []
+    assert cors_layers[0].kwargs["allow_credentials"] is False
+
+    client = TestClient(prod_app)
+
+    # Origin-less native Android GET request succeeds with no permissive CORS headers.
+    get_res = client.get("/")
+    assert get_res.status_code == 200
+    assert "access-control-allow-origin" not in get_res.headers
+    assert "access-control-allow-credentials" not in get_res.headers
+
+    # Origin-less native Android POST request is not blocked by CORS (reaches validation/route).
+    post_res = client.post("/api/v1/auth/login", json={})
+    assert post_res.status_code != 400 or "cors" not in post_res.text.lower()
+    assert "access-control-allow-origin" not in post_res.headers
+
+    # Cross-origin browser OPTIONS preflight is rejected with no permissive CORS headers.
+    preflight = client.options(
+        "/sections/?page=1&page_size=1",
+        headers={
+            "Origin": "https://evil.example.com",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert preflight.status_code == 400
+    assert "access-control-allow-origin" not in preflight.headers
+    assert "access-control-allow-credentials" not in preflight.headers
+
+    # Cross-origin browser GET receives no permissive CORS headers.
+    browser_get = client.get(
+        "/",
+        headers={"Origin": "https://evil.example.com"},
+    )
+    assert "access-control-allow-origin" not in browser_get.headers
+    assert "access-control-allow-credentials" not in browser_get.headers
 
 
 def test_cors_production_and_staging_explicit_web_origins():
