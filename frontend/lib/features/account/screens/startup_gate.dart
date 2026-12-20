@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../controllers/account_controller.dart';
+import '../providers/account_provider.dart';
 import '../services/welcome_prefs.dart';
 import '../../../shared/widgets/nyaya_logo.dart';
 import 'welcome_screen.dart';
@@ -19,7 +21,7 @@ import 'welcome_screen.dart';
 ///
 /// The decision is made once, after the account controller has restored its
 /// session (or after [maxWait]). Guest access never depends on the backend.
-class StartupGate extends StatefulWidget {
+class StartupGate extends ConsumerStatefulWidget {
   const StartupGate({
     super.key,
     required this.accountController,
@@ -48,10 +50,10 @@ class StartupGate extends StatefulWidget {
   }
 
   @override
-  State<StartupGate> createState() => _StartupGateState();
+  ConsumerState<StartupGate> createState() => _StartupGateState();
 }
 
-class _StartupGateState extends State<StartupGate> {
+class _StartupGateState extends ConsumerState<StartupGate> {
   bool _prefsLoaded = false;
   bool _completed = false;
   bool _timedOut = false;
@@ -60,16 +62,23 @@ class _StartupGateState extends State<StartupGate> {
   Timer? _timer;
   late final bool _sequenceEnabled = widget.introDuration > Duration.zero;
   bool _sequenceDone = false;
+  bool _exitedToWelcomeAfterIntro = false;
 
   void _sequenceFinished() {
     if (mounted && !_sequenceDone) setState(() => _sequenceDone = true);
   }
 
+  AccountController get _controller =>
+      widget.accountController ?? ref.read(accountControllerProvider);
+
   @override
   void initState() {
     super.initState();
-    _lastWelcomeGateRevision =
-        widget.accountController?.welcomeGateRevision ?? 0;
+    final controller = _controller;
+    _lastWelcomeGateRevision = controller.welcomeGateRevision;
+    if (!controller.isInitialized) {
+      unawaited(controller.initialize());
+    }
     unawaited(_load());
     _timer = Timer(widget.maxWait, () {
       if (mounted) setState(() => _timedOut = true);
@@ -104,6 +113,9 @@ class _StartupGateState extends State<StartupGate> {
     if (c.welcomeGateRevision != _lastWelcomeGateRevision) {
       _lastWelcomeGateRevision = c.welcomeGateRevision;
       _completed = false;
+      if (_sequenceDone) {
+        _exitedToWelcomeAfterIntro = true;
+      }
       return _showWelcome = true;
     }
     if (c.state == AccountAuthState.registered) {
@@ -121,14 +133,15 @@ class _StartupGateState extends State<StartupGate> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = widget.accountController;
-    if (controller == null) return widget.child;
+    final controller = _controller;
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
         final welcome = _evaluate(controller);
         final Widget content;
-        if (_sequenceEnabled && (!_sequenceDone || welcome == true)) {
+        if (_sequenceEnabled &&
+            (!_sequenceDone ||
+                (welcome == true && !_exitedToWelcomeAfterIntro))) {
           content = LaunchSequence(
             key: const ValueKey('startup_intro'),
             accountController: controller,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyaya_mitra/core/security/token_storage.dart';
 import 'package:nyaya_mitra/features/account/controllers/account_controller.dart';
+import 'package:nyaya_mitra/features/account/providers/account_provider.dart';
 import 'package:nyaya_mitra/features/account/screens/startup_gate.dart';
 import 'package:nyaya_mitra/features/account/screens/welcome_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -107,10 +109,12 @@ void main() {
       await controller.initialize();
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: StartupGate(
-            accountController: controller,
-            child: const Scaffold(body: Text('Main App')),
+        ProviderScope(
+          child: MaterialApp(
+            home: StartupGate(
+              accountController: controller,
+              child: const Scaffold(body: Text('Main App')),
+            ),
           ),
         ),
       );
@@ -143,11 +147,13 @@ void main() {
       await controller.initialize();
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: StartupGate(
-            accountController: controller,
-            introDuration: const Duration(seconds: 2),
-            child: const Scaffold(body: Text('Main App')),
+        ProviderScope(
+          child: MaterialApp(
+            home: StartupGate(
+              accountController: controller,
+              introDuration: const Duration(seconds: 2),
+              child: const Scaffold(body: Text('Main App')),
+            ),
           ),
         ),
       );
@@ -160,5 +166,44 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Main App'), findsOneWidget);
     });
+
+    testWidgets(
+      'falls back to accountControllerProvider for intro and logout when accountController is null',
+      (tester) async {
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          'nyaya_mitra_welcome_completed': true,
+        });
+        final controller = AccountController(
+          tokenStorage: TokenStorage(store: InMemorySecureKeyValueStore()),
+        );
+        await controller.initialize();
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              accountControllerProvider.overrideWith((ref) => controller),
+            ],
+            child: const MaterialApp(
+              home: StartupGate(
+                accountController: null,
+                introDuration: Duration(seconds: 2),
+                child: Scaffold(body: Text('Main App')),
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byKey(const ValueKey('startup_intro')), findsOneWidget);
+        expect(find.byKey(const Key('launch_intro')), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('Main App'), findsOneWidget);
+
+        await controller.logout();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byKey(const ValueKey('startup_welcome')), findsOneWidget);
+      },
+    );
   });
 }

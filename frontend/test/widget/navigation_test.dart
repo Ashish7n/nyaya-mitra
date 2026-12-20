@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nyaya_mitra/core/providers/core_providers.dart';
+import 'package:nyaya_mitra/core/security/token_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nyaya_mitra/app.dart';
 import 'package:nyaya_mitra/core/theme/theme_controller.dart';
@@ -40,6 +42,11 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
+          overrides: [
+            tokenStorageProvider.overrideWithValue(
+              TokenStorage(store: InMemorySecureKeyValueStore()),
+            ),
+          ],
           child: NyayaMitraApp(
             themeController: themeController,
             sectionRepository: repo,
@@ -137,6 +144,11 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
+          overrides: [
+            tokenStorageProvider.overrideWithValue(
+              TokenStorage(store: InMemorySecureKeyValueStore()),
+            ),
+          ],
           child: NyayaMitraApp(
             themeController: themeController,
             sectionRepository: repo,
