@@ -814,7 +814,7 @@ def test_public_telugu_endpoints_and_postgres_sqlite_isolation():
             r[0]
             for r in conn.execute(
                 text(
-                    "SELECT table_name FROM information_schema.tables WHERE table_schema='public'"
+                    "SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()"
                 )
             ).fetchall()
         }
