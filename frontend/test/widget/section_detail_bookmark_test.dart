@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,11 +98,13 @@ void main() {
       expect(bookmarkController.isBookmarked(42), isFalse);
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: SectionDetailScreen(
-            sectionNumber: 42,
-            repository: repository,
-            bookmarkController: bookmarkController,
+        ProviderScope(
+          child: MaterialApp(
+            home: SectionDetailScreen(
+              sectionNumber: 42,
+              repository: repository,
+              bookmarkController: bookmarkController,
+            ),
           ),
         ),
       );
@@ -131,11 +134,13 @@ void main() {
         expect(bookmarkController.isBookmarked(42), isTrue);
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              bookmarkController: bookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                bookmarkController: bookmarkController,
+              ),
             ),
           ),
         );
@@ -171,11 +176,13 @@ void main() {
         await bookmarkController.initialize();
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              bookmarkController: bookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                bookmarkController: bookmarkController,
+              ),
             ),
           ),
         );
@@ -232,11 +239,13 @@ void main() {
         });
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              bookmarkController: bookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                bookmarkController: bookmarkController,
+              ),
             ),
           ),
         );
@@ -297,11 +306,13 @@ void main() {
         await tester.runAsync(() => errorController.initialize());
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              bookmarkController: errorController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                bookmarkController: errorController,
+              ),
             ),
           ),
         );
@@ -352,11 +363,13 @@ void main() {
         });
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              bookmarkController: bookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                bookmarkController: bookmarkController,
+              ),
             ),
           ),
         );
@@ -453,11 +466,13 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: delayedRepo,
-              bookmarkController: bookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: delayedRepo,
+                bookmarkController: bookmarkController,
+              ),
             ),
           ),
         );

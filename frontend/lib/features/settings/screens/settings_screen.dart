@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/language/language_controller.dart';
-import '../../../core/settings/reading_prefs.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/providers/reading_scale_provider.dart';
+import '../../../core/providers/theme_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_typography.dart';
@@ -8,50 +11,43 @@ import '../../../core/theme/theme_controller.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/reveal.dart';
 import '../../account/controllers/account_controller.dart';
+import '../../account/providers/account_provider.dart';
 import '../../account/screens/account_profile_screen.dart';
 import 'about_screen.dart';
 
-class SettingsScreen extends StatefulWidget {
-  final ThemeController themeController;
+class SettingsScreen extends ConsumerStatefulWidget {
+  final ThemeController? themeController;
   final LanguageController? languageController;
   final AccountController? accountController;
 
   const SettingsScreen({
     super.key,
-    required this.themeController,
+    this.themeController,
     this.languageController,
     this.accountController,
   });
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late final AccountController _accountController;
-  bool _ownsAccountController = false;
 
   @override
   void initState() {
     super.initState();
-    ReadingPrefs.load();
-    if (widget.accountController != null) {
-      _accountController = widget.accountController!;
-      _ownsAccountController = false;
-    } else {
-      _accountController = AccountController(
-        onLanguageSynced: (lang) =>
-            widget.languageController?.setDefaultLanguage(lang),
-      );
-      _ownsAccountController = true;
-    }
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(readingScaleProvider.notifier).initialize();
+      }
+    });
+    _accountController =
+        widget.accountController ?? ref.read(accountControllerProvider);
   }
 
   @override
   void dispose() {
-    if (_ownsAccountController) {
-      _accountController.dispose();
-    }
     super.dispose();
   }
 
@@ -179,22 +175,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
 
+    final riverpodTheme = ref.watch(themeProvider);
+    final riverpodLang = ref.watch(languageProvider);
+    final scale = ref.watch(readingScaleProvider);
+
+    void setThemeMode(ThemeMode next) {
+      final legacy = widget.themeController;
+      if (legacy != null) {
+        legacy.setThemeMode(next);
+      } else {
+        ref.read(themeProvider.notifier).setThemeMode(next);
+      }
+    }
+
+    void setLanguage(String next) {
+      final legacy = widget.languageController;
+      if (legacy != null) {
+        legacy.setDefaultLanguage(next);
+      } else {
+        ref.read(languageProvider.notifier).setDefaultLanguage(next);
+      }
+    }
+
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: ListenableBuilder(
           listenable: Listenable.merge([
-            widget.themeController,
+            if (widget.themeController != null) widget.themeController!,
             if (widget.languageController != null) widget.languageController!,
             _accountController,
-            ReadingPrefs.scale,
           ]),
           builder: (context, _) {
-            final mode = widget.themeController.themeMode;
+            final mode = widget.themeController?.themeMode ?? riverpodTheme;
             final lang =
-                widget.languageController?.defaultLanguage ??
-                LanguageController.english;
-            final scale = ReadingPrefs.scale.value;
+                widget.languageController?.defaultLanguage ?? riverpodLang;
             final profile = _accountController.profile;
             final surface = isDark
                 ? AppColors.darkSurface
@@ -352,25 +367,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 const Key('theme_radio_light'),
                                 'Light',
                                 mode == ThemeMode.light,
-                                () => widget.themeController.setThemeMode(
-                                  ThemeMode.light,
-                                ),
+                                () => setThemeMode(ThemeMode.light),
                               ),
                               option(
                                 const Key('theme_radio_dark'),
                                 'Dark',
                                 mode == ThemeMode.dark,
-                                () => widget.themeController.setThemeMode(
-                                  ThemeMode.dark,
-                                ),
+                                () => setThemeMode(ThemeMode.dark),
                               ),
                               option(
                                 const Key('theme_radio_system'),
                                 'System Default',
                                 mode == ThemeMode.system,
-                                () => widget.themeController.setThemeMode(
-                                  ThemeMode.system,
-                                ),
+                                () => setThemeMode(ThemeMode.system),
                               ),
                             ],
                           ),
@@ -383,20 +392,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               option(
                                 const Key('language_radio_en'),
                                 'English',
-                                lang == LanguageController.english,
-                                () => widget.languageController
-                                    ?.setDefaultLanguage(
-                                      LanguageController.english,
-                                    ),
+                                lang == LanguageNotifier.english,
+                                () => setLanguage(LanguageNotifier.english),
                               ),
                               option(
                                 const Key('language_radio_te'),
                                 'తెలుగు (Telugu)',
-                                lang == LanguageController.telugu,
-                                () => widget.languageController
-                                    ?.setDefaultLanguage(
-                                      LanguageController.telugu,
-                                    ),
+                                lang == LanguageNotifier.telugu,
+                                () => setLanguage(LanguageNotifier.telugu),
                               ),
                             ],
                           ),
@@ -408,7 +411,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'Reading Experience',
                           Row(
                             children: [
-                              for (final e in ReadingPrefs.levels.entries)
+                              for (final e
+                                  in ReadingScaleNotifier.levels.entries)
                                 Expanded(
                                   child: Padding(
                                     padding: EdgeInsets.only(
@@ -418,7 +422,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       key: Key(
                                         'text_size_${e.key.toLowerCase()}',
                                       ),
-                                      onTap: () => ReadingPrefs.set(e.value),
+                                      onTap: () => ref
+                                          .read(readingScaleProvider.notifier)
+                                          .setScale(e.value),
                                       child: AnimatedContainer(
                                         duration: AppMotion.tab,
                                         curve: AppMotion.move,

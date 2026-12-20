@@ -1,34 +1,32 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
-import 'core/language/language_controller.dart';
-import 'core/theme/theme_controller.dart';
-import 'features/account/controllers/account_controller.dart';
+import 'core/providers/language_provider.dart';
+import 'core/providers/reading_scale_provider.dart';
+import 'core/providers/theme_provider.dart';
+import 'features/account/providers/account_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final themeController = ThemeController();
-  final languageController = LanguageController();
-  final accountController = AccountController(
-    onLanguageSynced: (lang) => languageController.setDefaultLanguage(lang),
-  );
+  final container = ProviderContainer();
 
   await Future.wait([
-    themeController.initialize(),
-    languageController.initialize(),
+    container.read(themeProvider.notifier).initialize(),
+    container.read(languageProvider.notifier).initialize(),
+    container.read(readingScaleProvider.notifier).initialize(),
   ]);
 
   // Restore any stored session asynchronously so Guest startup is never blocked
   // by backend reachability.
+  final accountController = container.read(accountControllerProvider);
   unawaited(accountController.initialize());
 
   runApp(
-    NyayaMitraApp(
-      introDuration: const Duration(milliseconds: 3900),
-      themeController: themeController,
-      languageController: languageController,
-      accountController: accountController,
+    UncontrolledProviderScope(
+      container: container,
+      child: const NyayaMitraApp(introDuration: Duration(milliseconds: 3900)),
     ),
   );
 }

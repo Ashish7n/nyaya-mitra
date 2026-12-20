@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -73,11 +74,13 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              languageController: languageController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                languageController: languageController,
+              ),
             ),
           ),
         );
@@ -137,11 +140,13 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              languageController: languageController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                languageController: languageController,
+              ),
             ),
           ),
         );
@@ -209,11 +214,13 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              languageController: languageController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                languageController: languageController,
+              ),
             ),
           ),
         );

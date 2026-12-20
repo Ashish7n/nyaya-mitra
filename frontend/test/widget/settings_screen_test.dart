@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyaya_mitra/core/language/language_controller.dart';
 import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
@@ -30,10 +31,12 @@ void main() {
       });
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: SettingsScreen(
-            themeController: themeController,
-            languageController: languageController,
+        ProviderScope(
+          child: MaterialApp(
+            home: SettingsScreen(
+              themeController: themeController,
+              languageController: languageController,
+            ),
           ),
         ),
       );
@@ -65,10 +68,12 @@ void main() {
       });
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: SettingsScreen(
-            themeController: themeController,
-            languageController: languageController,
+        ProviderScope(
+          child: MaterialApp(
+            home: SettingsScreen(
+              themeController: themeController,
+              languageController: languageController,
+            ),
           ),
         ),
       );
@@ -109,10 +114,12 @@ void main() {
       });
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: SettingsScreen(
-            themeController: themeController,
-            languageController: languageController,
+        ProviderScope(
+          child: MaterialApp(
+            home: SettingsScreen(
+              themeController: themeController,
+              languageController: languageController,
+            ),
           ),
         ),
       );
@@ -148,10 +155,12 @@ void main() {
       });
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: SettingsScreen(
-            themeController: themeController,
-            languageController: languageController,
+        ProviderScope(
+          child: MaterialApp(
+            home: SettingsScreen(
+              themeController: themeController,
+              languageController: languageController,
+            ),
           ),
         ),
       );
@@ -176,10 +185,12 @@ void main() {
         });
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SettingsScreen(
-              themeController: themeController,
-              languageController: languageController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SettingsScreen(
+                themeController: themeController,
+                languageController: languageController,
+              ),
             ),
           ),
         );
@@ -217,11 +228,13 @@ void main() {
       });
 
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: SettingsScreen(
-            themeController: themeController,
-            languageController: languageController,
+        ProviderScope(
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: SettingsScreen(
+              themeController: themeController,
+              languageController: languageController,
+            ),
           ),
         ),
       );

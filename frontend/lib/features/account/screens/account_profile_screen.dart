@@ -1,14 +1,16 @@
 import '../../../shared/widgets/app_snack.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/language/language_controller.dart';
+import '../../../core/providers/language_provider.dart';
 import '../controllers/account_controller.dart';
 import '../widgets/auth_form_widgets.dart';
 import '../widgets/profile_guest_view.dart';
 import '../widgets/profile_registered_view.dart';
 /// Displays and updates the signed-in user's Nyaya Mitra profile (`NM` ID,
 /// editable display name, preferred language, and read-only email).
-class AccountProfileScreen extends StatefulWidget {
+class AccountProfileScreen extends ConsumerStatefulWidget {
   final AccountController accountController;
   final LanguageController? languageController;
 
@@ -19,10 +21,11 @@ class AccountProfileScreen extends StatefulWidget {
   });
 
   @override
-  State<AccountProfileScreen> createState() => _AccountProfileScreenState();
+  ConsumerState<AccountProfileScreen> createState() =>
+      _AccountProfileScreenState();
 }
 
-class _AccountProfileScreenState extends State<AccountProfileScreen> {
+class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late String _selectedLanguage;
@@ -37,7 +40,7 @@ class _AccountProfileScreenState extends State<AccountProfileScreen> {
     _selectedLanguage =
         profile?.preferredLanguage ??
         widget.languageController?.defaultLanguage ??
-        LanguageController.english;
+        ref.read(languageProvider);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && widget.accountController.isRegistered) {
@@ -62,7 +65,14 @@ class _AccountProfileScreenState extends State<AccountProfileScreen> {
     if (!mounted) return false;
 
     if (ok) {
-      await widget.languageController?.setDefaultLanguage(_selectedLanguage);
+      final legacy = widget.languageController;
+      if (legacy != null) {
+        await legacy.setDefaultLanguage(_selectedLanguage);
+      } else {
+        await ref
+            .read(languageProvider.notifier)
+            .setDefaultLanguage(_selectedLanguage);
+      }
       if (!mounted) return true;
       AppSnack.show(context, 'Profile updated.', kind: SnackKind.success);
     }

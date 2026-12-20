@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,8 +58,10 @@ void main() {
       final repository = SectionRepository(apiClient: apiClient);
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: SectionDetailScreen(sectionNumber: 1, repository: repository),
+        ProviderScope(
+          child: MaterialApp(
+            home: SectionDetailScreen(sectionNumber: 1, repository: repository),
+          ),
         ),
       );
 
@@ -126,8 +129,10 @@ void main() {
       final repository = SectionRepository(apiClient: apiClient);
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: SectionDetailScreen(sectionNumber: 1, repository: repository),
+        ProviderScope(
+          child: MaterialApp(
+            home: SectionDetailScreen(sectionNumber: 1, repository: repository),
+          ),
         ),
       );
 
@@ -197,10 +202,12 @@ void main() {
         final repository = SectionRepository(apiClient: apiClient);
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 250,
-              repository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 250,
+                repository: repository,
+              ),
             ),
           ),
         );
@@ -268,8 +275,13 @@ void main() {
         final repository = SectionRepository(apiClient: apiClient);
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(sectionNumber: 1, repository: repository),
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 1,
+                repository: repository,
+              ),
+            ),
           ),
         );
 
@@ -371,10 +383,12 @@ void main() {
         final repository = SectionRepository(apiClient: apiClient);
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+              ),
             ),
           ),
         );
@@ -476,8 +490,13 @@ void main() {
 
         // Test Section 1
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(sectionNumber: 1, repository: repository),
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 1,
+                repository: repository,
+              ),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -492,10 +511,12 @@ void main() {
 
         // Test Section 358
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 358,
-              repository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 358,
+                repository: repository,
+              ),
             ),
           ),
         );
@@ -594,10 +615,12 @@ void main() {
         final repository = SectionRepository(apiClient: apiClient);
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 10,
-              repository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 10,
+                repository: repository,
+              ),
             ),
           ),
         );
@@ -699,8 +722,13 @@ void main() {
       final repository = SectionRepository(apiClient: apiClient);
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: SectionDetailScreen(sectionNumber: 20, repository: repository),
+        ProviderScope(
+          child: MaterialApp(
+            home: SectionDetailScreen(
+              sectionNumber: 20,
+              repository: repository,
+            ),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -790,10 +818,12 @@ void main() {
         final repository = SectionRepository(apiClient: apiClient);
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 50,
-              repository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 50,
+                repository: repository,
+              ),
             ),
           ),
         );

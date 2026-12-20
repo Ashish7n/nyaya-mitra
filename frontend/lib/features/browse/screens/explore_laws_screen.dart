@@ -6,8 +6,11 @@ import '../../../shared/widgets/delayed_appear.dart';
 import '../../../core/config/debug_loading.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/language/language_controller.dart';
 import '../../../core/network/api_exceptions.dart';
+import '../../../core/providers/core_providers.dart';
+import '../../../navigation/navigation_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/editorial_search_field.dart';
 import '../../../shared/widgets/editorial_skeleton.dart';
@@ -28,7 +31,7 @@ import '../widgets/search_result_card.dart';
 
 /// Premium Editorial Explore Laws screen allowing users to browse and search
 /// strictly within one of the three criminal statutes: BNS, BNSS, or BSA.
-class ExploreLawsScreen extends StatefulWidget {
+class ExploreLawsScreen extends ConsumerStatefulWidget {
   final SectionRepository? repository;
   final BookmarkController? bookmarkController;
   final HistoryController? historyController;
@@ -51,10 +54,10 @@ class ExploreLawsScreen extends StatefulWidget {
   });
 
   @override
-  State<ExploreLawsScreen> createState() => ExploreLawsScreenState();
+  ConsumerState<ExploreLawsScreen> createState() => ExploreLawsScreenState();
 }
 
-class ExploreLawsScreenState extends State<ExploreLawsScreen> {
+class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
   late final SectionRepository _repository;
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -88,7 +91,7 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
   @override
   void initState() {
     super.initState();
-    _repository = widget.repository ?? SectionRepository();
+    _repository = widget.repository ?? ref.read(sectionRepositoryProvider);
     _selectedAct = widget.initialAct.trim().toLowerCase();
     if (widget.initialQuery != null && widget.initialQuery!.trim().isNotEmpty) {
       final q = widget.initialQuery!.trim();
@@ -391,6 +394,18 @@ class ExploreLawsScreenState extends State<ExploreLawsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<NavigationState>(navigationProvider, (previous, next) {
+      if (previous?.browseLawRevision != next.browseLawRevision) {
+        if (next.selectedBrowseLaw != _selectedAct || _isLoadingChapters) {
+          selectLaw(next.selectedBrowseLaw);
+        }
+      }
+      if (previous?.browseQueryRevision != next.browseQueryRevision &&
+          next.browseQuery != null) {
+        setSearchQuery(next.browseQuery!);
+      }
+    });
+
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final activeLaw = LawMetadata.forAct(_selectedAct);

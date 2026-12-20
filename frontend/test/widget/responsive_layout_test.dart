@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nyaya_mitra/core/theme/theme_controller.dart';
@@ -152,9 +153,11 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
 
         await tester.pumpWidget(
-          createTestApp(
-            SectionDetailScreen(sectionNumber: 103, repository: fakeRepo),
-            size: const Size(320, 640),
+          ProviderScope(
+            child: createTestApp(
+              SectionDetailScreen(sectionNumber: 103, repository: fakeRepo),
+              size: const Size(320, 640),
+            ),
           ),
         );
 
@@ -175,14 +178,16 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
 
         await tester.pumpWidget(
-          createTestApp(
-            SectionDetailScreen(
-              sectionNumber: 103,
-              repository: fakeRepo,
-              initialLanguage: 'te',
+          ProviderScope(
+            child: createTestApp(
+              SectionDetailScreen(
+                sectionNumber: 103,
+                repository: fakeRepo,
+                initialLanguage: 'te',
+              ),
+              size: const Size(360, 700),
+              textScale: 1.5,
             ),
-            size: const Size(360, 700),
-            textScale: 1.5,
           ),
         );
 
@@ -202,9 +207,11 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
 
         await tester.pumpWidget(
-          createTestApp(
-            ExploreLawsScreen(repository: fakeRepo),
-            size: const Size(320, 640),
+          ProviderScope(
+            child: createTestApp(
+              ExploreLawsScreen(repository: fakeRepo),
+              size: const Size(320, 640),
+            ),
           ),
         );
 
@@ -225,10 +232,12 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
 
         await tester.pumpWidget(
-          createTestApp(
-            ExploreLawsScreen(repository: fakeRepo),
-            size: const Size(320, 640),
-            textScale: 1.5,
+          ProviderScope(
+            child: createTestApp(
+              ExploreLawsScreen(repository: fakeRepo),
+              size: const Size(320, 640),
+              textScale: 1.5,
+            ),
           ),
         );
 
@@ -248,7 +257,12 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
 
         await tester.pumpWidget(
-          createTestApp(const HomeScreen(), size: const Size(320, 640)),
+          ProviderScope(
+            child: createTestApp(
+              const HomeScreen(),
+              size: const Size(320, 640),
+            ),
+          ),
         );
 
         await tester.pumpAndSettle();
@@ -269,7 +283,9 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
-        createTestApp(const SavedScreen(), size: const Size(320, 640)),
+        ProviderScope(
+          child: createTestApp(const SavedScreen(), size: const Size(320, 640)),
+        ),
       );
 
       await tester.pumpAndSettle();
@@ -288,9 +304,11 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
 
         await tester.pumpWidget(
-          createTestApp(
-            SettingsScreen(themeController: ThemeController()),
-            size: const Size(320, 640),
+          ProviderScope(
+            child: createTestApp(
+              SettingsScreen(themeController: ThemeController()),
+              size: const Size(320, 640),
+            ),
           ),
         );
 
@@ -300,7 +318,12 @@ void main() {
         expect(tester.takeException(), isNull);
 
         await tester.pumpWidget(
-          createTestApp(const AboutScreen(), size: const Size(320, 640)),
+          ProviderScope(
+            child: createTestApp(
+              const AboutScreen(),
+              size: const Size(320, 640),
+            ),
+          ),
         );
 
         await tester.pumpAndSettle();
@@ -319,9 +342,11 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
-        createTestApp(
-          SectionDetailScreen(sectionNumber: 103, repository: fakeRepo),
-          size: const Size(1200, 800),
+        ProviderScope(
+          child: createTestApp(
+            SectionDetailScreen(sectionNumber: 103, repository: fakeRepo),
+            size: const Size(1200, 800),
+          ),
         ),
       );
 

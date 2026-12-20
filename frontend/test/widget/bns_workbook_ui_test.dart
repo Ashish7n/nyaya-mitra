@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -344,8 +345,13 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: ExploreLawsScreen(initialAct: 'bns', repository: repository),
+          ProviderScope(
+            child: MaterialApp(
+              home: ExploreLawsScreen(
+                initialAct: 'bns',
+                repository: repository,
+              ),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -690,10 +696,12 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 325,
-              repository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 325,
+                repository: repository,
+              ),
             ),
           ),
         );
@@ -741,11 +749,13 @@ void main() {
 
         // Verify Section 48: switches to Telugu cleanly, no false IPC panel when no IPC match
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              key: const Key('sec_48_screen'),
-              sectionNumber: 48,
-              repository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                key: const Key('sec_48_screen'),
+                sectionNumber: 48,
+                repository: repository,
+              ),
             ),
           ),
         );
@@ -764,11 +774,13 @@ void main() {
 
         // Verify Section 358: no false IPC reference, Telugu works on toggle, bottom tones right
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              key: const Key('sec_358_screen'),
-              sectionNumber: 358,
-              repository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                key: const Key('sec_358_screen'),
+                sectionNumber: 358,
+                repository: repository,
+              ),
             ),
           ),
         );
@@ -788,11 +800,13 @@ void main() {
 
         // Verify Section 203 displays its Chapter 12 metadata & IPC 169
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              key: const Key('sec_203_screen'),
-              sectionNumber: 203,
-              repository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                key: const Key('sec_203_screen'),
+                sectionNumber: 203,
+                repository: repository,
+              ),
             ),
           ),
         );
@@ -941,10 +955,12 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: MainNavigation(
-              themeController: ThemeController(),
-              sectionRepository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: MainNavigation(
+                themeController: ThemeController(),
+                sectionRepository: repository,
+              ),
             ),
           ),
         );

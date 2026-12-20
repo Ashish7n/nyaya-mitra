@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -111,12 +112,14 @@ void main() {
       expect(historyController.history, isEmpty);
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: SectionDetailScreen(
-            sectionNumber: 42,
-            repository: repository,
-            historyController: historyController,
-            bookmarkController: bookmarkController,
+        ProviderScope(
+          child: MaterialApp(
+            home: SectionDetailScreen(
+              sectionNumber: 42,
+              repository: repository,
+              historyController: historyController,
+              bookmarkController: bookmarkController,
+            ),
           ),
         ),
       );
@@ -139,12 +142,14 @@ void main() {
         await historyController.initialize();
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              historyController: historyController,
-              bookmarkController: bookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                historyController: historyController,
+                bookmarkController: bookmarkController,
+              ),
             ),
           ),
         );
@@ -169,12 +174,14 @@ void main() {
         await historyController.initialize();
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              historyController: historyController,
-              bookmarkController: bookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                historyController: historyController,
+                bookmarkController: bookmarkController,
+              ),
             ),
           ),
         );
@@ -205,12 +212,14 @@ void main() {
         await historyController.initialize();
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              historyController: historyController,
-              bookmarkController: bookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                historyController: historyController,
+                bookmarkController: bookmarkController,
+              ),
             ),
           ),
         );
@@ -242,12 +251,14 @@ void main() {
         await historyController.initialize();
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 999, // 404 in mock
-              repository: repository,
-              historyController: historyController,
-              bookmarkController: bookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 999, // 404 in mock
+                repository: repository,
+                historyController: historyController,
+                bookmarkController: bookmarkController,
+              ),
             ),
           ),
         );
@@ -274,12 +285,14 @@ void main() {
         await failingHistoryController.initialize();
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              historyController: failingHistoryController,
-              bookmarkController: bookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                historyController: failingHistoryController,
+                bookmarkController: bookmarkController,
+              ),
             ),
           ),
         );
@@ -304,12 +317,14 @@ void main() {
         await bookmarkController.initialize();
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 42,
-              repository: repository,
-              historyController: historyController,
-              bookmarkController: bookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 42,
+                repository: repository,
+                historyController: historyController,
+                bookmarkController: bookmarkController,
+              ),
             ),
           ),
         );

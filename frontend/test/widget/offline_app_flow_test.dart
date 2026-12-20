@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyaya_mitra/app.dart';
 import 'package:nyaya_mitra/core/language/language_controller.dart';
@@ -74,12 +75,14 @@ void main() {
         expect(offlineRepository.isOfflineOnly, isTrue);
 
         await tester.pumpWidget(
-          NyayaMitraApp(
-            themeController: themeController,
-            languageController: languageController,
-            sectionRepository: offlineRepository,
-            bookmarkController: bookmarkController,
-            historyController: historyController,
+          ProviderScope(
+            child: NyayaMitraApp(
+              themeController: themeController,
+              languageController: languageController,
+              sectionRepository: offlineRepository,
+              bookmarkController: bookmarkController,
+              historyController: historyController,
+            ),
           ),
         );
         await tester.pumpAndSettle();

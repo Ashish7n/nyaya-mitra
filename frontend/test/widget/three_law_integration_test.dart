@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -448,11 +449,13 @@ void main() {
         });
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: HomeScreen(
-              bookmarkController: bookmarkController,
-              historyController: historyController,
-              sectionRepository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: HomeScreen(
+                bookmarkController: bookmarkController,
+                historyController: historyController,
+                sectionRepository: repository,
+              ),
             ),
           ),
         );
@@ -499,11 +502,13 @@ void main() {
         });
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: HomeScreen(
-              bookmarkController: bookmarkController,
-              historyController: historyController,
-              sectionRepository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: HomeScreen(
+                bookmarkController: bookmarkController,
+                historyController: historyController,
+                sectionRepository: repository,
+              ),
             ),
           ),
         );
@@ -534,8 +539,13 @@ void main() {
       'ExploreLawsScreen allows switching tabs between BNS, BNSS, and BSA',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: ExploreLawsScreen(initialAct: 'bns', repository: repository),
+          ProviderScope(
+            child: MaterialApp(
+              home: ExploreLawsScreen(
+                initialAct: 'bns',
+                repository: repository,
+              ),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -570,8 +580,13 @@ void main() {
       'ExploreLawsScreen accordion expands one chapter and collapses previous',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: ExploreLawsScreen(initialAct: 'bns', repository: repository),
+          ProviderScope(
+            child: MaterialApp(
+              home: ExploreLawsScreen(
+                initialAct: 'bns',
+                repository: repository,
+              ),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -608,13 +623,15 @@ void main() {
       'SectionDetailScreen displays breadcrumb and navigates across chapter boundary',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              act: 'bns',
-              sectionNumber: '3',
-              repository: repository,
-              bookmarkController: bookmarkController,
-              historyController: historyController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                act: 'bns',
+                sectionNumber: '3',
+                repository: repository,
+                bookmarkController: bookmarkController,
+                historyController: historyController,
+              ),
             ),
           ),
         );
@@ -639,13 +656,15 @@ void main() {
       'SectionDetailScreen disables Next at terminal section (BNS 358, BSA 170)',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              act: 'bns',
-              sectionNumber: '358',
-              repository: repository,
-              bookmarkController: bookmarkController,
-              historyController: historyController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                act: 'bns',
+                sectionNumber: '358',
+                repository: repository,
+                bookmarkController: bookmarkController,
+                historyController: historyController,
+              ),
             ),
           ),
         );
@@ -660,13 +679,15 @@ void main() {
 
         // Open BSA terminal section (170)
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              act: 'bsa',
-              sectionNumber: '170',
-              repository: repository,
-              bookmarkController: bookmarkController,
-              historyController: historyController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                act: 'bsa',
+                sectionNumber: '170',
+                repository: repository,
+                bookmarkController: bookmarkController,
+                historyController: historyController,
+              ),
             ),
           ),
         );
@@ -684,13 +705,15 @@ void main() {
       'BNSS SectionDetailScreen crosses chapter boundary from Section 5 to 6',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              act: 'bnss',
-              sectionNumber: '5',
-              repository: repository,
-              bookmarkController: bookmarkController,
-              historyController: historyController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                act: 'bnss',
+                sectionNumber: '5',
+                repository: repository,
+                bookmarkController: bookmarkController,
+                historyController: historyController,
+              ),
             ),
           ),
         );
@@ -719,14 +742,16 @@ void main() {
       (tester) async {
         // 1. BNS translated provision
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              key: const Key('bns_detail_screen'),
-              act: 'bns',
-              sectionNumber: '3',
-              repository: repository,
-              bookmarkController: bookmarkController,
-              historyController: historyController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                key: const Key('bns_detail_screen'),
+                act: 'bns',
+                sectionNumber: '3',
+                repository: repository,
+                bookmarkController: bookmarkController,
+                historyController: historyController,
+              ),
             ),
           ),
         );
@@ -740,14 +765,16 @@ void main() {
 
         // 2. BNSS English-only provision omits Telugu pill cleanly
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              key: const Key('bnss_detail_screen'),
-              act: 'bnss',
-              sectionNumber: '5',
-              repository: repository,
-              bookmarkController: bookmarkController,
-              historyController: historyController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                key: const Key('bnss_detail_screen'),
+                act: 'bnss',
+                sectionNumber: '5',
+                repository: repository,
+                bookmarkController: bookmarkController,
+                historyController: historyController,
+              ),
             ),
           ),
         );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nyaya_mitra/shared/widgets/error_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyaya_mitra/core/language/language_controller.dart';
@@ -137,11 +138,13 @@ void main() {
       'SectionDetailScreen has accessible semantic labels and tooltips on action buttons',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: SectionDetailScreen(
-              sectionNumber: 21,
-              repository: fakeRepo,
-              bookmarkController: fakeBookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              home: SectionDetailScreen(
+                sectionNumber: 21,
+                repository: fakeRepo,
+                bookmarkController: fakeBookmarkController,
+              ),
             ),
           ),
         );
@@ -192,7 +195,9 @@ void main() {
       'ExploreLawsScreen law tabs and search clear control meet accessibility touch target sizing',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(home: ExploreLawsScreen(repository: fakeRepo)),
+          ProviderScope(
+            child: MaterialApp(home: ExploreLawsScreen(repository: fakeRepo)),
+          ),
         );
 
         await tester.pumpAndSettle();
@@ -220,10 +225,12 @@ void main() {
       'SavedScreen remove bookmark button meets 48x48 touch target requirement',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: SavedScreen(
-              bookmarkController: fakeBookmarkController,
-              sectionRepository: fakeRepo,
+          ProviderScope(
+            child: MaterialApp(
+              home: SavedScreen(
+                bookmarkController: fakeBookmarkController,
+                sectionRepository: fakeRepo,
+              ),
             ),
           ),
         );
@@ -246,13 +253,15 @@ void main() {
       (tester) async {
         var retryClicked = false;
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: ErrorView(
-                message: 'Test error message',
-                onRetry: () {
-                  retryClicked = true;
-                },
+          ProviderScope(
+            child: MaterialApp(
+              home: Scaffold(
+                body: ErrorView(
+                  message: 'Test error message',
+                  onRetry: () {
+                    retryClicked = true;
+                  },
+                ),
               ),
             ),
           ),
@@ -274,14 +283,16 @@ void main() {
       'MainNavigation destinations expose descriptive tooltips for accessibility',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            home: MainNavigation(
-              themeController: ThemeController(),
-              languageController: LanguageController(),
-              sectionRepository: fakeRepo,
-              bookmarkController: fakeBookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              home: MainNavigation(
+                themeController: ThemeController(),
+                languageController: LanguageController(),
+                sectionRepository: fakeRepo,
+                bookmarkController: fakeBookmarkController,
+              ),
             ),
           ),
         );
@@ -304,12 +315,14 @@ void main() {
       (tester) async {
         // Test Light Theme
         await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.lightTheme,
-            home: SectionDetailScreen(
-              sectionNumber: 21,
-              repository: fakeRepo,
-              bookmarkController: fakeBookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: SectionDetailScreen(
+                sectionNumber: 21,
+                repository: fakeRepo,
+                bookmarkController: fakeBookmarkController,
+              ),
             ),
           ),
         );
@@ -318,12 +331,14 @@ void main() {
 
         // Test Dark Theme
         await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: SectionDetailScreen(
-              sectionNumber: 21,
-              repository: fakeRepo,
-              bookmarkController: fakeBookmarkController,
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: SectionDetailScreen(
+                sectionNumber: 21,
+                repository: fakeRepo,
+                bookmarkController: fakeBookmarkController,
+              ),
             ),
           ),
         );
