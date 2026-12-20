@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyaya_mitra/core/theme/app_colors.dart';
 import 'package:nyaya_mitra/core/theme/app_theme.dart';
@@ -18,10 +19,12 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.darkTheme,
-        themeMode: ThemeMode.dark,
-        home: EmailLoginScreen(accountController: AccountController()),
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.darkTheme,
+          themeMode: ThemeMode.dark,
+          home: EmailLoginScreen(accountController: AccountController()),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -38,9 +41,11 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.lightTheme,
-        home: AccountProfileScreen(accountController: AccountController()),
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: AccountProfileScreen(accountController: AccountController()),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -66,9 +71,11 @@ void main() {
     'Settings has one Profile entry and no scattered account actions',
     (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: SettingsScreen(themeController: ThemeController()),
+        ProviderScope(
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: SettingsScreen(themeController: ThemeController()),
+          ),
         ),
       );
       await tester.pumpAndSettle();

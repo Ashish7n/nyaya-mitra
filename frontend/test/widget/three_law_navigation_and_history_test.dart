@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -155,12 +156,14 @@ void main() {
         });
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: MainNavigation(
-              themeController: themeController,
-              sectionRepository: repository,
-              bookmarkController: bookmarkController,
-              historyController: historyController,
+          ProviderScope(
+            child: MaterialApp(
+              home: MainNavigation(
+                themeController: themeController,
+                sectionRepository: repository,
+                bookmarkController: bookmarkController,
+                historyController: historyController,
+              ),
             ),
           ),
         );
@@ -226,12 +229,14 @@ void main() {
       'Footer Explore tab retains selected statute across tab switches',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: MainNavigation(
-              themeController: themeController,
-              sectionRepository: repository,
-              bookmarkController: bookmarkController,
-              historyController: historyController,
+          ProviderScope(
+            child: MaterialApp(
+              home: MainNavigation(
+                themeController: themeController,
+                sectionRepository: repository,
+                bookmarkController: bookmarkController,
+                historyController: historyController,
+              ),
             ),
           ),
         );
@@ -370,11 +375,13 @@ void main() {
         });
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: HomeScreen(
-              bookmarkController: bookmarkController,
-              historyController: historyController,
-              sectionRepository: repository,
+          ProviderScope(
+            child: MaterialApp(
+              home: HomeScreen(
+                bookmarkController: bookmarkController,
+                historyController: historyController,
+                sectionRepository: repository,
+              ),
             ),
           ),
         );

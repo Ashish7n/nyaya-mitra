@@ -2,25 +2,30 @@ import '../shared/widgets/sliding_nav_bar.dart';
 import '../shared/widgets/tab_active.dart';
 import '../shared/widgets/tab_fade.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/language/language_controller.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/theme_controller.dart';
 import '../features/account/controllers/account_controller.dart';
+import '../features/account/providers/account_provider.dart';
 import '../features/bookmarks/controllers/bookmark_controller.dart';
+import '../features/bookmarks/providers/bookmark_provider.dart';
 import '../features/browse/screens/explore_laws_screen.dart';
 import '../features/history/controllers/history_controller.dart';
+import '../features/history/providers/history_provider.dart';
 import '../features/home/screens/home_screen.dart';
 import '../features/bookmarks/screens/saved_screen.dart';
 import '../features/sections/services/section_repository.dart';
 import '../features/settings/screens/settings_screen.dart';
+import 'navigation_provider.dart';
 
 /// Primary four-destination navigation shell for Nyaya Mitra:
 /// 1. Home
 /// 2. Explore
 /// 3. Bookmarks
 /// 4. Settings
-class MainNavigation extends StatefulWidget {
-  final ThemeController themeController;
+class MainNavigation extends ConsumerStatefulWidget {
+  final ThemeController? themeController;
   final LanguageController? languageController;
   final AccountController? accountController;
   final SectionRepository? sectionRepository;
@@ -29,7 +34,7 @@ class MainNavigation extends StatefulWidget {
 
   const MainNavigation({
     super.key,
-    required this.themeController,
+    this.themeController,
     this.languageController,
     this.accountController,
     this.sectionRepository,
@@ -38,65 +43,57 @@ class MainNavigation extends StatefulWidget {
   });
 
   @override
-  State<MainNavigation> createState() => _MainNavigationState();
+  ConsumerState<MainNavigation> createState() => _MainNavigationState();
 }
 
-class _MainNavigationState extends State<MainNavigation> {
-  int _currentIndex = 0;
-  late final BookmarkController _bookmarkController;
-  late final HistoryController _historyController;
-  late final LanguageController _languageController;
+class _MainNavigationState extends ConsumerState<MainNavigation> {
+  BookmarkController? _bookmarkController;
+  HistoryController? _historyController;
+  LanguageController? _languageController;
   late final AccountController _accountController;
-  bool _ownsBookmarkController = false;
-  bool _ownsHistoryController = false;
-  bool _ownsLanguageController = false;
-  bool _ownsAccountController = false;
 
   @override
   void initState() {
     super.initState();
-    if (widget.bookmarkController != null) {
-      _bookmarkController = widget.bookmarkController!;
-      _ownsBookmarkController = false;
+    final legacyBm = widget.bookmarkController;
+    if (legacyBm != null) {
+      _bookmarkController = legacyBm;
+      if (!legacyBm.isInitialized) {
+        legacyBm.initialize();
+      }
     } else {
-      _bookmarkController = BookmarkController();
-      _ownsBookmarkController = true;
-    }
-    if (!_bookmarkController.isInitialized) {
-      _bookmarkController.initialize();
+      Future.microtask(() {
+        if (mounted && !ref.read(bookmarkProvider).isInitialized) {
+          ref.read(bookmarkProvider.notifier).initialize();
+        }
+      });
     }
 
-    if (widget.historyController != null) {
-      _historyController = widget.historyController!;
-      _ownsHistoryController = false;
+    final legacyHist = widget.historyController;
+    if (legacyHist != null) {
+      _historyController = legacyHist;
+      if (!legacyHist.isInitialized) {
+        legacyHist.initialize();
+      }
     } else {
-      _historyController = HistoryController();
-      _ownsHistoryController = true;
-    }
-    if (!_historyController.isInitialized) {
-      _historyController.initialize();
+      Future.microtask(() {
+        if (mounted && !ref.read(historyProvider).isInitialized) {
+          ref.read(historyProvider.notifier).initialize();
+        }
+      });
     }
 
     if (widget.languageController != null) {
       _languageController = widget.languageController!;
-      _ownsLanguageController = false;
-    } else {
-      _languageController = LanguageController();
-      _ownsLanguageController = true;
-    }
-    if (!_languageController.isInitialized) {
-      _languageController.initialize();
+      if (!_languageController!.isInitialized) {
+        _languageController!.initialize();
+      }
     }
 
     if (widget.accountController != null) {
       _accountController = widget.accountController!;
-      _ownsAccountController = false;
     } else {
-      _accountController = AccountController(
-        onLanguageSynced: (lang) =>
-            _languageController.setDefaultLanguage(lang),
-      );
-      _ownsAccountController = true;
+      _accountController = ref.read(accountControllerProvider);
     }
     if (!_accountController.isInitialized) {
       _accountController.initialize();
@@ -105,52 +102,26 @@ class _MainNavigationState extends State<MainNavigation> {
 
   @override
   void dispose() {
-    if (_ownsBookmarkController) {
-      _bookmarkController.dispose();
-    }
-    if (_ownsHistoryController) {
-      _historyController.dispose();
-    }
-    if (_ownsLanguageController) {
-      _languageController.dispose();
-    }
-    if (_ownsAccountController) {
-      _accountController.dispose();
-    }
     super.dispose();
   }
 
-  String? _browseQuery;
-  String _selectedBrowseLaw = 'bns';
-  final GlobalKey<ExploreLawsScreenState> _exploreKey =
-      GlobalKey<ExploreLawsScreenState>();
-
   void _openBrowseForLaw(String actCode) {
-    final cleanAct = actCode.trim().toLowerCase();
-    setState(() {
-      _selectedBrowseLaw = cleanAct;
-      _currentIndex = 1;
-    });
-    _exploreKey.currentState?.selectLaw(cleanAct);
+    ref.read(navigationProvider.notifier).openBrowseForLaw(actCode);
   }
 
   void _openBrowseWithQuery(String query) {
-    setState(() {
-      _browseQuery = query;
-      _currentIndex = 1;
-    });
-    _exploreKey.currentState?.setSearchQuery(query);
+    ref.read(navigationProvider.notifier).openBrowseWithQuery(query);
   }
 
   void _onDestinationSelected(int index) {
-    if (_currentIndex == index) return;
-    setState(() {
-      _currentIndex = index;
-    });
+    ref.read(navigationProvider.notifier).selectTab(index);
   }
 
   @override
   Widget build(BuildContext context) {
+    final navState = ref.watch(navigationProvider);
+    final currentIndex = navState.currentIndex;
+
     final screens = [
       HomeScreen(
         bookmarkController: _bookmarkController,
@@ -163,16 +134,14 @@ class _MainNavigationState extends State<MainNavigation> {
         onSavedPressed: () => _onDestinationSelected(2),
       ),
       ExploreLawsScreen(
-        key: _exploreKey,
         repository: widget.sectionRepository,
         bookmarkController: _bookmarkController,
         historyController: _historyController,
         languageController: _languageController,
-        initialAct: _selectedBrowseLaw,
-        initialQuery: _browseQuery,
-        onLawChanged: (act) {
-          _selectedBrowseLaw = act;
-        },
+        initialAct: navState.selectedBrowseLaw,
+        initialQuery: navState.browseQuery,
+        onLawChanged: (act) =>
+            ref.read(navigationProvider.notifier).setSelectedBrowseLaw(act),
         onBack: () => _onDestinationSelected(0),
       ),
       SavedScreen(
@@ -193,12 +162,12 @@ class _MainNavigationState extends State<MainNavigation> {
 
     return Scaffold(
       body: TabFade(
-        index: _currentIndex,
+        index: currentIndex,
         child: IndexedStack(
-          index: _currentIndex,
+          index: currentIndex,
           children: [
             for (var i = 0; i < screens.length; i++)
-              TabActive(active: i == _currentIndex, child: screens[i]),
+              TabActive(active: i == currentIndex, child: screens[i]),
           ],
         ),
       ),
@@ -222,7 +191,7 @@ class _MainNavigationState extends State<MainNavigation> {
           ],
         ),
         child: SlidingNavBar(
-          selectedIndex: _currentIndex,
+          selectedIndex: currentIndex,
           onSelected: _onDestinationSelected,
           items: const [
             SlidingNavItem(

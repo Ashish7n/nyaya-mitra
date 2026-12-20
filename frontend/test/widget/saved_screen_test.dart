@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -106,7 +107,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(createTestApp());
+        await tester.pumpWidget(ProviderScope(child: createTestApp()));
         await tester.pumpAndSettle();
 
         expect(find.text('Nyaya Mitra'), findsOneWidget);
@@ -212,7 +213,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(createTestApp());
+        await tester.pumpWidget(ProviderScope(child: createTestApp()));
         await tester.pumpAndSettle();
 
         expect(
@@ -303,7 +304,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(createTestApp());
+        await tester.pumpWidget(ProviderScope(child: createTestApp()));
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('bookmarks_group_bns')), findsOneWidget);
@@ -366,7 +367,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(createTestApp());
+        await tester.pumpWidget(ProviderScope(child: createTestApp()));
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
@@ -381,7 +382,7 @@ void main() {
           await bookmarkController.initialize();
         });
 
-        await tester.pumpWidget(createTestApp());
+        await tester.pumpWidget(ProviderScope(child: createTestApp()));
         await tester.pumpAndSettle();
 
         expect(find.text('No bookmarks yet!'), findsOneWidget);
@@ -408,7 +409,9 @@ void main() {
         bool browsePressed = false;
 
         await tester.pumpWidget(
-          createTestApp(onBrowsePressed: () => browsePressed = true),
+          ProviderScope(
+            child: createTestApp(onBrowsePressed: () => browsePressed = true),
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -441,7 +444,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(createTestApp());
+        await tester.pumpWidget(ProviderScope(child: createTestApp()));
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('saved_card_bns_42')), findsOneWidget);
@@ -499,7 +502,9 @@ void main() {
         });
         failingStorage.allowNext = false;
 
-        await tester.pumpWidget(createTestApp(controller: errorController));
+        await tester.pumpWidget(
+          ProviderScope(child: createTestApp(controller: errorController)),
+        );
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('saved_card_bns_42')), findsOneWidget);
@@ -550,7 +555,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(createTestApp());
+        await tester.pumpWidget(ProviderScope(child: createTestApp()));
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Protection of armed forces members'));
@@ -582,7 +587,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(createTestApp());
+        await tester.pumpWidget(ProviderScope(child: createTestApp()));
         await tester.pumpAndSettle();
 
         expect(find.text('No bookmarks yet!'), findsOneWidget);
@@ -635,7 +640,9 @@ void main() {
           );
         });
 
-        await tester.pumpWidget(createTestApp(repo: offlineRepo));
+        await tester.pumpWidget(
+          ProviderScope(child: createTestApp(repo: offlineRepo)),
+        );
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
@@ -668,7 +675,9 @@ void main() {
           await freshController.initialize();
         });
 
-        await tester.pumpWidget(createTestApp(controller: freshController));
+        await tester.pumpWidget(
+          ProviderScope(child: createTestApp(controller: freshController)),
+        );
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('bookmarks_group_bns')), findsOneWidget);

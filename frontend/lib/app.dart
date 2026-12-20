@@ -1,6 +1,8 @@
 import 'shared/widgets/theme_fade.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/language/language_controller.dart';
+import 'core/providers/theme_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/account/controllers/account_controller.dart';
@@ -11,9 +13,10 @@ import 'features/sections/services/section_repository.dart';
 import 'navigation/main_navigation.dart';
 
 /// Root application widget for Nyaya Mitra.
-/// Reactive to system, light, and dark theme changes via ThemeController.
-class NyayaMitraApp extends StatelessWidget {
-  final ThemeController themeController;
+/// Reactive to system, light, and dark theme changes via [themeProvider]
+/// (or an optional injected [themeController] for legacy test compatibility).
+class NyayaMitraApp extends ConsumerWidget {
+  final ThemeController? themeController;
   final LanguageController? languageController;
   final AccountController? accountController;
   final SectionRepository? sectionRepository;
@@ -23,7 +26,7 @@ class NyayaMitraApp extends StatelessWidget {
 
   const NyayaMitraApp({
     super.key,
-    required this.themeController,
+    this.themeController,
     this.languageController,
     this.accountController,
     this.sectionRepository,
@@ -32,34 +35,41 @@ class NyayaMitraApp extends StatelessWidget {
     this.introDuration = Duration.zero,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: themeController,
-      builder: (context, _) {
-        return MaterialApp(
-          title: 'Nyaya Mitra',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: themeController.themeMode,
-          themeAnimationDuration: Duration.zero,
-          builder: (context, child) =>
-              ThemeFade(child: child ?? const SizedBox.shrink()),
-          home: StartupGate(
-            accountController: accountController,
-            introDuration: introDuration,
-            child: MainNavigation(
-              themeController: themeController,
-              languageController: languageController,
-              accountController: accountController,
-              sectionRepository: sectionRepository,
-              bookmarkController: bookmarkController,
-              historyController: historyController,
-            ),
-          ),
-        );
-      },
+  Widget _buildMaterialApp(ThemeMode themeMode) {
+    return MaterialApp(
+      title: 'Nyaya Mitra',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: themeMode,
+      themeAnimationDuration: Duration.zero,
+      builder: (context, child) =>
+          ThemeFade(child: child ?? const SizedBox.shrink()),
+      home: StartupGate(
+        accountController: accountController,
+        introDuration: introDuration,
+        child: MainNavigation(
+          themeController: themeController,
+          languageController: languageController,
+          accountController: accountController,
+          sectionRepository: sectionRepository,
+          bookmarkController: bookmarkController,
+          historyController: historyController,
+        ),
+      ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final legacyTheme = themeController;
+    if (legacyTheme != null) {
+      return ListenableBuilder(
+        listenable: legacyTheme,
+        builder: (context, _) => _buildMaterialApp(legacyTheme.themeMode),
+      );
+    }
+    final themeMode = ref.watch(themeProvider);
+    return _buildMaterialApp(themeMode);
   }
 }

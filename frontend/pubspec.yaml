@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_riverpod: ^3.5.0
   flutter_secure_storage: ^11.2.0
   google_sign_in: ^7.2.0
   google_sign_in_web: ^1.1.3

@@ -3,7 +3,12 @@ import '../../../shared/widgets/no_copy_shield.dart';
 import '../../../shared/widgets/delayed_appear.dart';
 import '../models/law_metadata.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/settings/reading_prefs.dart';
+import '../../../core/providers/core_providers.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/providers/reading_scale_provider.dart';
+import '../../bookmarks/providers/bookmark_provider.dart';
+import '../../history/providers/history_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../navigation/section_nav.dart';
 import 'package:flutter/material.dart';
 import '../../../core/language/language_controller.dart';
@@ -25,7 +30,7 @@ import '../../history/models/history_item.dart';
 /// Screen displaying the full legal provision text, language switching,
 /// translation verification status, source provenance, copy capabilities,
 /// and sequential Previous/Next BNS section navigation.
-class SectionDetailScreen extends StatefulWidget {
+class SectionDetailScreen extends ConsumerStatefulWidget {
   final dynamic sectionNumber;
   final SectionRepository? repository;
   final BookmarkController? bookmarkController;
@@ -94,16 +99,14 @@ class SectionDetailScreen extends StatefulWidget {
   }
 
   @override
-  State<SectionDetailScreen> createState() => SectionDetailScreenState();
+  ConsumerState<SectionDetailScreen> createState() =>
+      SectionDetailScreenState();
 }
 
-class SectionDetailScreenState extends State<SectionDetailScreen> {
+class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
   late SectionRepository _repository;
-  late final BookmarkController _bookmarkController;
-  bool _ownsBookmarkController = false;
-
-  late final HistoryController _historyController;
-  bool _ownsHistoryController = false;
+  BookmarkController? _bookmarkController;
+  HistoryController? _historyController;
   final ScrollController _scrollController = ScrollController();
 
   late dynamic _currentSectionNumber;
@@ -123,47 +126,58 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
   @override
   void initState() {
     super.initState();
-    ReadingPrefs.load();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(readingScaleProvider.notifier).initialize();
+      }
+    });
     _currentSectionNumber = widget.sectionNumber;
     _currentLanguage =
         widget.initialLanguage ??
         widget.languageController?.defaultLanguage ??
-        'en';
+        ref.read(languageProvider);
     if (!LawMetadata.forAct((widget.act ?? 'bns').toLowerCase()).hasTelugu) {
       _currentLanguage = 'en';
     }
-    final baseRepo = widget.repository ?? SectionRepository();
+    final SectionRepository baseRepo =
+        widget.repository ?? ref.read(sectionRepositoryProvider);
     _repository = (widget.act != null && widget.act!.isNotEmpty)
         ? baseRepo.withAct(widget.act!)
         : baseRepo;
 
-    if (widget.bookmarkController != null) {
-      _bookmarkController = widget.bookmarkController!;
-      _ownsBookmarkController = false;
+    _bookmarkController = widget.bookmarkController;
+    final bm = _bookmarkController;
+    if (bm != null) {
+      bm.addListener(_onBookmarkChanged);
+      if (!bm.isInitialized) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !bm.isInitialized) {
+            bm.initialize();
+          }
+        });
+      }
     } else {
-      _bookmarkController = BookmarkController();
-      _ownsBookmarkController = true;
-    }
-    _bookmarkController.addListener(_onBookmarkChanged);
-    if (!_bookmarkController.isInitialized) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_bookmarkController.isInitialized) {
-          _bookmarkController.initialize();
+      Future.microtask(() {
+        if (mounted && !ref.read(bookmarkProvider).isInitialized) {
+          ref.read(bookmarkProvider.notifier).initialize();
         }
       });
     }
 
-    if (widget.historyController != null) {
-      _historyController = widget.historyController!;
-      _ownsHistoryController = false;
+    _historyController = widget.historyController;
+    final hist = _historyController;
+    if (hist != null) {
+      if (!hist.isInitialized) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !hist.isInitialized) {
+            hist.initialize();
+          }
+        });
+      }
     } else {
-      _historyController = HistoryController();
-      _ownsHistoryController = true;
-    }
-    if (!_historyController.isInitialized) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_historyController.isInitialized) {
-          _historyController.initialize();
+      Future.microtask(() {
+        if (mounted && !ref.read(historyProvider).isInitialized) {
+          ref.read(historyProvider.notifier).initialize();
         }
       });
     }
@@ -182,32 +196,25 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.bookmarkController != widget.bookmarkController) {
       oldWidget.bookmarkController?.removeListener(_onBookmarkChanged);
-      if (widget.bookmarkController != null) {
-        _bookmarkController = widget.bookmarkController!;
-        _ownsBookmarkController = false;
-      } else {
-        _bookmarkController = BookmarkController();
-        _ownsBookmarkController = true;
-      }
-      _bookmarkController.addListener(_onBookmarkChanged);
-      if (!_bookmarkController.isInitialized) {
-        _bookmarkController.initialize();
+      _bookmarkController = widget.bookmarkController;
+      final bm = _bookmarkController;
+      if (bm != null) {
+        bm.addListener(_onBookmarkChanged);
+        if (!bm.isInitialized) {
+          bm.initialize();
+        }
       }
     }
     if (oldWidget.historyController != widget.historyController) {
-      if (widget.historyController != null) {
-        _historyController = widget.historyController!;
-        _ownsHistoryController = false;
-      } else {
-        _historyController = HistoryController();
-        _ownsHistoryController = true;
-      }
-      if (!_historyController.isInitialized) {
-        _historyController.initialize();
+      _historyController = widget.historyController;
+      final hist = _historyController;
+      if (hist != null && !hist.isInitialized) {
+        hist.initialize();
       }
     }
     if (oldWidget.act != widget.act) {
-      final baseRepo = widget.repository ?? SectionRepository();
+      final SectionRepository baseRepo =
+        widget.repository ?? ref.read(sectionRepositoryProvider);
       _repository = (widget.act != null && widget.act!.isNotEmpty)
           ? baseRepo.withAct(widget.act!)
           : baseRepo;
@@ -221,13 +228,7 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
 
   @override
   void dispose() {
-    _bookmarkController.removeListener(_onBookmarkChanged);
-    if (_ownsBookmarkController) {
-      _bookmarkController.dispose();
-    }
-    if (_ownsHistoryController) {
-      _historyController.dispose();
-    }
+    _bookmarkController?.removeListener(_onBookmarkChanged);
     _scrollController.dispose();
     super.dispose();
   }
@@ -352,7 +353,7 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
   BnsSectionDetail? get detailForTesting => _detail;
 
   @visibleForTesting
-  HistoryController get historyControllerForTesting => _historyController;
+  HistoryController? get historyControllerForTesting => _historyController;
 
   @visibleForTesting
   String get currentLanguageForTesting => _currentLanguage;
@@ -415,7 +416,10 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
     final bookmark = BookmarkedSection.fromDetail(detail, actCode: actCode);
 
     try {
-      final isNowSaved = await _bookmarkController.toggleBookmark(bookmark);
+      final legacy = _bookmarkController;
+      final isNowSaved = legacy != null
+          ? await legacy.toggleBookmark(bookmark)
+          : await ref.read(bookmarkProvider.notifier).toggleBookmark(bookmark);
       if (!mounted) return;
 
       AppSnack.show(
@@ -447,7 +451,12 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
               .trim()
               .toLowerCase();
       final historyItem = HistoryItem.fromDetail(detail, actCode: act);
-      await _historyController.recordVisit(historyItem);
+      final legacy = _historyController;
+      if (legacy != null) {
+        await legacy.recordVisit(historyItem);
+      } else {
+        await ref.read(historyProvider.notifier).recordVisit(historyItem);
+      }
     } catch (_) {
       // Non-fatal: persistence failure should not disrupt legal provision reading
     }
@@ -457,11 +466,19 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final isSaved = _resolvedActCode == 'bns'
-        ? _bookmarkController.isBookmarked(_currentSectionNumber)
-        : _bookmarkController.isBookmarkedForAct(
-            _currentSectionNumber,
-            _resolvedActCode,
+    final legacyBm = _bookmarkController;
+    final isSaved = legacyBm != null
+        ? (_resolvedActCode == 'bns'
+              ? legacyBm.isBookmarked(_currentSectionNumber)
+              : legacyBm.isBookmarkedForAct(
+                  _currentSectionNumber,
+                  _resolvedActCode,
+                ))
+        : ref.watch(
+            isBookmarkedProvider((
+              actCode: _resolvedActCode,
+              sectionNumber: _currentSectionNumber.toString(),
+            )),
           );
 
     return Scaffold(
@@ -525,14 +542,13 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
                 ),
               ),
               Expanded(
-                child: ValueListenableBuilder<double>(
-                  valueListenable: ReadingPrefs.scale,
-                  builder: (context, scale, _) => MediaQuery(
-                    data: MediaQuery.of(
-                      context,
-                    ).copyWith(textScaler: TextScaler.linear(scale)),
-                    child: _buildBody(theme, isDark),
+                child: MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: TextScaler.linear(
+                      ref.watch(readingScaleProvider),
+                    ),
                   ),
+                  child: _buildBody(theme, isDark),
                 ),
               ),
             ],
@@ -769,6 +785,8 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
       _fetchSectionData(entry.number);
       return;
     }
+    final SectionRepository nextRepo =
+        widget.repository ?? ref.read(sectionRepositoryProvider);
     _replacing = true;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
@@ -777,7 +795,7 @@ class SectionDetailScreenState extends State<SectionDetailScreen> {
           act: act,
           minSectionNumber: 1,
           maxSectionNumber: LawMetadata.forAct(act).totalSections,
-          repository: (widget.repository ?? SectionRepository()).withAct(act),
+          repository: nextRepo.withAct(act),
           bookmarkController: widget.bookmarkController,
           historyController: widget.historyController,
           languageController: widget.languageController,

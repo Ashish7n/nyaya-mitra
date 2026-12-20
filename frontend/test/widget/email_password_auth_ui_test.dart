@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -187,12 +188,14 @@ void main() {
         await accountController.initialize();
 
         await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.lightTheme,
-            home: SettingsScreen(
-              themeController: themeController,
-              languageController: languageController,
-              accountController: accountController,
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: SettingsScreen(
+                themeController: themeController,
+                languageController: languageController,
+                accountController: accountController,
+              ),
             ),
           ),
         );
@@ -421,9 +424,11 @@ void main() {
         await accountController.initialize();
 
         await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.lightTheme,
-            home: ForgotPasswordScreen(accountController: accountController),
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: ForgotPasswordScreen(accountController: accountController),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -532,11 +537,13 @@ void main() {
         await controller.initialize();
 
         await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: EmailVerificationScreen(
-              accountController: controller,
-              email: 'dark.reader@example.com',
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: EmailVerificationScreen(
+                accountController: controller,
+                email: 'dark.reader@example.com',
+              ),
             ),
           ),
         );
@@ -546,11 +553,13 @@ void main() {
         expect(find.byKey(const Key('verify_otp_container')), findsOneWidget);
 
         await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: ResetOtpScreen(
-              accountController: controller,
-              initialEmail: 'dark.reader@example.com',
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: ResetOtpScreen(
+                accountController: controller,
+                initialEmail: 'dark.reader@example.com',
+              ),
             ),
           ),
         );
@@ -663,9 +672,11 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.lightTheme,
-            home: AccountProfileScreen(accountController: controller),
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: AccountProfileScreen(accountController: controller),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -695,9 +706,11 @@ void main() {
         expect(changePasswordCalled, isTrue);
 
         await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.lightTheme,
-            home: DeleteAccountScreen(accountController: controller),
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: DeleteAccountScreen(accountController: controller),
+            ),
           ),
         );
         await tester.pumpAndSettle();

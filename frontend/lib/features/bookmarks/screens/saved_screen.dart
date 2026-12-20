@@ -4,6 +4,8 @@ import '../../../shared/widgets/entrance_slide.dart';
 import '../../../shared/widgets/reveal.dart';
 import '../../../shared/widgets/delayed_appear.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/core_providers.dart';
 import '../../../core/language/language_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -12,6 +14,7 @@ import '../../../shared/widgets/editorial_skeleton.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../controllers/bookmark_controller.dart';
 import '../models/bookmarked_section.dart';
+import '../providers/bookmark_provider.dart';
 import '../widgets/bookmark_card.dart';
 import '../widgets/bookmarks_empty_state.dart';
 import '../../browse/screens/explore_laws_screen.dart';
@@ -23,7 +26,7 @@ import '../../sections/services/section_repository.dart';
 /// Reference-driven Premium Editorial Bookmarks screen displaying locally
 /// persisted statutory provisions grouped strictly BNS -> BNSS -> BSA inside
 /// collapsible deep midnight navy group cards, sorted numerically ascending.
-class SavedScreen extends StatefulWidget {
+class SavedScreen extends ConsumerStatefulWidget {
   final BookmarkController? bookmarkController;
   final HistoryController? historyController;
   final SectionRepository? sectionRepository;
@@ -40,56 +43,52 @@ class SavedScreen extends StatefulWidget {
   });
 
   @override
-  State<SavedScreen> createState() => _SavedScreenState();
+  ConsumerState<SavedScreen> createState() => _SavedScreenState();
 }
 
-class _SavedScreenState extends State<SavedScreen> {
-  late final BookmarkController _bookmarkController;
+class _SavedScreenState extends ConsumerState<SavedScreen> {
   late final SectionRepository _repository;
   final Set<String> _collapsedGroups = {};
-  bool _ownsController = false;
+
+  BookmarkController? get _legacyController => widget.bookmarkController;
 
   @override
   void initState() {
     super.initState();
-    if (widget.bookmarkController != null) {
-      _bookmarkController = widget.bookmarkController!;
-      _ownsController = false;
-    } else {
-      _bookmarkController = BookmarkController();
-      _ownsController = true;
-    }
-
-    if (!_bookmarkController.isInitialized) {
-      if (_ownsController) {
-        _bookmarkController.initialize();
-      } else {
+    final legacy = _legacyController;
+    if (legacy != null) {
+      if (!legacy.isInitialized) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && !_bookmarkController.isInitialized) {
-            _bookmarkController.initialize();
+          if (mounted && !legacy.isInitialized) {
+            legacy.initialize();
           }
         });
       }
+    } else {
+      Future.microtask(() {
+        if (mounted && !ref.read(bookmarkProvider).isInitialized) {
+          ref.read(bookmarkProvider.notifier).initialize();
+        }
+      });
     }
 
-    _repository = widget.sectionRepository ?? SectionRepository();
-  }
-
-  @override
-  void dispose() {
-    if (_ownsController) {
-      _bookmarkController.dispose();
-    }
-    super.dispose();
+    _repository = widget.sectionRepository ?? ref.read(sectionRepositoryProvider);
   }
 
   Future<void> _removeBookmark(BookmarkedSection bookmark) async {
     final actPrefix = bookmark.actCode.trim().toUpperCase();
     try {
-      await _bookmarkController.removeBookmarkForAct(
-        bookmark.sectionNumber,
-        bookmark.actCode,
-      );
+      final legacy = _legacyController;
+      if (legacy != null) {
+        await legacy.removeBookmarkForAct(
+          bookmark.sectionNumber,
+          bookmark.actCode,
+        );
+      } else {
+        await ref
+            .read(bookmarkProvider.notifier)
+            .removeBookmarkForAct(bookmark.sectionNumber, bookmark.actCode);
+      }
       if (!mounted) return;
 
       AppSnack.show(
@@ -110,12 +109,14 @@ class _SavedScreenState extends State<SavedScreen> {
     }
   }
 
-  List<({String act, dynamic number})> _bookmarkSequence() {
+  List<({String act, dynamic number})> _bookmarkSequence(
+    List<BookmarkedSection> rawBookmarks,
+  ) {
     int n(dynamic v) => int.tryParse(v.toString()) ?? 0;
     final out = <({String act, dynamic number})>[];
     for (final act in const ['bns', 'bnss', 'bsa']) {
       final items =
-          _bookmarkController.bookmarks
+          rawBookmarks
               .where((b) => b.actCode.trim().toLowerCase() == act)
               .toList()
             ..sort((a, b) => n(a.sectionNumber).compareTo(n(b.sectionNumber)));
@@ -128,15 +129,17 @@ class _SavedScreenState extends State<SavedScreen> {
 
   void _openSectionDetail(BookmarkedSection bookmark) {
     final actCode = bookmark.actCode.trim().toLowerCase();
+    final rawBookmarks =
+        _legacyController?.bookmarks ?? ref.read(bookmarkProvider).bookmarks;
     SectionDetailScreen.push(
       context,
       sectionNumber: bookmark.sectionNumber,
       act: actCode,
       repository: _repository.withAct(actCode),
-      bookmarkController: _bookmarkController,
+      bookmarkController: _legacyController,
       historyController: widget.historyController,
       languageController: widget.languageController,
-      bookmarkSequence: _bookmarkSequence(),
+      bookmarkSequence: _bookmarkSequence(rawBookmarks),
     );
   }
 
@@ -150,9 +153,49 @@ class _SavedScreenState extends State<SavedScreen> {
       MaterialPageRoute(
         builder: (_) => ExploreLawsScreen(
           repository: _repository,
-          bookmarkController: _bookmarkController,
+          bookmarkController: _legacyController,
           historyController: widget.historyController,
           languageController: widget.languageController,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScaffold({
+    required BuildContext context,
+    required ThemeData theme,
+    required bool isDark,
+    required List<BookmarkedSection> rawBookmarks,
+    required Map<String, List<BookmarkedSection>> grouped,
+    required bool isLoading,
+    required bool isInitialized,
+    required String? errorMessage,
+    required VoidCallback onRetry,
+  }) {
+    final totalCount = rawBookmarks.length;
+    return Scaffold(
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.lightBackground,
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: _buildHeroHeader(context, theme, isDark, totalCount),
+            ),
+            ..._buildBodySlivers(
+              context: context,
+              theme: theme,
+              isDark: isDark,
+              grouped: grouped,
+              totalCount: totalCount,
+              isLoading: isLoading,
+              isInitialized: isInitialized,
+              errorMessage: errorMessage,
+              onRetry: onRetry,
+            ),
+          ],
         ),
       ),
     );
@@ -162,37 +205,40 @@ class _SavedScreenState extends State<SavedScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final legacy = _legacyController;
 
-    return ListenableBuilder(
-      listenable: _bookmarkController,
-      builder: (context, _) {
-        final rawBookmarks = _bookmarkController.bookmarks;
-        final grouped = BookmarkController.groupBookmarks(rawBookmarks);
-        final totalCount = rawBookmarks.length;
+    if (legacy != null) {
+      return ListenableBuilder(
+        listenable: legacy,
+        builder: (context, _) {
+          final rawBookmarks = legacy.bookmarks;
+          return _buildScaffold(
+            context: context,
+            theme: theme,
+            isDark: isDark,
+            rawBookmarks: rawBookmarks,
+            grouped: BookmarkController.groupBookmarks(rawBookmarks),
+            isLoading: legacy.isLoading,
+            isInitialized: legacy.isInitialized,
+            errorMessage: legacy.errorMessage,
+            onRetry: legacy.initialize,
+          );
+        },
+      );
+    }
 
-        return Scaffold(
-          backgroundColor: isDark
-              ? AppColors.darkBackground
-              : AppColors.lightBackground,
-          body: SafeArea(
-            bottom: false,
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: _buildHeroHeader(context, theme, isDark, totalCount),
-                ),
-                ..._buildBodySlivers(
-                  context: context,
-                  theme: theme,
-                  isDark: isDark,
-                  grouped: grouped,
-                  totalCount: totalCount,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    final bmState = ref.watch(bookmarkProvider);
+    final grouped = ref.watch(groupedBookmarksProvider);
+    return _buildScaffold(
+      context: context,
+      theme: theme,
+      isDark: isDark,
+      rawBookmarks: bmState.bookmarks,
+      grouped: grouped,
+      isLoading: bmState.isLoading,
+      isInitialized: bmState.isInitialized,
+      errorMessage: bmState.errorMessage,
+      onRetry: () => ref.read(bookmarkProvider.notifier).initialize(),
     );
   }
 
@@ -362,8 +408,12 @@ class _SavedScreenState extends State<SavedScreen> {
     required bool isDark,
     required Map<String, List<BookmarkedSection>> grouped,
     required int totalCount,
+    required bool isLoading,
+    required bool isInitialized,
+    required String? errorMessage,
+    required VoidCallback onRetry,
   }) {
-    if (_bookmarkController.isLoading && !_bookmarkController.isInitialized) {
+    if (isLoading && !isInitialized) {
       return [
         SliverToBoxAdapter(
           child: Align(
@@ -383,7 +433,7 @@ class _SavedScreenState extends State<SavedScreen> {
       ];
     }
 
-    if (_bookmarkController.errorMessage != null && totalCount == 0) {
+    if (errorMessage != null && totalCount == 0) {
       return [
         SliverFillRemaining(
           hasScrollBody: false,
@@ -395,7 +445,7 @@ class _SavedScreenState extends State<SavedScreen> {
                 title: 'Unable to Load Bookmarks',
                 message:
                     'Could not read saved legal provisions from local storage.',
-                onRetry: _bookmarkController.initialize,
+                onRetry: onRetry,
               ),
             ),
           ),

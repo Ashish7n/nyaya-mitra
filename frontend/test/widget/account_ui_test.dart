@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -205,15 +206,17 @@ void main() {
         await accountController.initialize();
 
         await tester.pumpWidget(
-          NyayaMitraApp(
-            themeController: themeController,
-            languageController: languageController,
-            accountController: accountController,
-            sectionRepository: SectionRepository(
-              offlineDataSource: OfflineLegalDataSource(),
+          ProviderScope(
+            child: NyayaMitraApp(
+              themeController: themeController,
+              languageController: languageController,
+              accountController: accountController,
+              sectionRepository: SectionRepository(
+                offlineDataSource: OfflineLegalDataSource(),
+              ),
+              bookmarkController: bookmarkController,
+              historyController: historyController,
             ),
-            bookmarkController: bookmarkController,
-            historyController: historyController,
           ),
         );
         await tester.pumpAndSettle();
@@ -382,7 +385,9 @@ void main() {
       (tester) async {
         final tc = ThemeController();
         await tester.pumpWidget(
-          MaterialApp(home: SettingsScreen(themeController: tc)),
+          ProviderScope(
+            child: MaterialApp(home: SettingsScreen(themeController: tc)),
+          ),
         );
         await tester.pumpAndSettle();
         final standaloneProfileTile = find.byKey(

@@ -1,7 +1,9 @@
 import '../../../core/utils/nav_guard.dart';
 import '../../../core/utils/section_heading.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/providers/core_providers.dart';
 import '../../../core/language/language_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -11,14 +13,16 @@ import '../../bookmarks/controllers/bookmark_controller.dart';
 import '../../browse/screens/explore_laws_screen.dart';
 import '../../history/controllers/history_controller.dart';
 import '../../history/models/history_item.dart';
+import '../../history/providers/history_provider.dart';
 import '../../history/screens/history_screen.dart';
+import '../../bookmarks/providers/bookmark_provider.dart';
 import '../../sections/models/law_metadata.dart';
 import '../../sections/screens/section_detail_screen.dart';
 import '../../sections/services/section_repository.dart';
 import '../widgets/home_hero.dart';
 import '../widgets/home_law_card.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   final BookmarkController? bookmarkController;
   final HistoryController? historyController;
   final SectionRepository? sectionRepository;
@@ -41,15 +45,12 @@ class HomeScreen extends StatefulWidget {
   });
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  late BookmarkController _bookmarkController;
-  late HistoryController _historyController;
-
-  bool _ownsBookmarkController = false;
-  bool _ownsHistoryController = false;
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  BookmarkController? _bookmarkController;
+  HistoryController? _historyController;
 
   @override
   void initState() {
@@ -65,42 +66,40 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _initializeControllers() {
-    if (widget.bookmarkController != null) {
-      _bookmarkController = widget.bookmarkController!;
-    } else {
-      _bookmarkController = BookmarkController();
-      _ownsBookmarkController = true;
-    }
-
-    if (!_bookmarkController.isInitialized) {
-      if (_ownsBookmarkController) {
-        _bookmarkController.initialize();
-      } else {
+    _bookmarkController = widget.bookmarkController;
+    final bm = _bookmarkController;
+    if (bm != null) {
+      if (!bm.isInitialized) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && !_bookmarkController.isInitialized) {
-            _bookmarkController.initialize();
+          if (mounted && !bm.isInitialized) {
+            bm.initialize();
           }
         });
       }
-    }
-
-    if (widget.historyController != null) {
-      _historyController = widget.historyController!;
     } else {
-      _historyController = HistoryController();
-      _ownsHistoryController = true;
+      Future.microtask(() {
+        if (mounted && !ref.read(bookmarkProvider).isInitialized) {
+          ref.read(bookmarkProvider.notifier).initialize();
+        }
+      });
     }
 
-    if (!_historyController.isInitialized) {
-      if (_ownsHistoryController) {
-        _historyController.initialize();
-      } else {
+    _historyController = widget.historyController;
+    final hist = _historyController;
+    if (hist != null) {
+      if (!hist.isInitialized) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && !_historyController.isInitialized) {
-            _historyController.initialize();
+          if (mounted && !hist.isInitialized) {
+            hist.initialize();
           }
         });
       }
+    } else {
+      Future.microtask(() {
+        if (mounted && !ref.read(historyProvider).isInitialized) {
+          ref.read(historyProvider.notifier).initialize();
+        }
+      });
     }
   }
 
@@ -109,52 +108,23 @@ class _HomeScreenState extends State<HomeScreen> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.bookmarkController != widget.bookmarkController) {
-      if (_ownsBookmarkController) {
-        _bookmarkController.dispose();
-      }
-
-      if (widget.bookmarkController != null) {
-        _bookmarkController = widget.bookmarkController!;
-        _ownsBookmarkController = false;
-      } else {
-        _bookmarkController = BookmarkController();
-        _ownsBookmarkController = true;
-      }
-
-      if (!_bookmarkController.isInitialized) {
-        _bookmarkController.initialize();
+      _bookmarkController = widget.bookmarkController;
+      final bm = _bookmarkController;
+      if (bm != null && !bm.isInitialized) {
+        bm.initialize();
       }
     }
-
     if (oldWidget.historyController != widget.historyController) {
-      if (_ownsHistoryController) {
-        _historyController.dispose();
-      }
-
-      if (widget.historyController != null) {
-        _historyController = widget.historyController!;
-        _ownsHistoryController = false;
-      } else {
-        _historyController = HistoryController();
-        _ownsHistoryController = true;
-      }
-
-      if (!_historyController.isInitialized) {
-        _historyController.initialize();
+      _historyController = widget.historyController;
+      final hist = _historyController;
+      if (hist != null && !hist.isInitialized) {
+        hist.initialize();
       }
     }
   }
 
   @override
   void dispose() {
-    if (_ownsBookmarkController) {
-      _bookmarkController.dispose();
-    }
-
-    if (_ownsHistoryController) {
-      _historyController.dispose();
-    }
-
     super.dispose();
   }
 
@@ -188,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       sectionNumber: sectionNumber,
       act: act,
-      repository: widget.sectionRepository ?? SectionRepository(),
+      repository: widget.sectionRepository ?? ref.read(sectionRepositoryProvider),
       bookmarkController: _bookmarkController,
       historyController: _historyController,
       languageController: widget.languageController,
@@ -199,35 +169,31 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final listenables = <Listenable>[
+      if (_bookmarkController != null) _bookmarkController!,
+      if (_historyController != null) _historyController!,
+    ];
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListenableBuilder(
-          listenable: Listenable.merge([
-            _bookmarkController,
-            _historyController,
-          ]),
-          builder: (context, _) {
-            return SingleChildScrollView(
+    Widget buildContent() {
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const PageHeader(
+              title: 'Home',
+              subtitle: 'Indian criminal law, clearly explained.',
+              backdrop: false,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const PageHeader(
-                    title: 'Home',
-                    subtitle: 'Indian criminal law, clearly explained.',
-                    backdrop: false,
+                  Reveal(
+                    order: 1,
+                    enabled: !HomeEntrance.played,
+                    child: const HomeHero(),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Reveal(
-                          order: 1,
-                          enabled: !HomeEntrance.played,
-                          child: const HomeHero(),
-                        ),
                         const SizedBox(height: 28),
 
                         Reveal(
@@ -281,17 +247,26 @@ class _HomeScreenState extends State<HomeScreen> {
                           enabled: !HomeEntrance.played,
                           child: _buildSavedSection(theme, isDark),
                         ),
-                      ],
-                    ),
+                    ],
                   ),
-                ],
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Scaffold(
+          body: SafeArea(
+            bottom: false,
+            child: listenables.isNotEmpty
+                ? ListenableBuilder(
+                    listenable: Listenable.merge(listenables),
+                    builder: (context, _) => buildContent(),
+                  )
+                : buildContent(),
+          ),
+        );
+      }
 
   Widget _sectionHeading(
     String text,
@@ -413,7 +388,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildRecentSection(ThemeData theme, bool isDark) {
-    final items = _historyController.history.take(5).toList();
+    final historyItems =
+        _historyController?.history ?? ref.watch(historyProvider).history;
+    final items = historyItems.take(5).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -482,7 +459,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildSavedSection(ThemeData theme, bool isDark) {
-    final saved = _bookmarkController.bookmarks.toList()
+    final saved = (_bookmarkController?.bookmarks ??
+            ref.watch(bookmarkProvider).bookmarks)
+        .toList()
       ..sort((a, b) => b.bookmarkedAt.compareTo(a.bookmarkedAt));
 
     final items = saved.take(5).toList();
