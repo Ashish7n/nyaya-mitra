@@ -58,10 +58,17 @@ import 'package:flutter/foundation.dart';
 ///    or pass `--dart-define=API_BASE_URL=http://<IP>:8000` directly to `flutter run`.
 /// ============================================================================
 class AppConfig {
-  /// Default hosted HTTPS API base URL used across all platforms when no
-  /// explicit `--dart-define=API_BASE_URL=...` override is provided.
+  /// Default hosted HTTPS API base URL used in debug/profile development and
+  /// Preview builds when no explicit `--dart-define=API_BASE_URL=...` override
+  /// is provided.
   static const String defaultApiBaseUrl =
       'https://nyaya-mitra-api-preview.onrender.com';
+
+  /// Default hosted HTTPS Production API base URL used in release builds
+  /// (`kReleaseMode`) when no explicit `--dart-define=API_BASE_URL=...`
+  /// override is provided.
+  static const String productionApiBaseUrl =
+      'https://nyaya-mitra-dpho.onrender.com';
 
   /// Public Google Web OAuth 2.0 Client ID used as `serverClientId` when
   /// requesting ID tokens for the Nyaya Mitra backend audience.
@@ -180,7 +187,7 @@ class AppConfig {
   ///
   /// Guarantees:
   /// - Uses explicit [overrideBaseUrl] or `--dart-define=API_BASE_URL=...`,
-  ///   falling back to [defaultApiBaseUrl] when neither is supplied.
+  ///   falling back to [productionApiBaseUrl] when neither is supplied.
   /// - Never silently falls back to localhost, 127.0.0.1, 10.0.2.2, or LAN IPs.
   /// - Throws an [ArgumentError] if the resolved URL is insecure (non-HTTPS) or points to local/LAN addresses.
   factory AppConfig.production({
@@ -191,7 +198,7 @@ class AppConfig {
     final rawUrl =
         (overrideBaseUrl != null && overrideBaseUrl.trim().isNotEmpty)
         ? overrideBaseUrl
-        : (envUrl.trim().isNotEmpty ? envUrl : defaultApiBaseUrl);
+        : (envUrl.trim().isNotEmpty ? envUrl : productionApiBaseUrl);
 
     final normalized = normalizeUrl(rawUrl);
     validateUrl(normalized, isProduction: true);

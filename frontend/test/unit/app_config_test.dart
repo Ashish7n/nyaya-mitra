@@ -106,11 +106,32 @@ void main() {
     });
 
     test(
-      'AppConfig.production defaults to hosted HTTPS backend when no override is provided',
+      'AppConfig.production defaults to hosted Production HTTPS backend when no override is provided',
       () {
         final config = AppConfig.production();
-        expect(config.baseUrl, AppConfig.defaultApiBaseUrl);
+        expect(config.baseUrl, AppConfig.productionApiBaseUrl);
+        expect(config.baseUrl, 'https://nyaya-mitra-dpho.onrender.com');
         expect(config.baseUrl.startsWith('https://'), isTrue);
+        expect(config.baseUrl, isNot(AppConfig.defaultApiBaseUrl));
+        expect(config.baseUrl, isNot(contains('preview')));
+        expect(config.baseUrl, isNot(contains('localhost')));
+        expect(config.baseUrl, isNot(contains('127.0.0.1')));
+        expect(config.baseUrl, isNot(contains('10.0.2.2')));
+      },
+    );
+
+    test(
+      'AppConfig.development preserves Preview backend default separate from Production',
+      () {
+        expect(
+          AppConfig.defaultApiBaseUrl,
+          'https://nyaya-mitra-api-preview.onrender.com',
+        );
+        expect(AppConfig.fromEnvironment().baseUrl, AppConfig.defaultApiBaseUrl);
+        expect(
+          AppConfig.productionApiBaseUrl,
+          isNot(AppConfig.defaultApiBaseUrl),
+        );
       },
     );
 
