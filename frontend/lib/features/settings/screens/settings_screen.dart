@@ -13,6 +13,9 @@ import '../../../shared/widgets/reveal.dart';
 import '../../account/controllers/account_controller.dart';
 import '../../account/providers/account_provider.dart';
 import '../../account/screens/account_profile_screen.dart';
+import '../../account/screens/email_login_screen.dart';
+import '../../account/screens/register_screen.dart';
+import '../../account/widgets/profile_registered_view.dart' show titleCaseName;
 import 'about_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -219,43 +222,175 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             final cardBorder = isDark
                 ? AppColors.darkBorder
                 : AppColors.lightBorder;
-            final initial = (profile?.displayName.trim().isNotEmpty ?? false)
-                ? profile!.displayName.trim()[0].toUpperCase()
-                : 'G';
-            final accountWidget = Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                InkWell(
-                  key: const Key('settings_account_profile_tile'),
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => AccountProfileScreen(
-                        accountController: _accountController,
-                        languageController: widget.languageController,
+            final name = profile == null
+                ? ''
+                : titleCaseName(profile.displayName);
+            final initial = name.isNotEmpty ? name[0] : 'G';
+            final goldText = isDark
+                ? AppColors.antiqueGoldLight
+                : AppColors.champagneGoldText;
+
+            void openProfile() => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => AccountProfileScreen(
+                  accountController: _accountController,
+                  languageController: widget.languageController,
+                ),
+              ),
+            );
+
+            Widget badge(String text, Color color, {Key? key}) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                text,
+                key: key,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
+            );
+
+            // The whole card opens the profile; no extra "view" row needed.
+            final signedInCard = InkWell(
+              key: const Key('settings_account_profile_tile'),
+              borderRadius: BorderRadius.circular(10),
+              onTap: openProfile,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: cardBorder),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 28,
+                      backgroundColor: gold,
+                      child: Text(
+                        initial,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.legalNavy,
+                        ),
                       ),
                     ),
-                  ),
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: surface,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: cardBorder),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            key: const Key('settings_account_display_name'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: ink,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            profile?.email ?? '',
+                            key: const Key('settings_account_email'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 13, color: sub),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: cardBorder),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'ID ',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: 0.4,
+                                        color: sub,
+                                      ),
+                                    ),
+                                    Text(
+                                      profile?.publicUserId ?? '',
+                                      key: const Key(
+                                        'settings_account_public_id',
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.4,
+                                        color: ink,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (profile?.emailVerified ?? false)
+                                badge('Verified', AppColors.statusSuccess),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
+                    Icon(Icons.chevron_right_rounded, size: 22, color: sub),
+                  ],
+                ),
+              ),
+            );
+
+            final guestCard = Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: cardBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  InkWell(
+                    key: const Key('settings_account_profile_tile'),
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: openProfile,
                     child: Row(
                       children: [
-                        CircleAvatar(
-                          radius: 24,
-                          backgroundColor: gold,
-                          child: Text(
-                            initial,
-                            style: const TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.legalNavy,
-                            ),
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: gold, width: 1.5),
+                          ),
+                          child: Icon(
+                            Icons.person_outline_rounded,
+                            size: 26,
+                            color: goldText,
                           ),
                         ),
                         const SizedBox(width: 14),
@@ -263,82 +398,140 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              if (profile != null)
-                                Row(
-                                  children: [
-                                    Text(
-                                      profile.publicUserId,
-                                      key: const Key(
-                                        'settings_account_public_id',
-                                      ),
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        color: gold,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        profile.displayName,
-                                        key: const Key(
-                                          'settings_account_display_name',
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          color: ink,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              else
-                                Text(
-                                  'Guest',
-                                  key: const Key(
-                                    'settings_account_status_label',
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    color: ink,
-                                  ),
-                                ),
-                              const SizedBox(height: 4),
                               Text(
-                                profile?.email ??
-                                    'Browsing without an account. Tap to create one.',
-                                key: profile != null
-                                    ? const Key('settings_account_email')
-                                    : null,
-                                style: theme.textTheme.bodySmall?.copyWith(
+                                'You are a guest',
+                                key: const Key('settings_account_status_label'),
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  color: ink,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                'Create an account or log in to save your profile.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  height: 1.45,
                                   color: sub,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        Icon(Icons.arrow_forward_ios, size: 14, color: sub),
                       ],
                     ),
                   ),
-                ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton(
+                          key: const Key('settings_guest_create_button'),
+                          onPressed: _accountController.isBusy
+                              ? null
+                              : () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => RegisterScreen(
+                                      accountController: _accountController,
+                                    ),
+                                  ),
+                                ),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: gold,
+                            foregroundColor: AppColors.legalNavy,
+                            minimumSize: const Size.fromHeight(44),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'Create account',
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton(
+                          key: const Key('settings_guest_login_button'),
+                          onPressed: _accountController.isBusy
+                              ? null
+                              : () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => EmailLoginScreen(
+                                      accountController: _accountController,
+                                    ),
+                                  ),
+                                ),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(44),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            side: BorderSide(color: gold),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'Login',
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: goldText,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+
+            final accountWidget = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                profile != null ? signedInCard : guestCard,
                 if (profile == null) ...[
                   const SizedBox(height: 10),
-                  OutlinedButton.icon(
+                  OutlinedButton(
                     key: const Key('settings_guest_logout_button'),
                     onPressed: _accountController.isBusy
                         ? null
                         : () => _accountController.exitGuestMode(),
-                    icon: const Icon(Icons.logout_rounded, size: 18),
-                    label: const Text('Log Out'),
                     style: OutlinedButton.styleFrom(
+                      backgroundColor: surface,
+                      foregroundColor: ink,
                       minimumSize: const Size.fromHeight(44),
+                      side: BorderSide(
+                        color: isDark
+                            ? AppColors.antiqueGoldLight.withValues(alpha: 0.45)
+                            : AppColors.legalNavy.withValues(alpha: 0.28),
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      'Logout',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: ink,
                       ),
                     ),
                   ),
@@ -355,7 +548,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     backdrop: false,
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

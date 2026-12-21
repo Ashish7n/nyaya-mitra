@@ -404,7 +404,9 @@ class _WebGisButtonHostState extends State<_WebGisButtonHost> {
         _showIconTapGuidance();
         return;
       }
-      final accountsProp = (googleProp as JSObject).getProperty('accounts'.toJS);
+      final accountsProp = (googleProp as JSObject).getProperty(
+        'accounts'.toJS,
+      );
       if (accountsProp == null || !accountsProp.isA<JSObject>()) {
         _promptFallbackTimer?.cancel();
         _showIconTapGuidance();
@@ -462,9 +464,7 @@ class _WebGisButtonHostState extends State<_WebGisButtonHost> {
     try {
       if (!target.hasProperty(name.toJS).toDart) return '';
       final res = target.callMethod(name.toJS);
-      return res != null && res.isA<JSString>()
-          ? (res as JSString).toDart
-          : '';
+      return res != null && res.isA<JSString>() ? (res as JSString).toDart : '';
     } catch (_) {
       return '';
     }
@@ -600,10 +600,7 @@ class _WebGisButtonHostState extends State<_WebGisButtonHost> {
                     ),
                   ),
                 ),
-                TextButton(
-                  onPressed: _retryInit,
-                  child: const Text('Retry'),
-                ),
+                TextButton(onPressed: _retryInit, child: const Text('Retry')),
               ],
             ),
           );
@@ -642,12 +639,13 @@ class _WebGisButtonHostState extends State<_WebGisButtonHost> {
           return _buildDevToolsCompactPill();
         }
 
-        return Container(
-          width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 44),
-          alignment: Alignment.center,
-          child: web_only.renderButton(
-            configuration: _configurationForWidth(widget.width),
+        return Center(
+          child: SizedBox(
+            width: widget.width,
+            height: 44,
+            child: web_only.renderButton(
+              configuration: _configurationForWidth(widget.width),
+            ),
           ),
         );
       },

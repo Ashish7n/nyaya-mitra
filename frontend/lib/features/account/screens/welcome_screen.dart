@@ -44,7 +44,10 @@ class WelcomeScreen extends StatelessWidget {
         );
         return Opacity(
           opacity: t,
-          child: Transform.translate(offset: Offset(0, 8 * (1 - t)), child: child),
+          child: Transform.translate(
+            offset: Offset(0, 8 * (1 - t)),
+            child: child,
+          ),
         );
       },
     );
@@ -137,7 +140,7 @@ class WelcomeScreen extends StatelessWidget {
                 fontFamily: _font,
                 fontSize: 38,
                 fontWeight: FontWeight.w900,
-                height: 1,
+                height: 1.25,
                 color: AppColors.legalNavy,
               ),
             ),
@@ -391,7 +394,7 @@ class _WelcomeButton extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: AppTypography.displaySerifFamily,
                       fontSize: primary ? 16 : 15,
-                      fontWeight: primary ? FontWeight.w700 : FontWeight.w600,
+                      fontWeight: primary ? FontWeight.w900 : FontWeight.w700,
                       color: AppColors.legalNavy,
                     ),
                   ),

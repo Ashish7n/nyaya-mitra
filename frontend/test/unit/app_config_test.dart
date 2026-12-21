@@ -127,7 +127,10 @@ void main() {
           AppConfig.defaultApiBaseUrl,
           'https://nyaya-mitra-api-preview.onrender.com',
         );
-        expect(AppConfig.fromEnvironment().baseUrl, AppConfig.defaultApiBaseUrl);
+        expect(
+          AppConfig.fromEnvironment().baseUrl,
+          AppConfig.defaultApiBaseUrl,
+        );
         expect(
           AppConfig.productionApiBaseUrl,
           isNot(AppConfig.defaultApiBaseUrl),

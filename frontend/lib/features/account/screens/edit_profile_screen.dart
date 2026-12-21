@@ -72,7 +72,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       t,
       style: TextStyle(
         fontSize: 11,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w900,
         letterSpacing: 1.3,
         color: goldText,
       ),
@@ -116,7 +116,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               label,
               style: TextStyle(
                 fontSize: 14,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
                 color: selected ? Colors.white : ink,
               ),
             ),
@@ -165,7 +165,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     name.isEmpty ? 'N' : name[0],
                                     style: const TextStyle(
                                       fontSize: 24,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w900,
                                       color: AppColors.legalNavy,
                                     ),
                                   ),
@@ -339,7 +339,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       'Save changes',
                                       style: TextStyle(
                                         fontSize: 16,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w900,
                                       ),
                                     ),
                             ),

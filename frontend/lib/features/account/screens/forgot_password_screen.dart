@@ -91,22 +91,25 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AuthLabeledField(label: 'Email address', child: TextFormField(
-                    key: const Key('forgot_password_email_input'),
-                    controller: _emailController,
-                    enabled: !isBusy,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.email],
-                    autocorrect: false,
-                    onFieldSubmitted: (_) => isBusy ? null : _submitRequest(),
-                    decoration: InputDecoration(
-                      hintText: 'name@example.com',
-                      filled: true,
-                      fillColor: surface,
+                  AuthLabeledField(
+                    label: 'Email address',
+                    child: TextFormField(
+                      key: const Key('forgot_password_email_input'),
+                      controller: _emailController,
+                      enabled: !isBusy,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const [AutofillHints.email],
+                      autocorrect: false,
+                      onFieldSubmitted: (_) => isBusy ? null : _submitRequest(),
+                      decoration: InputDecoration(
+                        hintText: 'name@example.com',
+                        filled: true,
+                        fillColor: surface,
+                      ),
+                      validator: AuthValidation.validateEmail,
                     ),
-                    validator: AuthValidation.validateEmail,
-                  )),
+                  ),
                   if (error != null) ...[
                     const SizedBox(height: 14),
                     AuthBannerMessage(

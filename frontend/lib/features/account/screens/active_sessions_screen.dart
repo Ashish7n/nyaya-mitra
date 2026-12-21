@@ -183,7 +183,9 @@ class _ActiveSessionsScreenState extends State<ActiveSessionsScreen> {
                 ),
               Expanded(
                 child: isBusy && sessions.isEmpty
-                    ? const SingleChildScrollView(child: EditorialSkeletonList())
+                    ? const SingleChildScrollView(
+                        child: EditorialSkeletonList(),
+                      )
                     : sessions.isEmpty
                     ? const EmptyState(
                         icon: Icons.devices_outlined,

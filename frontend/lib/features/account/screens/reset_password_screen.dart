@@ -117,73 +117,80 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AuthLabeledField(label: 'New password', child: TextFormField(
-                        key: const Key('reset_new_password_input'),
-                        controller: _passwordController,
-                        enabled: !isBusy,
-                        obscureText: _obscurePassword,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.newPassword],
-                        decoration: InputDecoration(
-                          hintText: 'At least 12 characters',
-                          helperMaxLines: 2,
-                          filled: true,
-                          fillColor: surface,
-                          suffixIcon: IconButton(
-                            key: const Key(
-                              'reset_new_password_visibility_toggle',
+                      AuthLabeledField(
+                        label: 'New password',
+                        child: TextFormField(
+                          key: const Key('reset_new_password_input'),
+                          controller: _passwordController,
+                          enabled: !isBusy,
+                          obscureText: _obscurePassword,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.newPassword],
+                          decoration: InputDecoration(
+                            hintText: 'At least 12 characters',
+                            helperMaxLines: 2,
+                            filled: true,
+                            fillColor: surface,
+                            suffixIcon: IconButton(
+                              key: const Key(
+                                'reset_new_password_visibility_toggle',
+                              ),
+                              tooltip: _obscurePassword
+                                  ? 'Show new password'
+                                  : 'Hide new password',
+                              icon: PasswordVisibilityIcon(
+                                obscured: _obscurePassword,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _obscurePassword = !_obscurePassword;
+                                });
+                              },
                             ),
-                            tooltip: _obscurePassword
-                                ? 'Show new password'
-                                : 'Hide new password',
-                            icon: PasswordVisibilityIcon(
-                              obscured: _obscurePassword,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _obscurePassword = !_obscurePassword;
-                              });
-                            },
                           ),
+                          validator: AuthValidation.validateNewPassword,
                         ),
-                        validator: AuthValidation.validateNewPassword,
-                      )),
+                      ),
                       const SizedBox(height: 14),
-                      AuthLabeledField(label: 'Confirm new password', child: TextFormField(
-                        key: const Key('reset_confirm_password_input'),
-                        controller: _confirmController,
-                        enabled: !isBusy,
-                        obscureText: _obscureConfirm,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.newPassword],
-                        onFieldSubmitted: (_) => isBusy ? null : _submitReset(),
-                        decoration: InputDecoration(
-                          hintText: 'Re-enter password',
-                          filled: true,
-                          fillColor: surface,
-                          suffixIcon: IconButton(
-                            key: const Key(
-                              'reset_confirm_password_visibility_toggle',
+                      AuthLabeledField(
+                        label: 'Confirm new password',
+                        child: TextFormField(
+                          key: const Key('reset_confirm_password_input'),
+                          controller: _confirmController,
+                          enabled: !isBusy,
+                          obscureText: _obscureConfirm,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.newPassword],
+                          onFieldSubmitted: (_) =>
+                              isBusy ? null : _submitReset(),
+                          decoration: InputDecoration(
+                            hintText: 'Re-enter password',
+                            filled: true,
+                            fillColor: surface,
+                            suffixIcon: IconButton(
+                              key: const Key(
+                                'reset_confirm_password_visibility_toggle',
+                              ),
+                              tooltip: _obscureConfirm
+                                  ? 'Show confirm password'
+                                  : 'Hide confirm password',
+                              icon: PasswordVisibilityIcon(
+                                obscured: _obscureConfirm,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _obscureConfirm = !_obscureConfirm;
+                                });
+                              },
                             ),
-                            tooltip: _obscureConfirm
-                                ? 'Show confirm password'
-                                : 'Hide confirm password',
-                            icon: PasswordVisibilityIcon(
-                              obscured: _obscureConfirm,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _obscureConfirm = !_obscureConfirm;
-                              });
-                            },
                           ),
+                          validator: (value) =>
+                              AuthValidation.validateConfirmPassword(
+                                value,
+                                _passwordController.text,
+                              ),
                         ),
-                        validator: (value) =>
-                            AuthValidation.validateConfirmPassword(
-                              value,
-                              _passwordController.text,
-                            ),
-                      )),
+                      ),
                       if (error != null) ...[
                         const SizedBox(height: 14),
                         AuthBannerMessage(

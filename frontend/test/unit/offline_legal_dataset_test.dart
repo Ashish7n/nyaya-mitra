@@ -219,10 +219,7 @@ void main() {
           AppConfig.tryFromEnvironment()?.baseUrl,
           AppConfig.defaultApiBaseUrl,
         );
-        expect(
-          AppConfig.production().baseUrl,
-          AppConfig.productionApiBaseUrl,
-        );
+        expect(AppConfig.production().baseUrl, AppConfig.productionApiBaseUrl);
         expect(
           () => AppConfig.production(
             overrideBaseUrl: 'http://insecure.example.com',

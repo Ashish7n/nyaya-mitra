@@ -72,7 +72,8 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
       });
     }
 
-    _repository = widget.sectionRepository ?? ref.read(sectionRepositoryProvider);
+    _repository =
+        widget.sectionRepository ?? ref.read(sectionRepositoryProvider);
   }
 
   Future<void> _removeBookmark(BookmarkedSection bookmark) async {
@@ -672,8 +673,6 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     BuildContext context,
     ThemeData theme,
     bool isDark,
-  ) => BookmarksEmptyState(
-    isDark: isDark,
-    onExplorePressed: _navigateToExplore,
-  );
+  ) =>
+      BookmarksEmptyState(isDark: isDark, onExplorePressed: _navigateToExplore);
 }

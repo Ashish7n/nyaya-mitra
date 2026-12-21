@@ -1,5 +1,13 @@
 import '../../../core/security/token_storage.dart';
 
+/// Capitalises the first letter of every word ("ashish kumar" -> "Ashish Kumar").
+String titleCaseName(String input) => input
+    .trim()
+    .split(RegExp(r'\s+'))
+    .where((w) => w.isNotEmpty)
+    .map((w) => w[0].toUpperCase() + w.substring(1))
+    .join(' ');
+
 /// Public Nyaya Mitra account profile returned by `/api/v1/users/me` and `/api/v1/auth/*`.
 class AccountProfile {
   final String publicUserId;

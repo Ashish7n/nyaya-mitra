@@ -158,7 +158,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context,
       sectionNumber: sectionNumber,
       act: act,
-      repository: widget.sectionRepository ?? ref.read(sectionRepositoryProvider),
+      repository:
+          widget.sectionRepository ?? ref.read(sectionRepositoryProvider),
       bookmarkController: _bookmarkController,
       historyController: _historyController,
       languageController: widget.languageController,
@@ -194,79 +195,75 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     enabled: !HomeEntrance.played,
                     child: const HomeHero(),
                   ),
-                        const SizedBox(height: 28),
+                  const SizedBox(height: 28),
 
-                        Reveal(
-                          order: 2,
-                          enabled: !HomeEntrance.played,
-                          child: Text(
-                            'Explore Indian Laws',
-                            style:
-                                AppTypography.legislationHeadline(
-                                  context,
-                                  color: isDark
-                                      ? AppColors.darkTextPrimary
-                                      : AppColors.legalNavy,
-                                ).copyWith(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-
-                        for (final (i, law) in [
-                          LawMetadata.bns,
-                          LawMetadata.bnss,
-                          LawMetadata.bsa,
-                        ].indexed) ...[
-                          Reveal(
-                            order: 3 + i,
-                            enabled: !HomeEntrance.played,
-                            child: HomeLawCard(
-                              law: law,
-                              shade: i,
-                              onTap: () => _openLaw(law.actCode),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-
-                        const SizedBox(height: 12),
-
-                        Reveal(
-                          order: 6,
-                          enabled: !HomeEntrance.played,
-                          child: _buildRecentSection(theme, isDark),
-                        ),
-
-                        const SizedBox(height: 24),
-
-                        Reveal(
-                          order: 7,
-                          enabled: !HomeEntrance.played,
-                          child: _buildSavedSection(theme, isDark),
-                        ),
-                    ],
+                  Reveal(
+                    order: 2,
+                    enabled: !HomeEntrance.played,
+                    child: Text(
+                      'Explore Indian Laws',
+                      style: AppTypography.legislationHeadline(
+                        context,
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.legalNavy,
+                      ).copyWith(fontSize: 22, fontWeight: FontWeight.w900),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          );
-        }
+                  const SizedBox(height: 12),
 
-        return Scaffold(
-          body: SafeArea(
-            bottom: false,
-            child: listenables.isNotEmpty
-                ? ListenableBuilder(
-                    listenable: Listenable.merge(listenables),
-                    builder: (context, _) => buildContent(),
-                  )
-                : buildContent(),
-          ),
-        );
-      }
+                  for (final (i, law) in [
+                    LawMetadata.bns,
+                    LawMetadata.bnss,
+                    LawMetadata.bsa,
+                  ].indexed) ...[
+                    Reveal(
+                      order: 3 + i,
+                      enabled: !HomeEntrance.played,
+                      child: HomeLawCard(
+                        law: law,
+                        shade: i,
+                        onTap: () => _openLaw(law.actCode),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
+                  const SizedBox(height: 12),
+
+                  Reveal(
+                    order: 6,
+                    enabled: !HomeEntrance.played,
+                    child: _buildRecentSection(theme, isDark),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  Reveal(
+                    order: 7,
+                    enabled: !HomeEntrance.played,
+                    child: _buildSavedSection(theme, isDark),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: listenables.isNotEmpty
+            ? ListenableBuilder(
+                listenable: Listenable.merge(listenables),
+                builder: (context, _) => buildContent(),
+              )
+            : buildContent(),
+      ),
+    );
+  }
 
   Widget _sectionHeading(
     String text,
@@ -459,10 +456,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildSavedSection(ThemeData theme, bool isDark) {
-    final saved = (_bookmarkController?.bookmarks ??
-            ref.watch(bookmarkProvider).bookmarks)
-        .toList()
-      ..sort((a, b) => b.bookmarkedAt.compareTo(a.bookmarkedAt));
+    final saved =
+        (_bookmarkController?.bookmarks ??
+                ref.watch(bookmarkProvider).bookmarks)
+            .toList()
+          ..sort((a, b) => b.bookmarkedAt.compareTo(a.bookmarkedAt));
 
     final items = saved.take(5).toList();
 

@@ -97,43 +97,44 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('exitGuestMode and logout return StartupGate to WelcomeScreen', (
-      tester,
-    ) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        'nyaya_mitra_welcome_completed': true,
-      });
-      final controller = AccountController(
-        tokenStorage: TokenStorage(store: InMemorySecureKeyValueStore()),
-      );
-      await controller.initialize();
+    testWidgets(
+      'exitGuestMode and logout return StartupGate to WelcomeScreen',
+      (tester) async {
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          'nyaya_mitra_welcome_completed': true,
+        });
+        final controller = AccountController(
+          tokenStorage: TokenStorage(store: InMemorySecureKeyValueStore()),
+        );
+        await controller.initialize();
 
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: StartupGate(
-              accountController: controller,
-              child: const Scaffold(body: Text('Main App')),
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              home: StartupGate(
+                accountController: controller,
+                child: const Scaffold(body: Text('Main App')),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 500));
+        );
+        await tester.pump(const Duration(milliseconds: 500));
 
-      expect(find.text('Main App'), findsOneWidget);
+        expect(find.text('Main App'), findsOneWidget);
 
-      await controller.exitGuestMode();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byKey(const ValueKey('startup_welcome')), findsOneWidget);
+        await controller.exitGuestMode();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byKey(const ValueKey('startup_welcome')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('welcome_guest_button')));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Main App'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('welcome_guest_button')));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('Main App'), findsOneWidget);
 
-      await controller.logout();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byKey(const ValueKey('startup_welcome')), findsOneWidget);
-    });
+        await controller.logout();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byKey(const ValueKey('startup_welcome')), findsOneWidget);
+      },
+    );
 
     testWidgets('returning guest sees the launch intro, then the app', (
       tester,

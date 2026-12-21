@@ -373,7 +373,7 @@ class AccountController extends ChangeNotifier {
       _state = AccountAuthState.registered;
       _errorMessage = null;
       _statusNotice =
-          'Signed in as ${result.user.displayName} (${result.user.publicUserId}).';
+          'Signed in as ${titleCaseName(result.user.displayName)} (${result.user.publicUserId}).';
       notifyListeners();
       return true;
     } on ForbiddenException catch (e) {
@@ -769,7 +769,7 @@ class AccountController extends ChangeNotifier {
       _errorMessage = null;
       _statusNotice = result.isNewAccount
           ? 'Welcome to Nyaya Mitra (${result.user.publicUserId}).'
-          : 'Signed in as ${result.user.displayName} (${result.user.publicUserId}).';
+          : 'Signed in as ${titleCaseName(result.user.displayName)} (${result.user.publicUserId}).';
       notifyListeners();
       return true;
     } on GoogleSignInCancelledException {

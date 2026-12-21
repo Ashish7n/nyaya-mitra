@@ -167,7 +167,8 @@ class _ResetOtpScreenState extends State<ResetOtpScreen> {
         final notice = widget.accountController.statusNotice;
         final fixedEmail = widget.initialEmail?.trim().toLowerCase() ?? '';
 
-        final shownError = combinedError ?? (isOtpExpired ? 'Code expired.' : null);
+        final shownError =
+            combinedError ?? (isOtpExpired ? 'Code expired.' : null);
         final canResend = !isBusy && cooldown <= 0;
         return AuthScreenShell(
           appBarTitle: 'Verify Reset Code',
@@ -200,10 +201,7 @@ class _ResetOtpScreenState extends State<ResetOtpScreen> {
               const SizedBox(height: 16),
             ],
             if (fixedEmail.isNotEmpty) ...[
-              Text(
-                'Code sent to',
-                style: TextStyle(fontSize: 13, color: sub),
-              ),
+              Text('Code sent to', style: TextStyle(fontSize: 13, color: sub)),
               const SizedBox(height: 2),
               Text(
                 fixedEmail,
@@ -278,7 +276,9 @@ class _ResetOtpScreenState extends State<ResetOtpScreen> {
               key: const Key('reset_otp_resend_button'),
               onPressed: canResend ? _resendCode : null,
               child: Text(
-                cooldown > 0 ? 'Send a new code (${cooldown}s)' : 'Send a new code',
+                cooldown > 0
+                    ? 'Send a new code (${cooldown}s)'
+                    : 'Send a new code',
               ),
             ),
             TextButton(

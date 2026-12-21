@@ -145,7 +145,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       const SizedBox(height: 10),
                       if (profile != null)
                         Text(
-                          'Account: ${profile.displayName} (${profile.publicUserId})',
+                          'Account: ${titleCaseName(profile.displayName)} (${profile.publicUserId})',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,

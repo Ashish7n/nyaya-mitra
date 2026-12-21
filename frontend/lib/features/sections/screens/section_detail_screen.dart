@@ -214,7 +214,7 @@ class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
     }
     if (oldWidget.act != widget.act) {
       final SectionRepository baseRepo =
-        widget.repository ?? ref.read(sectionRepositoryProvider);
+          widget.repository ?? ref.read(sectionRepositoryProvider);
       _repository = (widget.act != null && widget.act!.isNotEmpty)
           ? baseRepo.withAct(widget.act!)
           : baseRepo;
@@ -425,8 +425,8 @@ class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
       AppSnack.show(
         context,
         isNowSaved
-                      ? '$actPrefix Section ${detail.sectionNumber} saved to bookmarks'
-                      : '$actPrefix Section ${detail.sectionNumber} removed from bookmarks',
+            ? '$actPrefix Section ${detail.sectionNumber} saved to bookmarks'
+            : '$actPrefix Section ${detail.sectionNumber} removed from bookmarks',
         kind: SnackKind.success,
       );
     } catch (e) {
@@ -824,11 +824,8 @@ class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
     onLanguageChanged: _onLanguageChanged,
   );
 
-  Widget _buildIpcPanel(bool isDark, BnsSectionDetail detail) => RelatedIpcPanel(
-    act: widget.act ?? 'bns',
-    detail: detail,
-    isDark: isDark,
-  );
+  Widget _buildIpcPanel(bool isDark, BnsSectionDetail detail) =>
+      RelatedIpcPanel(act: widget.act ?? 'bns', detail: detail, isDark: isDark);
 
   Widget _buildReadingSurface(ThemeData theme, bool isDark) {
     return Container(

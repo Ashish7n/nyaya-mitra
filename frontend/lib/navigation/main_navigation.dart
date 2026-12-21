@@ -167,7 +167,9 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
           index: currentIndex,
           children: [
             for (var i = 0; i < screens.length; i++)
-              TabActive(active: i == currentIndex, child: screens[i]),
+              RepaintBoundary(
+                child: TabActive(active: i == currentIndex, child: screens[i]),
+              ),
           ],
         ),
       ),

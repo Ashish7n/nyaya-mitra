@@ -110,16 +110,82 @@ class PluginGoogleAuthService implements GoogleAuthService {
     );
   }
 
+  static bool _looksLikeConfigurationOrProviderFailure(String? rawDescription) {
+    final lower = (rawDescription ?? '').trim().toLowerCase();
+    if (lower.isEmpty) return false;
+    const markers = <String>[
+      '28444',
+      'developer console',
+      'developer_error',
+      'reauth',
+      '[10]',
+      '[16]',
+      '[17]',
+      'provider',
+      'credential manager',
+      'play services',
+      'not set up',
+      'not configured',
+      'network',
+      'timeout',
+      'cannot find',
+      'no credential',
+    ];
+    return markers.any(lower.contains);
+  }
+
+  static bool _isUserDismissedCancellation(GoogleSignInException error) {
+    if (error.code != GoogleSignInExceptionCode.canceled &&
+        error.code != GoogleSignInExceptionCode.interrupted) {
+      return false;
+    }
+    return !_looksLikeConfigurationOrProviderFailure(error.description);
+  }
+
   static bool _isCancellationError(Object error) {
     return error is GoogleSignInCancelledException ||
-        (error is GoogleSignInException &&
-            (error.code == GoogleSignInExceptionCode.canceled ||
-                error.code == GoogleSignInExceptionCode.interrupted));
+        (error is GoogleSignInException && _isUserDismissedCancellation(error));
+  }
+
+  @visibleForTesting
+  static Object mapAuthenticateException(
+    Object error, {
+    bool isWeb = kIsWeb,
+    int elapsedMs = 1000,
+  }) {
+    if (error is GoogleSignInCancelledException) return error;
+    if (error is GoogleSignInAuthException) return error;
+    if (error is GoogleSignInException) {
+      final desc = error.description?.trim() ?? '';
+      final lower = desc.toLowerCase();
+      if (error.code == GoogleSignInExceptionCode.canceled ||
+          error.code == GoogleSignInExceptionCode.interrupted) {
+        if (!isWeb && _looksLikeConfigurationOrProviderFailure(desc)) {
+          return GoogleSignInAuthException(
+            'Google Sign-In could not verify this app ($desc). Check Google OAuth SHA-1 configuration or use Login with Email.',
+          );
+        }
+        if (!isWeb && elapsedMs < 600) {
+          final hint = desc.isNotEmpty ? ' ($desc)' : '';
+          return GoogleSignInAuthException(
+            'Google Sign-In could not open$hint. Ensure a Google account is signed in on this device and the app SHA-1 is registered, or use Login with Email.',
+          );
+        }
+        return const GoogleSignInCancelledException();
+      }
+      if (lower.startsWith('no credential available')) {
+        return const GoogleSignInAuthException(
+          'Google Sign-In found no matching credential on this device. Add a Google account or verify the release SHA-1 in Google Cloud Console, or use Login with Email.',
+        );
+      }
+    }
+    return _toAuthException(error);
   }
 
   static GoogleSignInAuthException _toAuthException(Object error) {
     if (error is GoogleSignInAuthException) return error;
     if (error is GoogleSignInException) {
+      final desc = error.description?.trim() ?? '';
       switch (error.code) {
         case GoogleSignInExceptionCode.canceled:
         case GoogleSignInExceptionCode.interrupted:
@@ -127,7 +193,7 @@ class PluginGoogleAuthService implements GoogleAuthService {
         case GoogleSignInExceptionCode.clientConfigurationError:
         case GoogleSignInExceptionCode.providerConfigurationError:
           return GoogleSignInAuthException(
-            'Google Sign-In configuration error${kDebugMode && error.description != null ? ': ${error.description}' : '.'}',
+            'Google Sign-In configuration error${desc.isNotEmpty ? ': $desc' : '.'}',
           );
         case GoogleSignInExceptionCode.uiUnavailable:
           return const GoogleSignInAuthException(
@@ -135,10 +201,13 @@ class PluginGoogleAuthService implements GoogleAuthService {
           );
         case GoogleSignInExceptionCode.userMismatch:
         case GoogleSignInExceptionCode.unknownError:
+          if (desc.toLowerCase().startsWith('no credential available')) {
+            return const GoogleSignInAuthException(
+              'Google Sign-In found no matching credential on this device. Add a Google account or verify the release SHA-1 in Google Cloud Console, or use Login with Email.',
+            );
+          }
           return GoogleSignInAuthException(
-            error.description?.trim().isNotEmpty == true
-                ? error.description!.trim()
-                : 'Google Sign-In failed. Please try again.',
+            desc.isNotEmpty ? desc : 'Google Sign-In failed. Please try again.',
           );
       }
     }
@@ -175,19 +244,12 @@ class PluginGoogleAuthService implements GoogleAuthService {
       final GoogleSignInAccount account;
       try {
         account = await GoogleSignIn.instance.authenticate();
-      } on GoogleSignInException catch (e) {
-        // A "cancel" within a fraction of a second means no sheet was shown
-        // (no Google account on the device, or a setup problem), not a user
-        // choice. Say so instead of failing silently.
-        if (!kIsWeb &&
-            e.code == GoogleSignInExceptionCode.canceled &&
-            started.elapsedMilliseconds < 600) {
-          throw const GoogleSignInAuthException(
-            'Google sign-in could not open. Add a Google account to this '
-            'device and try again, or use Login with Email.',
-          );
-        }
-        rethrow;
+      } catch (error) {
+        throw mapAuthenticateException(
+          error,
+          isWeb: kIsWeb,
+          elapsedMs: started.elapsedMilliseconds,
+        );
       }
       final idToken = account.authentication.idToken?.trim() ?? '';
       if (idToken.isEmpty) {

@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../controllers/account_controller.dart';
 import '../services/auth_validation.dart';
 import '../widgets/auth_form_widgets.dart';
+import '../widgets/profile_registered_view.dart' show titleCaseName;
 import 'email_verification_screen.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
@@ -62,7 +63,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
       if (p != null) {
         AppSnack.show(
           context,
-          'Signed in as ${p.displayName} (${p.publicUserId})',
+          'Signed in as ${titleCaseName(p.displayName)} (${p.publicUserId})',
           kind: SnackKind.success,
         );
       }
@@ -109,7 +110,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
     if (p != null) {
       AppSnack.show(
         context,
-        'Signed in as ${p.displayName} (${p.publicUserId})',
+        'Signed in as ${titleCaseName(p.displayName)} (${p.publicUserId})',
         kind: SnackKind.success,
       );
     }
@@ -140,49 +141,55 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AuthLabeledField(label: 'Email address', child: TextFormField(
-                    key: const Key('login_email_input'),
-                    controller: _emailController,
-                    enabled: !isBusy,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autocorrect: false,
-                    decoration: InputDecoration(
-                      hintText: 'name@example.com',
-                      filled: true,
-                      fillColor: surface,
-                    ),
-                    validator: AuthValidation.validateEmail,
-                  )),
-                  const SizedBox(height: 14),
-                  AuthLabeledField(label: 'Password', child: TextFormField(
-                    key: const Key('login_password_input'),
-                    controller: _passwordController,
-                    enabled: !isBusy,
-                    obscureText: _obscurePassword,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => isBusy ? null : _submitLogin(),
-                    decoration: InputDecoration(
-                      hintText: 'Enter your password',
-                      filled: true,
-                      fillColor: surface,
-                      suffixIcon: IconButton(
-                        key: const Key('login_password_visibility_toggle'),
-                        tooltip: _obscurePassword
-                            ? 'Show password'
-                            : 'Hide password',
-                        icon: PasswordVisibilityIcon(
-                          obscured: _obscurePassword,
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
-                        },
+                  AuthLabeledField(
+                    label: 'Email address',
+                    child: TextFormField(
+                      key: const Key('login_email_input'),
+                      controller: _emailController,
+                      enabled: !isBusy,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autocorrect: false,
+                      decoration: InputDecoration(
+                        hintText: 'name@example.com',
+                        filled: true,
+                        fillColor: surface,
                       ),
+                      validator: AuthValidation.validateEmail,
                     ),
-                    validator: AuthValidation.validateLoginPassword,
-                  )),
+                  ),
+                  const SizedBox(height: 14),
+                  AuthLabeledField(
+                    label: 'Password',
+                    child: TextFormField(
+                      key: const Key('login_password_input'),
+                      controller: _passwordController,
+                      enabled: !isBusy,
+                      obscureText: _obscurePassword,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => isBusy ? null : _submitLogin(),
+                      decoration: InputDecoration(
+                        hintText: 'Enter your password',
+                        filled: true,
+                        fillColor: surface,
+                        suffixIcon: IconButton(
+                          key: const Key('login_password_visibility_toggle'),
+                          tooltip: _obscurePassword
+                              ? 'Show password'
+                              : 'Hide password',
+                          icon: PasswordVisibilityIcon(
+                            obscured: _obscurePassword,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
+                        ),
+                      ),
+                      validator: AuthValidation.validateLoginPassword,
+                    ),
+                  ),
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(

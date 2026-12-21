@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../controllers/account_controller.dart';
 import '../services/auth_validation.dart';
 import '../widgets/auth_form_widgets.dart';
+import '../widgets/profile_registered_view.dart' show titleCaseName;
 import 'email_login_screen.dart';
 import 'forgot_password_screen.dart';
 import 'email_verification_screen.dart';
@@ -103,7 +104,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (p != null) {
       AppSnack.show(
         context,
-        'Signed in as ${p.displayName} (${p.publicUserId})',
+        'Signed in as ${titleCaseName(p.displayName)} (${p.publicUserId})',
         kind: SnackKind.success,
       );
     }
@@ -135,97 +136,111 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AuthLabeledField(label: 'Display name', child: TextFormField(
-                    key: const Key('register_display_name_input'),
-                    controller: _nameController,
-                    enabled: !isBusy,
-                    textInputAction: TextInputAction.next,
-                    maxLength: AuthValidation.maxDisplayNameLength,
-                    decoration: InputDecoration(
-                      hintText: 'Your name',
-                      filled: true,
-                      fillColor: surface,
+                  AuthLabeledField(
+                    label: 'Display name',
+                    child: TextFormField(
+                      key: const Key('register_display_name_input'),
+                      controller: _nameController,
+                      enabled: !isBusy,
+                      textInputAction: TextInputAction.next,
+                      maxLength: AuthValidation.maxDisplayNameLength,
+                      decoration: InputDecoration(
+                        hintText: 'Your name',
+                        filled: true,
+                        fillColor: surface,
+                      ),
+                      validator: AuthValidation.validateDisplayName,
                     ),
-                    validator: AuthValidation.validateDisplayName,
-                  )),
+                  ),
                   const SizedBox(height: 12),
-                  AuthLabeledField(label: 'Email address', child: TextFormField(
-                    key: const Key('register_email_input'),
-                    controller: _emailController,
-                    enabled: !isBusy,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autocorrect: false,
-                    decoration: InputDecoration(
-                      hintText: 'name@example.com',
-                      filled: true,
-                      fillColor: surface,
-                    ),
-                    validator: AuthValidation.validateEmail,
-                  )),
-                  const SizedBox(height: 14),
-                  AuthLabeledField(label: 'Password', child: TextFormField(
-                    key: const Key('register_password_input'),
-                    controller: _passwordController,
-                    enabled: !isBusy,
-                    obscureText: _obscurePassword,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      hintText: 'At least 12 characters',
-                      helperMaxLines: 2,
-                      filled: true,
-                      fillColor: surface,
-                      suffixIcon: IconButton(
-                        key: const Key('register_password_visibility_toggle'),
-                        tooltip: _obscurePassword
-                            ? 'Show password'
-                            : 'Hide password',
-                        icon: PasswordVisibilityIcon(
-                          obscured: _obscurePassword,
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
-                        },
+                  AuthLabeledField(
+                    label: 'Email address',
+                    child: TextFormField(
+                      key: const Key('register_email_input'),
+                      controller: _emailController,
+                      enabled: !isBusy,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autocorrect: false,
+                      decoration: InputDecoration(
+                        hintText: 'name@example.com',
+                        filled: true,
+                        fillColor: surface,
                       ),
+                      validator: AuthValidation.validateEmail,
                     ),
-                    validator: AuthValidation.validateNewPassword,
-                  )),
+                  ),
                   const SizedBox(height: 14),
-                  AuthLabeledField(label: 'Confirm password', child: TextFormField(
-                    key: const Key('register_confirm_password_input'),
-                    controller: _confirmController,
-                    enabled: !isBusy,
-                    obscureText: _obscureConfirm,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) =>
-                        isBusy ? null : _submitRegistration(),
-                    decoration: InputDecoration(
-                      hintText: 'Re-enter password',
-                      filled: true,
-                      fillColor: surface,
-                      suffixIcon: IconButton(
-                        key: const Key(
-                          'register_confirm_password_visibility_toggle',
+                  AuthLabeledField(
+                    label: 'Password',
+                    child: TextFormField(
+                      key: const Key('register_password_input'),
+                      controller: _passwordController,
+                      enabled: !isBusy,
+                      obscureText: _obscurePassword,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        hintText: 'At least 12 characters',
+                        helperMaxLines: 2,
+                        filled: true,
+                        fillColor: surface,
+                        suffixIcon: IconButton(
+                          key: const Key('register_password_visibility_toggle'),
+                          tooltip: _obscurePassword
+                              ? 'Show password'
+                              : 'Hide password',
+                          icon: PasswordVisibilityIcon(
+                            obscured: _obscurePassword,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
                         ),
-                        tooltip: _obscureConfirm
-                            ? 'Show confirm password'
-                            : 'Hide confirm password',
-                        icon: PasswordVisibilityIcon(obscured: _obscureConfirm),
-                        onPressed: () {
-                          setState(() {
-                            _obscureConfirm = !_obscureConfirm;
-                          });
-                        },
                       ),
+                      validator: AuthValidation.validateNewPassword,
                     ),
-                    validator: (value) =>
-                        AuthValidation.validateConfirmPassword(
-                          value,
-                          _passwordController.text,
+                  ),
+                  const SizedBox(height: 14),
+                  AuthLabeledField(
+                    label: 'Confirm password',
+                    child: TextFormField(
+                      key: const Key('register_confirm_password_input'),
+                      controller: _confirmController,
+                      enabled: !isBusy,
+                      obscureText: _obscureConfirm,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) =>
+                          isBusy ? null : _submitRegistration(),
+                      decoration: InputDecoration(
+                        hintText: 'Re-enter password',
+                        filled: true,
+                        fillColor: surface,
+                        suffixIcon: IconButton(
+                          key: const Key(
+                            'register_confirm_password_visibility_toggle',
+                          ),
+                          tooltip: _obscureConfirm
+                              ? 'Show confirm password'
+                              : 'Hide confirm password',
+                          icon: PasswordVisibilityIcon(
+                            obscured: _obscureConfirm,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureConfirm = !_obscureConfirm;
+                            });
+                          },
                         ),
-                  )),
+                      ),
+                      validator: (value) =>
+                          AuthValidation.validateConfirmPassword(
+                            value,
+                            _passwordController.text,
+                          ),
+                    ),
+                  ),
                   if (error != null) ...[
                     const SizedBox(height: 14),
                     AuthBannerMessage(

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_motion.dart';
 
-/// Subtle fade when the active tab changes. Wraps (does not replace) the
-/// IndexedStack, so every tab keeps its state.
+/// Smooth slide-up + fade when the active tab changes without running a
+/// full-screen `saveLayer` opacity pass on the IndexedStack subtree.
 class TabFade extends StatefulWidget {
   const TabFade({super.key, required this.index, required this.child});
   final int index;
@@ -15,17 +15,18 @@ class TabFade extends StatefulWidget {
 class _TabFadeState extends State<TabFade> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: AppMotion.tab,
+    duration: const Duration(milliseconds: 240),
     value: 1,
   );
-  late final Animation<double> _opacity = _c.drive(
-    Tween(begin: 0.35, end: 1.0).chain(CurveTween(curve: AppMotion.enter)),
+  late final Animation<double> _curved = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeOutCubic,
   );
-  late final Animation<Offset> _slide = _c.drive(
-    Tween(
-      begin: const Offset(0, 0.015),
-      end: Offset.zero,
-    ).chain(CurveTween(curve: AppMotion.enter)),
+  late final Animation<Offset> _slide = _curved.drive(
+    Tween(begin: const Offset(0, 0.014), end: Offset.zero),
+  );
+  late final Animation<double> _scrim = _curved.drive(
+    Tween(begin: 0.45, end: 0.0),
   );
 
   @override
@@ -43,8 +44,22 @@ class _TabFadeState extends State<TabFade> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => FadeTransition(
-    opacity: _opacity,
-    child: SlideTransition(position: _slide, child: widget.child),
-  );
+  Widget build(BuildContext context) {
+    final bg = Theme.of(context).scaffoldBackgroundColor;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        SlideTransition(
+          position: _slide,
+          child: RepaintBoundary(child: widget.child),
+        ),
+        IgnorePointer(
+          child: FadeTransition(
+            opacity: _scrim,
+            child: ColoredBox(color: bg),
+          ),
+        ),
+      ],
+    );
+  }
 }

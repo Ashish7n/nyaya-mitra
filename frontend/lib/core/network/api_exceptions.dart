@@ -22,8 +22,7 @@ class NetworkException extends ApiException {
 /// Thrown when an HTTP request exceeds the configured timeout threshold.
 class ApiTimeoutException extends ApiException {
   const ApiTimeoutException([
-    super.message =
-        'The request timed out. Please try again.',
+    super.message = 'The request timed out. Please try again.',
   ]);
 }
 

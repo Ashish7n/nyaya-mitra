@@ -200,24 +200,21 @@ void main() {
       },
     );
 
-    test(
-      'returns false on real Android phone even at narrow viewport width',
-      () {
-        expect(
-          shouldUseCompactWebGoogleFallback(
-            devicePixelRatio: 2.625,
-            pointerCoarse: true,
-            anyPointerFine: false,
-            viewportWidth: 412,
-            userAgent:
-                'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
-            vendor: 'Google Inc.',
-            hasUserAgentData: true,
-            userAgentDataMobile: true,
-          ),
-          isFalse,
-        );
-      },
-    );
+    test('returns false on real Android phone even at narrow viewport width', () {
+      expect(
+        shouldUseCompactWebGoogleFallback(
+          devicePixelRatio: 2.625,
+          pointerCoarse: true,
+          anyPointerFine: false,
+          viewportWidth: 412,
+          userAgent:
+              'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+          vendor: 'Google Inc.',
+          hasUserAgentData: true,
+          userAgentDataMobile: true,
+        ),
+        isFalse,
+      );
+    });
   });
 }

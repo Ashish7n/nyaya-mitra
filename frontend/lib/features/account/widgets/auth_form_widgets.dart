@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/widgets/app_snack.dart';
 import '../controllers/account_controller.dart';
 import 'auth_theme.dart';
 import 'google_web_sign_in_button.dart';
@@ -115,7 +116,7 @@ class AuthHeader extends StatelessWidget {
                 '\u2190',
                 style: TextStyle(
                   fontFamily: 'Inter',
-                  fontSize: 24,
+                  fontSize: 26,
                   fontWeight: FontWeight.w700,
                   color: ink,
                 ),
@@ -144,11 +145,7 @@ class AuthHeader extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         'Nyaya Mitra',
-                        style: AppTypography.brandTitle(context, color: ink)
-                            .copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: AppTypography.brandTitle(context, color: ink),
                       ),
                     ],
                   ),
@@ -159,7 +156,7 @@ class AuthHeader extends StatelessWidget {
                   style: AppTypography.legislationHeadline(
                     context,
                     color: ink,
-                  ).copyWith(fontSize: 32, fontWeight: FontWeight.w700),
+                  ).copyWith(fontSize: 28, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -484,7 +481,16 @@ class AuthGoogleOptionSection extends StatelessWidget {
                 ? null
                 : () async {
                     final ok = await accountController.signInWithGoogle();
-                    if (ok) onSignedIn();
+                    if (!context.mounted) return;
+                    if (ok) {
+                      onSignedIn();
+                    } else if (accountController.errorMessage != null) {
+                      AppSnack.show(
+                        context,
+                        accountController.errorMessage!,
+                        kind: SnackKind.error,
+                      );
+                    }
                   },
             icon: const Icon(Icons.login_rounded, size: 18),
             label: const Text('Continue with Google'),

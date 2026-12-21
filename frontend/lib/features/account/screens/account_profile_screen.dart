@@ -8,6 +8,7 @@ import '../controllers/account_controller.dart';
 import '../widgets/auth_form_widgets.dart';
 import '../widgets/profile_guest_view.dart';
 import '../widgets/profile_registered_view.dart';
+
 /// Displays and updates the signed-in user's Nyaya Mitra profile (`NM` ID,
 /// editable display name, preferred language, and read-only email).
 class AccountProfileScreen extends ConsumerStatefulWidget {
@@ -97,7 +98,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
       });
       AppSnack.show(
         context,
-        'Switched to ${profile.displayName} (${profile.publicUserId}). Local bookmarks & history preserved.',
+        'Switched to ${titleCaseName(profile.displayName)} (${profile.publicUserId}). Local bookmarks & history preserved.',
         kind: SnackKind.success,
       );
     }
@@ -137,9 +138,9 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                       });
                     }
                     return ProfileGuestView(
-                    accountController: widget.accountController,
-                    onGoogleSignIn: _googleSignIn,
-                  );
+                      accountController: widget.accountController,
+                      onGoogleSignIn: _googleSignIn,
+                    );
                   }
                   _hadProfile = true;
                   if (_seededUserId != profile.publicUserId) {
@@ -179,7 +180,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
       final p = widget.accountController.profile!;
       AppSnack.show(
         context,
-        'Signed in as ${p.displayName} (${p.publicUserId})',
+        'Signed in as ${titleCaseName(p.displayName)} (${p.publicUserId})',
         kind: SnackKind.success,
       );
     } else if (error != null) {
@@ -212,5 +213,4 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
     if (!mounted) return;
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
-
 }

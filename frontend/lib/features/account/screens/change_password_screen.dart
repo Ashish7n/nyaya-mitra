@@ -102,92 +102,107 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AuthLabeledField(label: 'Current password', child: TextFormField(
-                    key: const Key('change_current_password_input'),
-                    controller: _currentPasswordController,
-                    enabled: !isBusy,
-                    obscureText: _obscureCurrent,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      hintText: 'Current password',
-                      filled: true,
-                      fillColor: surface,
-                      suffixIcon: IconButton(
-                        key: const Key(
-                          'change_current_password_visibility_toggle',
+                  AuthLabeledField(
+                    label: 'Current password',
+                    child: TextFormField(
+                      key: const Key('change_current_password_input'),
+                      controller: _currentPasswordController,
+                      enabled: !isBusy,
+                      obscureText: _obscureCurrent,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        hintText: 'Current password',
+                        filled: true,
+                        fillColor: surface,
+                        suffixIcon: IconButton(
+                          key: const Key(
+                            'change_current_password_visibility_toggle',
+                          ),
+                          tooltip: _obscureCurrent
+                              ? 'Show current password'
+                              : 'Hide current password',
+                          icon: PasswordVisibilityIcon(
+                            obscured: _obscureCurrent,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureCurrent = !_obscureCurrent;
+                            });
+                          },
                         ),
-                        tooltip: _obscureCurrent
-                            ? 'Show current password'
-                            : 'Hide current password',
-                        icon: PasswordVisibilityIcon(obscured: _obscureCurrent),
-                        onPressed: () {
-                          setState(() {
-                            _obscureCurrent = !_obscureCurrent;
-                          });
-                        },
                       ),
+                      validator: AuthValidation.validateLoginPassword,
                     ),
-                    validator: AuthValidation.validateLoginPassword,
-                  )),
+                  ),
                   const SizedBox(height: 14),
-                  AuthLabeledField(label: 'New password', child: TextFormField(
-                    key: const Key('change_new_password_input'),
-                    controller: _newPasswordController,
-                    enabled: !isBusy,
-                    obscureText: _obscureNew,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      hintText: 'At least 12 characters',
-                      filled: true,
-                      fillColor: surface,
-                      suffixIcon: IconButton(
-                        key: const Key('change_new_password_visibility_toggle'),
-                        tooltip: _obscureNew
-                            ? 'Show new password'
-                            : 'Hide new password',
-                        icon: PasswordVisibilityIcon(obscured: _obscureNew),
-                        onPressed: () {
-                          setState(() {
-                            _obscureNew = !_obscureNew;
-                          });
-                        },
+                  AuthLabeledField(
+                    label: 'New password',
+                    child: TextFormField(
+                      key: const Key('change_new_password_input'),
+                      controller: _newPasswordController,
+                      enabled: !isBusy,
+                      obscureText: _obscureNew,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        hintText: 'At least 12 characters',
+                        filled: true,
+                        fillColor: surface,
+                        suffixIcon: IconButton(
+                          key: const Key(
+                            'change_new_password_visibility_toggle',
+                          ),
+                          tooltip: _obscureNew
+                              ? 'Show new password'
+                              : 'Hide new password',
+                          icon: PasswordVisibilityIcon(obscured: _obscureNew),
+                          onPressed: () {
+                            setState(() {
+                              _obscureNew = !_obscureNew;
+                            });
+                          },
+                        ),
                       ),
+                      validator: AuthValidation.validateNewPassword,
                     ),
-                    validator: AuthValidation.validateNewPassword,
-                  )),
+                  ),
                   const SizedBox(height: 14),
-                  AuthLabeledField(label: 'Confirm new password', child: TextFormField(
-                    key: const Key('change_confirm_password_input'),
-                    controller: _confirmController,
-                    enabled: !isBusy,
-                    obscureText: _obscureConfirm,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => isBusy ? null : _submitChange(),
-                    decoration: InputDecoration(
-                      hintText: 'Re-enter password',
-                      filled: true,
-                      fillColor: surface,
-                      suffixIcon: IconButton(
-                        key: const Key(
-                          'change_confirm_password_visibility_toggle',
+                  AuthLabeledField(
+                    label: 'Confirm new password',
+                    child: TextFormField(
+                      key: const Key('change_confirm_password_input'),
+                      controller: _confirmController,
+                      enabled: !isBusy,
+                      obscureText: _obscureConfirm,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => isBusy ? null : _submitChange(),
+                      decoration: InputDecoration(
+                        hintText: 'Re-enter password',
+                        filled: true,
+                        fillColor: surface,
+                        suffixIcon: IconButton(
+                          key: const Key(
+                            'change_confirm_password_visibility_toggle',
+                          ),
+                          tooltip: _obscureConfirm
+                              ? 'Show confirm password'
+                              : 'Hide confirm password',
+                          icon: PasswordVisibilityIcon(
+                            obscured: _obscureConfirm,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureConfirm = !_obscureConfirm;
+                            });
+                          },
                         ),
-                        tooltip: _obscureConfirm
-                            ? 'Show confirm password'
-                            : 'Hide confirm password',
-                        icon: PasswordVisibilityIcon(obscured: _obscureConfirm),
-                        onPressed: () {
-                          setState(() {
-                            _obscureConfirm = !_obscureConfirm;
-                          });
-                        },
                       ),
+                      validator: (value) =>
+                          AuthValidation.validateConfirmPassword(
+                            value,
+                            _newPasswordController.text,
+                          ),
                     ),
-                    validator: (value) =>
-                        AuthValidation.validateConfirmPassword(
-                          value,
-                          _newPasswordController.text,
-                        ),
-                  )),
+                  ),
                   if (error != null) ...[
                     const SizedBox(height: 14),
                     AuthBannerMessage(

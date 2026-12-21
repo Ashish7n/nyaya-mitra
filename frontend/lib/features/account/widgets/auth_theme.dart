@@ -38,7 +38,7 @@ abstract final class AuthTheme {
     const label = TextStyle(
       fontFamily: 'Inter',
       fontSize: 16,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w800,
     );
     return base.copyWith(
       scaffoldBackgroundColor: isDark

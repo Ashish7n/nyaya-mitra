@@ -78,49 +78,49 @@ class HistoryScreen extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
-                            color: gold,
-                          ),
-                        ),
+                        color: gold,
                       ),
-                      SizedBox(
-                        width: 44,
-                        child: Text(
-                          '${item.sectionNumber}',
-                          style: TextStyle(
-                            fontFamily: AppTypography.displaySerifFamily,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w900,
-                            color: ink,
-                          ),
-                        ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 44,
+                    child: Text(
+                      '${item.sectionNumber}',
+                      style: TextStyle(
+                        fontFamily: AppTypography.displaySerifFamily,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: ink,
                       ),
-                      Expanded(
-                        child: Text(
-                          heading,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            height: 1.4,
-                          ),
-                        ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      heading,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 1.4,
                       ),
-                  ],
-                ),
+                    ),
+                  ),
+                ],
               ),
-            );
-          },
-        );
-      }
-
-      return Scaffold(
-        appBar: AppBar(title: const Text('Reading History')),
-        body: legacyHistory != null
-            ? ListenableBuilder(
-                listenable: legacyHistory,
-                builder: (context, _) => buildList(legacyHistory.history),
-              )
-            : buildList(ref.watch(historyProvider).history),
+            ),
+          );
+        },
       );
     }
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Reading History')),
+      body: legacyHistory != null
+          ? ListenableBuilder(
+              listenable: legacyHistory,
+              builder: (context, _) => buildList(legacyHistory.history),
+            )
+          : buildList(ref.watch(historyProvider).history),
+    );
   }
+}

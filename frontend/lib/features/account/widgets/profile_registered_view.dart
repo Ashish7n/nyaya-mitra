@@ -7,16 +7,11 @@ import '../controllers/account_controller.dart';
 import '../screens/active_sessions_screen.dart';
 import '../screens/change_password_screen.dart';
 import '../screens/delete_account_screen.dart';
+import '../models/account_models.dart' show titleCaseName;
 import '../screens/edit_profile_screen.dart';
 import 'google_web_sign_in_button.dart';
 
-/// Capitalises the first letter of every word ("ashish kumar" -> "Ashish Kumar").
-String titleCaseName(String input) => input
-    .trim()
-    .split(RegExp(r'\s+'))
-    .where((w) => w.isNotEmpty)
-    .map((w) => w[0].toUpperCase() + w.substring(1))
-    .join(' ');
+export '../models/account_models.dart' show titleCaseName;
 
 /// Profile of a signed-in account, as in the approved design:
 /// identity block, flat Account information rows, an Edit profile button
@@ -79,7 +74,7 @@ class ProfileRegisteredView extends StatelessWidget {
         key: key,
         style: TextStyle(
           fontSize: 12,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w900,
           color: color,
         ),
       ),
@@ -138,41 +133,37 @@ class ProfileRegisteredView extends StatelessWidget {
       ),
       child: Text(
         t,
-        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: ink),
+        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: ink),
       ),
     );
 
-    Widget row(
-      String label,
-      Widget value, {
-      Key? key,
-      VoidCallback? onTap,
-    }) => InkWell(
-      key: key,
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 50),
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: border)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: ink,
-                ),
-              ),
+    Widget row(String label, Widget value, {Key? key, VoidCallback? onTap}) =>
+        InkWell(
+          key: key,
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 50),
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: border)),
             ),
-            value,
-          ],
-        ),
-      ),
-    );
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: ink,
+                    ),
+                  ),
+                ),
+                value,
+              ],
+            ),
+          ),
+        );
     TextStyle valueStyle() =>
         TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sub);
     Widget goldLink(String t) => Text(
@@ -205,7 +196,7 @@ class ProfileRegisteredView extends StatelessWidget {
         label,
         style: TextStyle(
           fontSize: 14,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w900,
           color: textColor ?? ink,
         ),
       ),
@@ -242,7 +233,7 @@ class ProfileRegisteredView extends StatelessWidget {
                       name.isEmpty ? 'N' : name[0],
                       style: const TextStyle(
                         fontSize: 28,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w900,
                         color: AppColors.legalNavy,
                       ),
                     ),
@@ -259,7 +250,7 @@ class ProfileRegisteredView extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 22,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w900,
                             color: ink,
                           ),
                         ),
@@ -375,8 +366,9 @@ class ProfileRegisteredView extends StatelessWidget {
                 key: const Key('settings_account_sessions_tile'),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) =>
-                        ActiveSessionsScreen(accountController: accountController),
+                    builder: (_) => ActiveSessionsScreen(
+                      accountController: accountController,
+                    ),
                   ),
                 ),
               ),
@@ -428,8 +420,9 @@ class ProfileRegisteredView extends StatelessWidget {
                 key: const Key('settings_account_delete_tile'),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) =>
-                        DeleteAccountScreen(accountController: accountController),
+                    builder: (_) => DeleteAccountScreen(
+                      accountController: accountController,
+                    ),
                   ),
                 ),
                 child: const Text(

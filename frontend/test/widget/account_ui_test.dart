@@ -250,7 +250,7 @@ void main() {
           find.byKey(const Key('settings_account_status_label')),
           findsOneWidget,
         );
-        expect(find.text('Guest'), findsOneWidget);
+        expect(find.text('You are a guest'), findsOneWidget);
 
         // Account actions now live in the Profile screen.
         final openProfileTile = find.byKey(

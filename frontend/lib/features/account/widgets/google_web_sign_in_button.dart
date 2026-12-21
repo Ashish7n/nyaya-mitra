@@ -120,7 +120,8 @@ class _GoogleWebSignInButtonState extends State<GoogleWebSignInButton> {
         }
 
         return buildPlatformWebGoogleSignInButton(
-          ensureInitialized: widget.accountController.ensureWebGoogleInitialized,
+          ensureInitialized:
+              widget.accountController.ensureWebGoogleInitialized,
           isDark: isDark,
           width: targetWidth,
           preferContinueLabel: widget.preferContinueLabel,
