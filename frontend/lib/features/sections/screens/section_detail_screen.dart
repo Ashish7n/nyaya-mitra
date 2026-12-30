@@ -612,6 +612,35 @@ class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildIdentityBlock(theme, isDark),
+                  if (_approvedProvision != null) ...[
+                    Container(
+                      key: const Key('approved_revision_notice'),
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.champagneTintDark
+                            : AppColors.champagneTint,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border(
+                          left: BorderSide(
+                            width: 3,
+                            color: isDark
+                                ? AppColors.antiqueGoldLight
+                                : AppColors.champagneGoldText,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        'Showing an approved content revision.',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
 
                   // Untranslated Telugu Notice
                   if (isUntranslatedTelugu) ...[

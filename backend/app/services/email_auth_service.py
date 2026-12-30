@@ -397,7 +397,6 @@ def register_with_email(
     settings: AuthSettings,
     email_provider: EmailProvider,
     ctx: RequestContext | None = None,
-    is_testing_account: bool = False,
 ) -> bool:
     """Register an unverified email/password account and dispatch a 5-minute verification OTP.
 
@@ -452,7 +451,7 @@ def register_with_email(
         email_verified=False,
         email_verified_at=None,
         account_status="active",
-        is_testing_account=bool(is_testing_account and settings.environment == "staging"),
+        is_testing_account=False,
         preferred_language="en",
         role="user",
         created_at=now,

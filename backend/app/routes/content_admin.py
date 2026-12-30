@@ -6,13 +6,15 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import func, select, text
+from sqlalchemy import case, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.db.account_models import ContentRevision, SecurityEvent, User, UserSession, utcnow
 from app.db.database import get_connection, get_section, validate_active_act
 from app.db.pg_database import get_pg_session
 from app.routes.api_v1_routes import get_current_active_principal
+from app.services.traffic import daily_report
+from app.services.account_common import _allocate_nm_id, _revoke_all_active_sessions_in_tx
 from app.services.account_service import finalize_user_deletion_idempotent, suspend_user_account
 
 router = APIRouter(prefix="/api/v1", tags=["Content administration"])
@@ -21,6 +23,7 @@ router = APIRouter(prefix="/api/v1", tags=["Content administration"])
 class Block(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     kind: Literal["heading", "text", "subsection", "clause", "subclause"]
+    parent: int | None = Field(default=None, ge=0, le=3)
     marker: str = Field(default="", max_length=16)
     text: str = Field(min_length=1, max_length=20000)
 
@@ -60,7 +63,8 @@ class Decision(BaseModel):
 
 class AccountAction(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
-    action: Literal["suspend", "delete"]
+    action: Literal["suspend", "delete", "admin", "content_admin", "tester", "user"]
+    account_key: str | None = None
     confirmation: str
     reason: str = Field(min_length=1, max_length=120)
 
@@ -128,7 +132,7 @@ def submit(act: str, number: str, language: Literal["en", "te"], proposal: Propo
         raise HTTPException(409, "This provision changed. Reload it before submitting.")
     row = ContentRevision(act=act, section_number=number, language=language, author_id=user.id,
                           base_id=proposal.base_id, before=current.document if current else original,
-                          document=proposal.document.model_dump(), reason=proposal.reason)
+                          document=proposal.document.model_dump(exclude_none=True), reason=proposal.reason)
     db.add(row)
     db.commit()
     return request_details(row, user.public_user_id, user.display_name)
@@ -188,18 +192,76 @@ def stats(user: User = Depends(main_admin), db: Session = Depends(get_pg_session
     sessions = db.scalar(select(func.count()).select_from(UserSession).where(
         UserSession.revoked_at.is_(None), UserSession.expires_at > utcnow()
     ))
-    editors = dict(db.execute(select(User.role, func.count()).where(
+    access = case((User.is_testing_account, "tester"), else_=User.role)
+    editors = dict(db.execute(select(access, func.count()).where(
         User.account_status == "active"
-    ).group_by(User.role)).all())
+    ).group_by(access)).all())
     return {"accounts": accounts, "requests": requests, "active_sessions": sessions, "active_accounts_by_role": editors}
+
+
+@router.get("/admin/traffic")
+def traffic(user: User = Depends(main_admin), db: Session = Depends(get_pg_session)):
+    return daily_report(db)
+
+
+class AccountSearch(BaseModel):
+    query: str = Field(max_length=255)
+    offset: int = Field(default=0, ge=0)
+
+
+@router.post("/admin/accounts/search")
+def search_accounts(search: AccountSearch, user: User = Depends(main_admin),
+                    db: Session = Depends(get_pg_session)):
+    return account_page(db, user, search.offset, search.query.strip())
 
 
 @router.get("/admin/accounts")
 def accounts(user: User = Depends(main_admin), db: Session = Depends(get_pg_session),
              offset: int = Query(0, ge=0)):
-    rows = db.scalars(select(User).order_by(User.public_user_id).offset(offset).limit(50))
+    return account_page(db, user, offset)
+
+
+def account_page(db, user, offset, query=""):
+    statement = select(User)
+    if query:
+        statement = statement.where(or_(
+            User.display_name.icontains(query, autoescape=True),
+            User.email.icontains(query, autoescape=True),
+            User.public_user_id.icontains(query, autoescape=True),
+        ))
+    rows = db.scalars(statement.order_by(User.public_user_id).offset(offset).limit(50))
     return [{"id": row.public_user_id, "display_name": row.display_name,
-             "email": row.email, "role": row.role, "status": row.account_status} for row in rows]
+             "email": row.email, "role": row.role, "status": row.account_status,
+             "account_key": str(row.id), "is_self": row.id == user.id,
+             "access": "tester" if row.is_testing_account else row.role} for row in rows]
+
+
+RESERVED_IDS = {
+    "admin": range(1, 41),
+    "content_admin": range(41, 151),
+    "tester": range(151, 301),
+}
+
+
+def change_access(db: Session, target: User, change: AccountAction):
+    if target.account_status != "active" or not target.email_verified:
+        raise HTTPException(409, "Choose an active, verified account.")
+    current = "tester" if target.is_testing_account else target.role
+    if change.action == current:
+        raise HTTPException(409, "This account already has that access.")
+    if change.action == "user":
+        new_id = _allocate_nm_id(db)
+    else:
+        candidates = [f"NM{number:06d}" for number in RESERVED_IDS[change.action]]
+        taken = set(db.scalars(select(User.public_user_id).where(User.public_user_id.in_(candidates))))
+        new_id = next((value for value in candidates if value not in taken), None)
+        if not new_id:
+            raise HTTPException(409, "All IDs for this access level are in use.")
+    target.public_user_id = new_id
+    target.is_testing_account = change.action == "tester"
+    target.role = "user" if target.is_testing_account else change.action
+    _revoke_all_active_sessions_in_tx(db, user_id=target.id, reason="access_changed", now=utcnow())
+    return new_id
 
 
 @router.post("/admin/accounts/{public_id}")
@@ -213,15 +275,28 @@ def manage_account(public_id: str, change: AccountAction, user: User = Depends(m
     ))
     if signed_in_at is None or utcnow() - signed_in_at > timedelta(minutes=5):
         raise HTTPException(403, "Sign in again before changing an account.")
+    changing_access = change.action in RESERVED_IDS or change.action == "user"
+    if changing_access:
+        # Serialize allocation and recheck authority after waiting for another grant.
+        db.execute(text("SELECT pg_advisory_xact_lock(721301)"))
+        db.refresh(user)
+        if user.role != "admin" or user.account_status != "active":
+            raise HTTPException(403, "Main administrator access required.")
     target = db.scalar(select(User).where(User.public_user_id == public_id).with_for_update())
     if target is None:
         raise HTTPException(404, "Account not found.")
-    if target.role == "admin" or target.account_status == "deleted":
+    if target.id == user.id or (target.role == "admin" and not changing_access) or target.account_status == "deleted":
         raise HTTPException(409, "This account cannot be changed here.")
+    if (changing_access or int(public_id[2:]) <= 300) and change.account_key != str(target.id):
+        raise HTTPException(409, "Refresh the account list and confirm the account again.")
     if change.confirmation != public_id:
         raise HTTPException(422, "Enter the target account ID to confirm.")
     db.add(SecurityEvent(user_id=user.id, event_type=f"admin_{change.action}_account",
                          status="success", metadata_json={"target": public_id, "reason": change.reason}))
+    if changing_access:
+        new_id = change_access(db, target, change)
+        db.commit()
+        return {"status": "active", "id": new_id, "access": change.action}
     if change.action == "suspend":
         suspend_user_account(db, user_id=target.id, reason=change.reason)
     else:

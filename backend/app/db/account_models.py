@@ -37,16 +37,16 @@ class AccountBase(DeclarativeBase):
 
 nm_account_id_seq = Sequence(
     "nm_account_id_seq",
-    start=300,
+    start=301,
     increment=1,
     metadata=AccountBase.metadata,
 )
 
 
 def format_public_user_id(sequence_value: int) -> str:
-    """Format an integer sequence value into a public NM identifier (e.g. NM000300)."""
-    if sequence_value < 300:
-        raise ValueError(f"Sequence value must be >= 300, got {sequence_value}")
+    """Format an integer sequence value into a public NM identifier (e.g. NM000301)."""
+    if sequence_value < 301:
+        raise ValueError(f"Sequence value must be >= 301, got {sequence_value}")
     return f"NM{sequence_value:06d}"
 
 

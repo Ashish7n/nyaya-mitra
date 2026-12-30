@@ -73,7 +73,6 @@ def authenticate_with_google(
     settings: AuthSettings,
     ctx: RequestContext | None = None,
     verify_fn: VerifyTokenFn | None = None,
-    is_testing_account: bool = False,
 ) -> AuthenticatedSessionBundle:
     """Verify a Google ID token and sign in or create the registered account."""
     try:
@@ -115,9 +114,7 @@ def authenticate_with_google(
                     email_verified=True,
                     email_verified_at=now,
                     account_status="active",
-                    is_testing_account=bool(
-                        is_testing_account and settings.environment == "staging"
-                    ),
+                    is_testing_account=False,
                     preferred_language="en",
                     role="user",
                     created_at=now,
@@ -748,7 +745,11 @@ def finalize_user_deletion_idempotent(
     if pref is not None:
         db.delete(pref)
 
-    # Anonymize user PII while keeping retired NM public ID & audit FK intact.
+    # Keep the original ID in the deletion snapshot and release reserved slots.
+    if int(locked_user.public_user_id[2:]) <= 300:
+        locked_user.public_user_id = _allocate_nm_id(db)
+        locked_user.role = "user"
+        locked_user.is_testing_account = False
     locked_user.display_name = "Deleted User"
     locked_user.email = f"deleted-{locked_user.id}@anonymized.invalid"
     locked_user.email_verified = False

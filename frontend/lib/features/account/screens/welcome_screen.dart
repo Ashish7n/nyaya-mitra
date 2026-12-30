@@ -141,7 +141,7 @@ class WelcomeScreen extends StatelessWidget {
                 fontFamily: _font,
                 fontSize: 38,
                 fontWeight: FontWeight.w900,
-                height: 1,
+                height: 1.2,
                 color: AppColors.legalNavy,
               ),
             ),

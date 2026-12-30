@@ -74,6 +74,12 @@ class StatuteText extends StatelessWidget {
     final structured = blocks;
     if (structured != null) {
       for (final block in structured) {
+        // Older revisions sometimes include the printed title in the body.
+        if (identical(block, structured.first) &&
+            block.kind == 'text' &&
+            block.text.trim() == title) {
+          continue;
+        }
         final level = switch (block.kind) {
           'clause' => 1,
           'subclause' => 2,
@@ -82,7 +88,10 @@ class StatuteText extends StatelessWidget {
         if (block.marker.isEmpty) {
           children.add(
             Padding(
-              padding: const EdgeInsets.only(top: 10),
+              padding: EdgeInsets.only(
+                top: 10,
+                left: (block.parent ?? 0) * 22.0,
+              ),
               child: Text(
                 block.text,
                 style: block.kind == 'heading'

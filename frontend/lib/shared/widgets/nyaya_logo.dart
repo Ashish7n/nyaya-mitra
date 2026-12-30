@@ -13,7 +13,7 @@ TextStyle logoTextStyle(double size, Color color) => TextStyle(
   fontFamily: AppTypography.displaySerifFamily,
   fontSize: size,
   fontWeight: FontWeight.w900,
-  height: 1,
+  height: 1.2,
   color: color,
   // Never inherit Flutter's yellow fallback underline when there is no
   // Material ancestor (as in the launch overlay).
@@ -212,7 +212,7 @@ class AnimatedLockup extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            height: f,
+            height: _measure('yaya Mitra', f).height,
             child: Transform.translate(
               offset: Offset((1 - glide) * tw / 2, 0),
               child: Row(
@@ -308,7 +308,7 @@ class HandoffTitle extends StatefulWidget {
     final w =
         _measure('N', _kLogoSize).width +
         _measure('yaya Mitra', _kLogoSize).width;
-    return Size(w * _kFinalScale, _kTitleSize);
+    return Size(w * _kFinalScale, _measure('yaya Mitra', _kTitleSize).height);
   }
 
   @override
@@ -348,7 +348,10 @@ class _HandoffTitleState extends State<HandoffTitle> {
           // Start centred on the screen, end exactly in the slot.
           final dx = ((screen.width - w) / 2 - origin.dx) * (1 - dock);
           final dy =
-              (screen.height / 2 - _kLogoSize / 2 - origin.dy) * (1 - dock);
+              (screen.height / 2 -
+                  _measure('yaya Mitra', _kLogoSize).height / 2 -
+                  origin.dy) *
+              (1 - dock);
           final scale = 1 + (_kFinalScale - 1) * dock;
           return Opacity(
             opacity: _measured ? 1 : 0,

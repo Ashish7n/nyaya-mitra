@@ -12,6 +12,29 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('legacy approved paragraphs recover numbered levels', () {
+    final section = ApprovedProvision.fromDocument(
+      {
+        'heading': 'Example',
+        'blocks': [
+          {
+            'kind': 'text',
+            'marker': '',
+            'text': '(1) First\n(a) Clause\n(i) Detail\n(2) Next',
+          },
+        ],
+      },
+      act: 'bns',
+      section: '103',
+      language: 'en',
+    );
+    expect(section.blocks.map((b) => b.kind), [
+      'subsection',
+      'clause',
+      'subclause',
+      'subsection',
+    ]);
+  });
 
   test('approved revision persists and survives an offline restart', () async {
     SharedPreferences.setMockInitialValues({});

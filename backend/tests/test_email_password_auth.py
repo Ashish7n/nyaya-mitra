@@ -176,10 +176,10 @@ def test_email_registration_creates_unverified_argon2id_user_and_5min_hashed_otp
     assert sent.to_email == "kavya.reddy@example.com"
     otp_code = _extract_otp_from_email(sent)
 
-    # DB state: NM000300, unverified, Argon2id hash, salted PBKDF2 OTP valid 5 minutes
+    # DB state: NM000301, unverified, Argon2id hash, salted PBKDF2 OTP valid 5 minutes
     with get_pg_session_factory()() as db:
         user = db.execute(select(User)).scalar_one()
-        assert user.public_user_id == "NM000300"
+        assert user.public_user_id == "NM000301"
         assert user.display_name == "Kavya Reddy"
         assert user.email == "kavya.reddy@example.com"
         assert user.email_verified is False
@@ -699,7 +699,7 @@ def test_email_login_status_checks_rs256_tokens_and_password_deletion(
     )
     assert login_res.status_code == 200, login_res.text
     bundle = login_res.json()
-    assert bundle["user"]["public_user_id"] == "NM000300"
+    assert bundle["user"]["public_user_id"] == "NM000301"
     assert bundle["user"]["email_verified"] is True
     assert bundle["user"]["has_password"] is True
     assert bundle["user"]["has_google"] is False
@@ -750,7 +750,7 @@ def test_email_login_status_checks_rs256_tokens_and_password_deletion(
         json={"password": password, "confirmation": "DELETE MY ACCOUNT"},
     )
     assert del_ok.status_code == 200
-    assert del_ok.json()["retired_public_user_id"] == "NM000300"
+    assert del_ok.json()["retired_public_user_id"] == "NM000301"
 
     assert (
         client.post(
@@ -933,7 +933,7 @@ def test_forgot_verify_otp_reset_and_change_password_session_policies(
         == 400
     )
 
-    # All prior sessions revoked; old password rejected; new password works on NM000300
+    # All prior sessions revoked; old password rejected; new password works on NM000301
     assert (
         client.get(
             "/api/v1/users/me", headers={"Authorization": f"Bearer {s1['access_token']}"}
@@ -961,7 +961,7 @@ def test_forgot_verify_otp_reset_and_change_password_session_policies(
         "/api/v1/auth/login",
         json={"email": "meera@example.com", "password": pw2, "device_info": "B"},
     ).json()
-    assert cur_a["user"]["public_user_id"] == "NM000300"
+    assert cur_a["user"]["public_user_id"] == "NM000301"
 
     # Change password keeps current session & revokes cur_b
     assert (
@@ -1107,7 +1107,7 @@ def test_google_and_email_accounts_stay_separate_and_google_change_password_reje
         staging_auth_settings, email_provider, google_claims=claims
     )
 
-    # Register email/password account with shared@example.com -> NM000300
+    # Register email/password account with shared@example.com -> NM000301
     assert (
         client.post(
             "/api/v1/auth/register",
@@ -1128,13 +1128,13 @@ def test_google_and_email_accounts_stay_separate_and_google_change_password_reje
         == 200
     )
 
-    # Google Sign-In with same email creates SEPARATE NM000301 account
+    # Google Sign-In with same email creates SEPARATE NM000302 account
     g_res = client.post(
         "/api/v1/auth/google", json={"id_token": "tok.google.same_email"}
     )
     assert g_res.status_code == 200
     g_data = g_res.json()
-    assert g_data["user"]["public_user_id"] == "NM000301"
+    assert g_data["user"]["public_user_id"] == "NM000302"
     assert g_data["user"]["has_google"] is True
     assert g_data["user"]["has_password"] is False
 

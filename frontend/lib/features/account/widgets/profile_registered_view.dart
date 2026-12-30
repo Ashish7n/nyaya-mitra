@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../admin/admin_widgets.dart';
 import '../services/admin_navigation.dart';
 import 'package:flutter/services.dart';
 
@@ -318,7 +319,7 @@ class ProfileRegisteredView extends StatelessWidget {
                 row(
                   'Account type',
                   Text(
-                    'Staging test account',
+                    'Test account',
                     style: valueStyle().copyWith(color: goldText),
                   ),
                 ),
@@ -335,10 +336,39 @@ class ProfileRegisteredView extends StatelessWidget {
 
               // Security
               if (canEditContent(profile.role))
-                row(
-                  'Admin panel',
-                  goldLink('Open'),
-                  onTap: () => openAdminPanel(context),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child: AdminCard(
+                    onTap: () => openAdminPanel(context),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.admin_panel_settings_outlined,
+                          color: goldText,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Admin panel',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                profile.role == 'admin'
+                                    ? 'Review requests and manage access'
+                                    : 'Track your content requests',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.arrow_forward, color: goldText, size: 20),
+                      ],
+                    ),
+                  ),
                 ),
               heading('Security'),
               if (profile.hasPassword)

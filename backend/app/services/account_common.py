@@ -12,6 +12,7 @@ from email_validator import EmailNotValidError, validate_email
 from sqlalchemy import text, update
 from sqlalchemy.orm import Session
 
+from app.services.traffic import source as traffic_source
 from app.core.auth_config import AuthSettings
 from app.core.jwt_tokens import (
     create_access_token,
@@ -131,6 +132,8 @@ def _record_security_event(
     ctx: RequestContext | None = None,
     metadata: dict[str, Any] | None = None,
 ) -> None:
+    if event_type in {"registration_created", "login_success"}:
+        metadata = {**(metadata or {}), "traffic_source": traffic_source()}
     db.add(
         SecurityEvent(
             user_id=user_id,
@@ -148,6 +151,9 @@ def _allocate_nm_id(db: Session) -> str:
     seq_val = int(
         db.execute(text("SELECT nextval('nm_account_id_seq')")).scalar_one()
     )
+    # Older installations may still start their sequence at 300.
+    if seq_val == 300:
+        seq_val = db.scalar(text("SELECT nextval('nm_account_id_seq')"))
     return format_public_user_id(seq_val)
 
 

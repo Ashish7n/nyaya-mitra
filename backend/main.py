@@ -1,4 +1,5 @@
 import logging
+import os
 from time import perf_counter
 
 from fastapi import FastAPI
@@ -7,6 +8,7 @@ from starlette.datastructures import MutableHeaders
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.services.traffic import traffic_lifespan
 from app.core.auth_config import resolve_cors_settings
 from app.db.pg_database import load_backend_env
 from app.routes.api_v1_routes import router as api_v1_router
@@ -31,12 +33,25 @@ class ResponseTiming:
             return
 
         started = perf_counter()
+        traffic = getattr(scope["app"].state, "traffic", None)
+        path = scope["path"]
+        track = (traffic and scope["method"] != "OPTIONS"
+                 and path.startswith(("/api/v1/", "/sections", "/chapters"))
+                 and not path.startswith("/api/v1/admin/"))
+        sent = False
 
         async def send_timed(message: Message) -> None:
             if message["type"] == "http.response.start":
+                nonlocal sent
+                sent = True
                 elapsed = perf_counter() - started
+                if track:
+                    traffic.record(message["status"], elapsed)
                 route = getattr(scope.get("route"), "path", "<unmatched>")
                 if route == "/":
+                    revision = os.getenv("RENDER_GIT_COMMIT")
+                    if revision:
+                        MutableHeaders(scope=message)["X-App-Revision"] = revision[:12]
                     MutableHeaders(scope=message).append(
                         "Server-Timing", f"origin;dur={elapsed * 1000:.1f}"
                     )
@@ -49,7 +64,12 @@ class ResponseTiming:
                     )
             await send(message)
 
-        await self.app(scope, receive, send_timed)
+        try:
+            await self.app(scope, receive, send_timed)
+        except Exception:
+            if track and not sent:
+                traffic.record(500, perf_counter() - started)
+            raise
 
 
 class PublicContentCompression:
@@ -80,7 +100,7 @@ def create_app(
         raw_origins=allowed_origins_raw,
     )
 
-    application = FastAPI(title="Nyaya Mitra API")
+    application = FastAPI(title="Nyaya Mitra API", lifespan=traffic_lifespan)
     application.add_middleware(PublicContentCompression)
     application.add_middleware(
         CORSMiddleware,

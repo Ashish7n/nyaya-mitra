@@ -95,7 +95,7 @@ def reset_test_accounts_and_sequence() -> None:
     with SessionFactory() as db:
         db.execute(
             text(
-                "TRUNCATE TABLE "
+                "TRUNCATE TABLE daily_api_traffic, "
                 "auth_rate_limits, "
                 "email_otp_challenges, "
                 "user_credentials, "
@@ -106,7 +106,7 @@ def reset_test_accounts_and_sequence() -> None:
                 "user_preferences, "
                 "users "
                 "CASCADE; "
-                "ALTER SEQUENCE nm_account_id_seq RESTART WITH 300;"
+                "ALTER SEQUENCE nm_account_id_seq RESTART WITH 301;"
             )
         )
         db.commit()

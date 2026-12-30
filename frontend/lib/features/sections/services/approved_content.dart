@@ -16,7 +16,8 @@ final approvedContentProvider = ChangeNotifierProvider<ApprovedContent>(
 );
 
 class ProvisionBlock {
-  const ProvisionBlock(this.kind, this.marker, this.text);
+  const ProvisionBlock(this.kind, this.marker, this.text, [this.parent]);
+  final int? parent;
 
   final String kind;
   final String marker;
@@ -25,6 +26,37 @@ class ProvisionBlock {
 
 class ApprovedProvision {
   const ApprovedProvision(this.heading, this.blocks);
+
+  factory ApprovedProvision.fromDocument(
+    Map document, {
+    required String act,
+    required String section,
+    required String language,
+  }) {
+    final rows = document['blocks'] as List;
+    final blocks = <ProvisionBlock>[
+      for (final row in rows)
+        if (rows.length == 1 &&
+            row['kind'] == 'text' &&
+            row['parent'] == null &&
+            row['marker'] == '')
+          ...parseStatuteText(row['text'])
+        else
+          ProvisionBlock(
+            row['kind'],
+            row['marker'],
+            row['text'],
+            row['parent'],
+          ),
+    ];
+    if (act.toLowerCase() == 'bns' &&
+        section == '1' &&
+        language == 'en' &&
+        blocks.every((block) => block.parent == null)) {
+      _separateSubsectionFiveNotes(blocks);
+    }
+    return ApprovedProvision(document['heading'], blocks);
+  }
 
   final String heading;
   final List<ProvisionBlock> blocks;
@@ -55,14 +87,12 @@ class ApprovedContent extends ChangeNotifier with WidgetsBindingObserver {
           row['act'] as String,
           row['section_number'] as String,
           row['language'] as String,
-        ): ApprovedProvision(row['document']['heading'] as String, [
-          for (final block in row['document']['blocks'] as List<dynamic>)
-            ProvisionBlock(
-              block['kind'] as String,
-              block['marker'] as String,
-              block['text'] as String,
-            ),
-        ]),
+        ): ApprovedProvision.fromDocument(
+          row['document'],
+          act: row['act'],
+          section: row['section_number'],
+          language: row['language'],
+        ),
     };
   }
 
@@ -134,5 +164,67 @@ class ApprovedContent extends ChangeNotifier with WidgetsBindingObserver {
     _timer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+}
+
+// Only split original statute text at line starts or a heading dash.
+List<ProvisionBlock> parseStatuteText(String body) {
+  final matches = RegExp(
+    r'(?:^|[\n—–])[ \t]*(\(\d+[A-Za-z]?\)|\([a-zA-Z]\)|\([ivxlcdm]{2,}\))(?=\s+\S)',
+  ).allMatches(body).toList();
+  if (matches.isEmpty || matches.length >= 200) {
+    return [ProvisionBlock('text', '', body)];
+  }
+  final result = <ProvisionBlock>[];
+  int start(RegExpMatch m) => m.end - m[1]!.length;
+  final intro = body.substring(0, start(matches.first)).trim();
+  if (intro.isNotEmpty) result.add(ProvisionBlock('text', '', intro));
+  String lastClause = '';
+  for (var i = 0; i < matches.length; i++) {
+    final match = matches[i];
+    final marker = match[1]!;
+    final end = i + 1 < matches.length ? start(matches[i + 1]) : body.length;
+    final text = body.substring(match.end, end).trim();
+    final label = marker.substring(1, marker.length - 1);
+    String kind;
+    if (RegExp(r'^\d').hasMatch(label)) {
+      kind = 'subsection';
+      lastClause = '';
+    } else if (label.length > 1 ||
+        (label == 'i' && lastClause.isNotEmpty && lastClause != 'h')) {
+      kind = 'subclause';
+    } else {
+      kind = 'clause';
+      lastClause = label;
+    }
+    result.add(ProvisionBlock(kind, marker, text));
+  }
+  return result;
+}
+
+// BNS 1(5) has two unnumbered paragraphs after clause (c).
+void _separateSubsectionFiveNotes(List<ProvisionBlock> loaded) {
+  var inFive = false;
+  for (var i = 0; i < loaded.length; i++) {
+    final item = loaded[i];
+    if (item.kind == 'subsection') inFive = item.marker == '(5)';
+    if (!inFive || item.kind != 'clause' || item.marker != '(c)') continue;
+    final paragraphs = item.text.split(
+      RegExp(r'\n\s*(?=Explanation\.|Illustration\.)'),
+    );
+    if (paragraphs.length < 2 ||
+        !paragraphs.first.trimRight().endsWith('located in India.')) {
+      return;
+    }
+    loaded[i] = ProvisionBlock(
+      item.kind,
+      item.marker,
+      paragraphs.first.trimRight(),
+    );
+    loaded.insertAll(
+      i + 1,
+      paragraphs.skip(1).map((text) => ProvisionBlock('text', '', text.trim())),
+    );
+    return;
   }
 }

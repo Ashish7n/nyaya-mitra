@@ -249,7 +249,7 @@ def test_unconfigured_google_client_id_fails_closed(staging_auth_settings):
 
 
 # ---------------------------------------------------------------------------
-# 2. Google OAuth Login, NM000300+ Sequence & Profile Rules
+# 2. Google OAuth Login, NM000301+ Sequence & Profile Rules
 # ---------------------------------------------------------------------------
 
 
@@ -270,12 +270,12 @@ def test_google_auth_nm_sequence_and_identity_preservation(staging_auth_settings
     }
     client = _build_test_client(staging_auth_settings, tokens)
 
-    # First user -> NM000300
+    # First user -> NM000301
     r1 = client.post("/api/v1/auth/google", json={"id_token": "tok.user1.v1"})
     assert r1.status_code == 200, r1.text
     b1 = r1.json()
     assert b1["is_new_account"] is True
-    assert b1["user"]["public_user_id"] == "NM000300"
+    assert b1["user"]["public_user_id"] == "NM000301"
     assert b1["user"]["display_name"] == "First User"
     assert b1["user"]["email"] == "user1@example.com"
     assert b1["expires_in"] == 900
@@ -287,21 +287,21 @@ def test_google_auth_nm_sequence_and_identity_preservation(staging_auth_settings
         assert sess[0].refresh_token_hash == hash_refresh_token(b1["refresh_token"])
         assert b1["refresh_token"] not in sess[0].refresh_token_hash
 
-    # Returning Google sub with changed name & email -> retrieves NM000300, DOES NOT overwrite profile
+    # Returning Google sub with changed name & email -> retrieves NM000301, DOES NOT overwrite profile
     r1_again = client.post(
         "/api/v1/auth/google", json={"id_token": "tok.user1.renamed"}
     )
     assert r1_again.status_code == 200
     b1_again = r1_again.json()
     assert b1_again["is_new_account"] is False
-    assert b1_again["user"]["public_user_id"] == "NM000300"
+    assert b1_again["user"]["public_user_id"] == "NM000301"
     assert b1_again["user"]["display_name"] == "First User"
     assert b1_again["user"]["email"] == "user1@example.com"
 
-    # Second distinct Google sub -> NM000301
+    # Second distinct Google sub -> NM000302
     r2 = client.post("/api/v1/auth/google", json={"id_token": "tok.user2.v1"})
     assert r2.status_code == 200
-    assert r2.json()["user"]["public_user_id"] == "NM000301"
+    assert r2.json()["user"]["public_user_id"] == "NM000302"
 
     # Invalid Google tokens rejected cleanly
     for bad_tok in ("tok.bad.issuer", "tok.unverified", "tok.expired", "tok.unknown"):
@@ -819,6 +819,7 @@ def test_public_telugu_endpoints_and_postgres_sqlite_isolation():
             ).fetchall()
         }
     expected_tables = {
+        "daily_api_traffic",
         "alembic_version",
         "users",
         "auth_identities",

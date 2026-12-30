@@ -16,6 +16,7 @@ dependencies:
   google_sign_in_web: ^1.1.3
   http: ^1.3.0
   shared_preferences: ^2.5.3
+  diff_match_patch: ^0.4.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

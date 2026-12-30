@@ -52,6 +52,11 @@ abstract class AppColors {
   static const Color softShadowLight = Color(0x1214243B);
   static const Color softShadowDark = Color(0x38000000);
 
+  // Review highlights: restrained overlays on the editorial card surface.
+  static const Color reviewAddedLight = Color(0xFF27623E);
+  static const Color reviewAddedDark = Color(0xFF8FD4AA);
+  static const Color reviewRemovedDark = Color(0xFFF2B6A8);
+
   // Functional & Semantic States
   static const Color statusSuccess = Color(0xFF15803D);
   static const Color statusWarning = Color(0xFFB45309);

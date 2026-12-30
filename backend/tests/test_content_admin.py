@@ -1,6 +1,7 @@
 from datetime import timedelta
 from uuid import uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.jwt_tokens import create_access_token
@@ -42,6 +43,7 @@ def test_content_review_and_visibility(staging_auth_settings):
         {"kind": "subsection", "marker": "(1)", "text": "Subsection."},
         {"kind": "clause", "marker": "(a)", "text": "Clause."},
         {"kind": "subclause", "marker": "(i)", "text": "Subclause."},
+        {"kind":"text","text":"Explanation.","parent":1},
     ]}
     payload = {"document": document, "reason": "Corrected layout"}
     first = client.post(section, headers=editor, json=payload)
@@ -62,7 +64,8 @@ def test_content_review_and_visibility(staging_auth_settings):
     assert client.post(stale, headers=main, json={"action": "reject", "note": "Outdated"}).status_code == 200
     published = client.get(public).json()
     assert len(published) == 1 and published[0]["document"]["heading"] == document["heading"]
-    assert published[0]["document"]["blocks"][-1]["marker"] == "(i)"
+    assert published[0]["document"]["blocks"][-2]["marker"] == "(i)"
+    assert published[0]["document"]["blocks"][-1]["parent"] == 1
     assert client.get(section, headers=editor).json()["base_id"] == revision["id"]
     assert client.get("/admin/").status_code == 404
 
@@ -82,3 +85,117 @@ def test_main_admin_accounts(staging_auth_settings):
     deleted = next(row for row in rows if row["id"] == "NM000303")
     assert deleted["display_name"] == "Deleted User"
     assert deleted["email"].endswith("@anonymized.invalid")
+
+
+def test_reserved_access(staging_auth_settings):
+    client = TestClient(app)
+    main = account("admin", 1, staging_auth_settings)
+    editor = account("content_admin", 41, staging_auth_settings)
+    reader = account("user", 301, staging_auth_settings)
+    url = "/api/v1/admin/accounts"
+    rows = client.get(url, headers=main).json()
+    key = next(row["account_key"] for row in rows if row["id"] == "NM000301")
+
+    def grant(token, number, action, target=key):
+        public_id = f"NM{number:06d}"
+        return client.post(f"{url}/{public_id}", headers=token, json={
+            "action": action, "confirmation": public_id, "account_key": target, "reason": "Grant access",
+        })
+
+    assert grant(editor, 301, "admin").status_code == 403
+    assert grant(reader, 301, "tester").status_code == 403
+    assert grant(main, 1, "user").status_code == 409
+    assert grant(main, 301, "admin", "stale").status_code == 409
+    assert grant(main, 301, "tester").json()["id"] == "NM000151"
+    assert client.get(url, headers=reader).status_code == 401
+    assert grant(main, 151, "content_admin").json()["id"] == "NM000042"
+    assert grant(main, 42, "admin").json()["id"] == "NM000002"
+    assert grant(main, 2, "user").json()["id"] == "NM000301"
+    assert grant(main, 301, "tester").json()["id"] == "NM000151"
+    stats = client.get("/api/v1/admin/stats", headers=main).json()
+    assert stats["active_accounts_by_role"] == {"admin": 1, "content_admin": 1, "tester": 1}
+
+
+@pytest.mark.parametrize("access,first,last", [
+    ("admin", 2, 40),
+    ("content_admin", 41, 150),
+    ("tester", 151, 300),
+])
+def test_reserved_range_limit(staging_auth_settings, access, first, last):
+    client = TestClient(app)
+    main = account("admin", 1, staging_auth_settings)
+    url = "/api/v1/admin/accounts"
+    account("user", 301, staging_auth_settings)
+    account("user", 302, staging_auth_settings)
+    keys = {row["id"]: row["account_key"] for row in client.get(url, headers=main).json()}
+    with get_pg_session_factory().begin() as db:
+        for number in range(first, last):
+            db.add(User(public_user_id=f"NM{number:06d}", display_name="Reserved",
+                        email=f"slot{number}@example.com", email_verified=True,
+                        is_testing_account=access == "tester",
+                        role="user" if access == "tester" else access))
+
+    def assign(public_id):
+        return client.post(f"{url}/{public_id}", headers=main, json={
+            "action": access, "confirmation": public_id, "account_key": keys[public_id],
+            "reason": "Fill reserved range",
+        })
+
+    assert assign("NM000301").json()["id"] == f"NM{last:06d}"
+    response = assign("NM000302")
+    assert response.status_code == 409
+    assert "in use" in response.json()["detail"]
+
+
+def test_account_search(staging_auth_settings):
+    client = TestClient(app)
+    main = account("admin", 1, staging_auth_settings)
+    editor = account("content_admin", 41, staging_auth_settings)
+    path = "/api/v1/admin/accounts/search"
+    with get_pg_session_factory().begin() as db:
+        for number in range(301, 360):
+            db.add(User(public_user_id=f"NM{number:06d}", display_name=f"Reader_{number}",
+                        email=f"mail{number}@example.com"))
+    assert client.post(path, headers=editor, json={"query": "mail"}).status_code == 403
+    for term in [" READER_359 ", "Mail359@", "nm000359"]:
+        rows = client.post(path, headers=main, json={"query": term}).json()
+        assert [row["id"] for row in rows] == ["NM000359"]
+        assert rows[0]["account_key"]
+    assert client.post(path, headers=main, json={"query": "%"}).json() == []
+    assert len(client.post(path, headers=main, json={"query": "Reader", "offset": 50}).json()) == 9
+
+
+def test_daily_traffic(staging_auth_settings, monkeypatch):
+    from app.services.account_common import _record_security_event
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "nyaya-mitra-dpho.onrender.com")
+    main = account("admin", 1, staging_auth_settings)
+    editor = account("content_admin", 41, staging_auth_settings)
+    url = "/api/v1/admin/traffic"
+    with TestClient(app) as client:
+        assert client.get(url, headers=editor).status_code == 403
+        assert client.get("/", headers=main).status_code == 200
+        client.get("/api/v1/content/approved")
+        app.state.traffic.flush()
+        app.state.traffic.record(503, 1.5)
+        app.state.traffic.flush()
+        with get_pg_session_factory().begin() as db:
+            user = db.query(User).filter_by(role="admin").one()
+            for event in ["login_success", "login_success", "registration_created"]:
+                _record_security_event(db, user_id=user.id, event_type=event, status="success")
+            _record_security_event(db, user_id=user.id, event_type="login_success",
+                                   status="success", metadata={"new_account": True})
+            monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "nyaya-mitra-api-preview.onrender.com")
+            _record_security_event(db, user_id=user.id, event_type="registration_created", status="success")
+        assert client.get(url, headers=main).json()["days"][-1]["requests"] is None
+        monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "nyaya-mitra-dpho.onrender.com")
+        report = client.get(url, headers=main).json()
+        assert report["source"] == "production"
+        days = report["days"]
+        assert days[-1]["logins"] == 3
+        assert days[-1]["people"] == 1
+        assert len(days) == 7
+        assert days[0]["requests"] is None
+        assert days[-1]["requests"] == 2
+        assert days[-1]["errors"] == 1
+        assert days[-1]["slow"] >= 1
+        assert days[-1]["signups"] == 2
