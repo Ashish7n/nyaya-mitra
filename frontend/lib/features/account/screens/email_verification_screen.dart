@@ -146,7 +146,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   void _goToLogin() {
     final email = _normalizedEmail;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
+      SmoothPageRoute(
         builder: (_) => EmailLoginScreen(
           accountController: widget.accountController,
           initialEmail: email.isEmpty ? null : email,

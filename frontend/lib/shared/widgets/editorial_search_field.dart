@@ -77,68 +77,71 @@ class _EditorialSearchFieldState extends State<EditorialSearchField> {
                 ),
               ],
       ),
-      child: ValueListenableBuilder<TextEditingValue>(
-        valueListenable: widget.controller,
-        builder: (context, value, _) {
-          return TextField(
-            controller: widget.controller,
-            focusNode: _focusNode,
-            onChanged: widget.onChanged,
-            onSubmitted: widget.onSubmitted,
-            textInputAction: TextInputAction.search,
-            style: theme.textTheme.bodyMedium?.copyWith(
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        child: TextField(
+          controller: widget.controller,
+          focusNode: _focusNode,
+          onChanged: widget.onChanged,
+          onSubmitted: widget.onSubmitted,
+          textInputAction: TextInputAction.search,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontSize: 14,
+            color: isDark ? AppColors.darkTextPrimary : AppColors.legalNavy,
+            fontWeight: FontWeight.w500,
+          ),
+          decoration: InputDecoration(
+            filled: false,
+            isDense: true,
+            hintText: widget.hintText,
+            hintStyle: theme.textTheme.bodyMedium?.copyWith(
               fontSize: 14,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.legalNavy,
-              fontWeight: FontWeight.w500,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.lightTextMuted,
             ),
-            decoration: InputDecoration(
-              filled: false,
-              isDense: true,
-              hintText: widget.hintText,
-              hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-                color: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.lightTextMuted,
-              ),
-              prefixIcon: Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: Icon(
-                  Icons.search_rounded,
-                  size: 20,
-                  color: _hasFocus
-                      ? (isDark
-                            ? AppColors.antiqueGoldLight
-                            : AppColors.champagneGoldSolid)
-                      : (isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.legalNavy.withValues(alpha: 0.78)),
-                ),
-              ),
-              suffixIcon: value.text.isNotEmpty
-                  ? IconButton(
-                      key: widget.clearButtonKey,
-                      icon: Icon(
-                        Icons.close_rounded,
-                        size: 18,
-                        color: isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.lightTextSecondary,
-                      ),
-                      tooltip: 'Clear search',
-                      onPressed: widget.onClear,
-                    )
-                  : null,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 14,
+            prefixIcon: Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Icon(
+                Icons.search_rounded,
+                size: 20,
+                color: _hasFocus
+                    ? (isDark
+                          ? AppColors.antiqueGoldLight
+                          : AppColors.champagneGoldSolid)
+                    : (isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.legalNavy.withValues(alpha: 0.78)),
               ),
             ),
-          );
-        },
+            suffixIcon: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: widget.controller,
+              builder: (context, value, _) {
+                if (value.text.isEmpty) return const SizedBox.shrink();
+                return IconButton(
+                  key: widget.clearButtonKey,
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 18,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
+                  ),
+                  tooltip: 'Clear search',
+                  onPressed: widget.onClear,
+                );
+              },
+            ),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
+            ),
+          ),
+        ),
       ),
     );
   }

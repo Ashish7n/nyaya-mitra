@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import '../services/admin_navigation.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_snack.dart';
 import '../controllers/account_controller.dart';
+import '../models/account_models.dart' show titleCaseName;
 import '../screens/active_sessions_screen.dart';
 import '../screens/change_password_screen.dart';
 import '../screens/delete_account_screen.dart';
-import '../models/account_models.dart' show titleCaseName;
 import '../screens/edit_profile_screen.dart';
 import 'google_web_sign_in_button.dart';
+import '../../../core/theme/app_motion.dart';
 
 export '../models/account_models.dart' show titleCaseName;
 
@@ -203,7 +205,7 @@ class ProfileRegisteredView extends StatelessWidget {
     );
 
     Future<void> openEdit() => Navigator.of(context).push(
-      MaterialPageRoute(
+      SmoothPageRoute(
         builder: (_) => EditProfileScreen(
           accountController: accountController,
           formKey: formKey,
@@ -332,6 +334,12 @@ class ProfileRegisteredView extends StatelessWidget {
               const SizedBox(height: 24),
 
               // Security
+              if (canEditContent(profile.role))
+                row(
+                  'Admin panel',
+                  goldLink('Open'),
+                  onTap: () => openAdminPanel(context),
+                ),
               heading('Security'),
               if (profile.hasPassword)
                 row(
@@ -341,7 +349,7 @@ class ProfileRegisteredView extends StatelessWidget {
                   onTap: busy
                       ? null
                       : () => Navigator.of(context).push(
-                          MaterialPageRoute(
+                          SmoothPageRoute(
                             builder: (_) => ChangePasswordScreen(
                               accountController: accountController,
                             ),
@@ -365,7 +373,7 @@ class ProfileRegisteredView extends StatelessWidget {
                 goldLink('View'),
                 key: const Key('settings_account_sessions_tile'),
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
+                  SmoothPageRoute(
                     builder: (_) => ActiveSessionsScreen(
                       accountController: accountController,
                     ),
@@ -419,7 +427,7 @@ class ProfileRegisteredView extends StatelessWidget {
               TextButton(
                 key: const Key('settings_account_delete_tile'),
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(
+                  SmoothPageRoute(
                     builder: (_) => DeleteAccountScreen(
                       accountController: accountController,
                     ),

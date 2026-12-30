@@ -87,263 +87,388 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         : AppColors.lightTextSecondary;
     final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    const danger = AppColors.danger;
+
+    Widget heading(String t) => Container(
+      width: double.infinity,
+      padding: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(top: 8),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: border)),
+      ),
+      child: Text(
+        t,
+        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: ink),
+      ),
+    );
+
+    Widget consequence(String text, {required bool keeps}) {
+      final c = keeps ? AppColors.statusSuccess : danger;
+      return Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: border)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 20,
+              height: 20,
+              margin: const EdgeInsets.only(top: 1),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: c, width: 1.5),
+              ),
+              child: Icon(
+                keeps ? Icons.check_rounded : Icons.close_rounded,
+                size: 12,
+                color: c,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(fontSize: 14, height: 1.5, color: ink),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    ButtonStyle dangerStyle() => FilledButton.styleFrom(
+      backgroundColor: danger,
+      foregroundColor: AppColors.white,
+      disabledBackgroundColor: danger.withValues(alpha: 0.45),
+      disabledForegroundColor: AppColors.white,
+      minimumSize: const Size.fromHeight(52),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+    );
+
+    Widget busySpinner() => const SizedBox(
+      width: 18,
+      height: 18,
+      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white),
+    );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Delete Account'),
-        foregroundColor: ink,
-        iconTheme: IconThemeData(color: ink),
-      ),
-      body: ListenableBuilder(
-        listenable: Listenable.merge([
-          widget.accountController,
-          _confirmationController,
-          _passwordController,
-        ]),
-        builder: (context, _) {
-          final profile = widget.accountController.profile;
-          final isBusy = widget.accountController.isBusy;
-          final usePasswordReauth =
-              profile != null && profile.hasPassword && !profile.hasGoogle;
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 88),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: AppColors.statusError.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.statusError.withValues(alpha: 0.35),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.warning_amber_rounded,
-                            color: AppColors.statusError,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Permanent Account Deletion',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: ink,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      if (profile != null)
-                        Text(
-                          'Account: ${titleCaseName(profile.displayName)} (${profile.publicUserId})',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: ink,
-                          ),
-                        ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '• Your Nyaya Mitra account and public ID will be permanently deactivated and never reused.\n'
-                        '• Your Google sign-in link will be removed and your profile details anonymized.\n'
-                        '• All active device sessions will be revoked immediately.\n'
-                        '• Bookmarks and reading history stored on this device remain untouched and available in Guest mode.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: sub,
-                          height: 1.55,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  usePasswordReauth
-                      ? 'To confirm deletion, type $requiredConfirmation and enter your current password below.'
-                      : 'To confirm deletion, type $requiredConfirmation below and verify with your Google account.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: ink,
-                    height: 1.45,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (usePasswordReauth) ...[
-                  TextField(
-                    key: const Key('delete_account_password_input'),
-                    controller: _passwordController,
-                    enabled: !isBusy,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
-                      labelText: 'Current Password',
-                      filled: true,
-                      fillColor: surface,
-                      suffixIcon: IconButton(
-                        icon: PasswordVisibilityIcon(
-                          obscured: _obscurePassword,
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
-                        },
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                TextField(
-                  key: const Key('delete_account_confirmation_input'),
-                  controller: _confirmationController,
-                  enabled: !isBusy,
-                  decoration: InputDecoration(
-                    labelText: 'Type $requiredConfirmation',
-                    filled: true,
-                    fillColor: surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: border),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  key: const Key('delete_account_reason_input'),
-                  controller: _reasonController,
-                  enabled: !isBusy,
-                  maxLength: 255,
-                  decoration: InputDecoration(
-                    labelText: 'Reason (optional)',
-                    filled: true,
-                    fillColor: surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: border),
-                    ),
-                  ),
-                ),
-                if (widget.accountController.errorMessage != null) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    widget.accountController.errorMessage!,
-                    key: const Key('delete_account_error'),
-                    style: const TextStyle(
-                      color: AppColors.statusError,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 18),
-                if (usePasswordReauth)
-                  FilledButton(
-                    key: const Key('delete_account_submit_button'),
-                    onPressed:
-                        (_isPhraseValid &&
-                            _passwordController.text.isNotEmpty &&
-                            !isBusy)
-                        ? _submitPasswordDeletion
-                        : null,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.statusError,
-                      foregroundColor: AppColors.white,
-                      minimumSize: const Size.fromHeight(50),
-                    ),
-                    child: isBusy
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.white,
-                            ),
-                          )
-                        : const Text('Verify Password & Delete Account'),
-                  )
-                else if (widget.accountController.usesWebSignInButton) ...[
-                  if (_isPhraseValid && !isBusy && profile != null) ...[
-                    Text(
-                      'Click below to verify with Google and permanently delete your account:',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.statusError,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 10),
-                    GoogleWebSignInButton(
-                      accountController: widget.accountController,
-                      busyLabel: 'Verifying & Deleting...',
-                      onIdToken: (idToken) async {
-                        final result = await widget.accountController
-                            .deleteAccountWithWebIdToken(
-                              idToken: idToken,
-                              confirmation: _confirmationController.text.trim(),
-                              reason: _reasonController.text.trim().isEmpty
-                                  ? null
-                                  : _reasonController.text.trim(),
-                            );
-                        _handleDeletionResult(result);
-                      },
-                    ),
-                  ] else
-                    FilledButton(
-                      key: const Key('delete_account_submit_button'),
-                      onPressed: null,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.statusError,
-                        foregroundColor: AppColors.white,
-                        minimumSize: const Size.fromHeight(50),
-                      ),
-                      child: isBusy
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.white,
-                              ),
-                            )
-                          : const Text(
-                              'Type DELETE MY ACCOUNT to verify with Google',
-                            ),
-                    ),
-                ] else
-                  FilledButton(
-                    key: const Key('delete_account_submit_button'),
-                    onPressed: (_isPhraseValid && !isBusy && profile != null)
-                        ? _submitDeletion
-                        : null,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.statusError,
-                      foregroundColor: AppColors.white,
-                      minimumSize: const Size.fromHeight(50),
-                    ),
-                    child: isBusy
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.white,
-                            ),
-                          )
-                        : const Text('Verify with Google & Delete Account'),
-                  ),
-              ],
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.lightBackground,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const AuthHeader(
+              backKey: Key('delete_account_back_button'),
+              title: 'Delete account',
+              subtitle: 'This permanently closes your Nyaya Mitra account.',
             ),
-          );
-        },
+            Expanded(
+              child: ListenableBuilder(
+                listenable: Listenable.merge([
+                  widget.accountController,
+                  _confirmationController,
+                  _passwordController,
+                ]),
+                builder: (context, _) {
+                  final profile = widget.accountController.profile;
+                  final isBusy = widget.accountController.isBusy;
+                  final error = widget.accountController.errorMessage;
+                  final usePasswordReauth =
+                      profile != null &&
+                      profile.hasPassword &&
+                      !profile.hasGoogle;
+
+                  return SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(24, 18, 24, 32),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const AuthBannerMessage(
+                              message: 'This cannot be undone.',
+                              detail: 'Read what happens before you continue.',
+                              isError: true,
+                            ),
+                            if (profile != null) ...[
+                              const SizedBox(height: 14),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: surface,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(color: border),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Account',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: sub,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            titleCaseName(profile.displayName),
+                                            key: const Key(
+                                              'delete_account_name',
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w700,
+                                              color: ink,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 9,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                        border: Border.all(color: border),
+                                      ),
+                                      child: Text(
+                                        'ID ${profile.publicUserId}',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.4,
+                                          color: sub,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 14),
+                            heading('What will happen'),
+                            consequence(
+                              'Your account and public ID are permanently deactivated and never reused.',
+                              keeps: false,
+                            ),
+                            consequence(
+                              'Your Google sign-in link is removed and your profile details are anonymized.',
+                              keeps: false,
+                            ),
+                            consequence(
+                              'All device sessions are signed out immediately.',
+                              keeps: false,
+                            ),
+                            const SizedBox(height: 6),
+                            heading('What you keep'),
+                            consequence(
+                              'Bookmarks and reading history on this device stay available in Guest mode.',
+                              keeps: true,
+                            ),
+                            const SizedBox(height: 6),
+                            heading('Confirm deletion'),
+                            const SizedBox(height: 10),
+                            Text(
+                              usePasswordReauth
+                                  ? 'Type $requiredConfirmation and enter your current password to confirm.'
+                                  : 'Type $requiredConfirmation and verify with your Google account to confirm.',
+                              style: TextStyle(
+                                fontSize: 14,
+                                height: 1.5,
+                                color: sub,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            if (error != null) ...[
+                              AuthBannerMessage(
+                                key: const Key('delete_account_error'),
+                                message: error,
+                                isError: true,
+                              ),
+                              const SizedBox(height: 16),
+                            ],
+                            if (usePasswordReauth) ...[
+                              AuthLabeledField(
+                                label: 'Current password',
+                                child: TextField(
+                                  key: const Key(
+                                    'delete_account_password_input',
+                                  ),
+                                  controller: _passwordController,
+                                  enabled: !isBusy,
+                                  obscureText: _obscurePassword,
+                                  autofillHints: const [AutofillHints.password],
+                                  decoration: InputDecoration(
+                                    hintText: 'Current password',
+                                    suffixIcon: IconButton(
+                                      icon: PasswordVisibilityIcon(
+                                        obscured: _obscurePassword,
+                                      ),
+                                      onPressed: () => setState(
+                                        () => _obscurePassword =
+                                            !_obscurePassword,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                            ],
+                            AuthLabeledField(
+                              label: 'Type $requiredConfirmation',
+                              child: TextField(
+                                key: const Key(
+                                  'delete_account_confirmation_input',
+                                ),
+                                controller: _confirmationController,
+                                enabled: !isBusy,
+                                textCapitalization:
+                                    TextCapitalization.characters,
+                                decoration: const InputDecoration(
+                                  hintText: requiredConfirmation,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            AuthLabeledField(
+                              label: 'Reason (optional)',
+                              child: TextField(
+                                key: const Key('delete_account_reason_input'),
+                                controller: _reasonController,
+                                enabled: !isBusy,
+                                maxLength: 255,
+                                decoration: const InputDecoration(
+                                  hintText: 'Tell us why you are leaving',
+                                  counterText: '',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            if (usePasswordReauth)
+                              FilledButton(
+                                key: const Key('delete_account_submit_button'),
+                                onPressed:
+                                    (_isPhraseValid &&
+                                        _passwordController.text.isNotEmpty &&
+                                        !isBusy)
+                                    ? _submitPasswordDeletion
+                                    : null,
+                                style: dangerStyle(),
+                                child: isBusy
+                                    ? busySpinner()
+                                    : const Text('Delete account'),
+                              )
+                            else if (widget
+                                .accountController
+                                .usesWebSignInButton) ...[
+                              if (_isPhraseValid &&
+                                  !isBusy &&
+                                  profile != null) ...[
+                                const Text(
+                                  'Verify with Google below to permanently delete your account.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: danger,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                GoogleWebSignInButton(
+                                  accountController: widget.accountController,
+                                  busyLabel: 'Verifying & Deleting...',
+                                  onIdToken: (idToken) async {
+                                    final result = await widget
+                                        .accountController
+                                        .deleteAccountWithWebIdToken(
+                                          idToken: idToken,
+                                          confirmation: _confirmationController
+                                              .text
+                                              .trim(),
+                                          reason:
+                                              _reasonController.text
+                                                  .trim()
+                                                  .isEmpty
+                                              ? null
+                                              : _reasonController.text.trim(),
+                                        );
+                                    _handleDeletionResult(result);
+                                  },
+                                ),
+                              ] else
+                                FilledButton(
+                                  key: const Key(
+                                    'delete_account_submit_button',
+                                  ),
+                                  onPressed: null,
+                                  style: dangerStyle(),
+                                  child: isBusy
+                                      ? busySpinner()
+                                      : const Text(
+                                          'Verify with Google and delete account',
+                                        ),
+                                ),
+                            ] else
+                              FilledButton(
+                                key: const Key('delete_account_submit_button'),
+                                onPressed:
+                                    (_isPhraseValid &&
+                                        !isBusy &&
+                                        profile != null)
+                                    ? _submitDeletion
+                                    : null,
+                                style: dangerStyle(),
+                                child: isBusy
+                                    ? busySpinner()
+                                    : const Text(
+                                        'Verify with Google and delete account',
+                                      ),
+                              ),
+                            const SizedBox(height: 6),
+                            TextButton(
+                              key: const Key('delete_account_cancel_button'),
+                              onPressed: isBusy
+                                  ? null
+                                  : () => Navigator.of(context).maybePop(),
+                              child: Text(
+                                'Keep my account',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: ink,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

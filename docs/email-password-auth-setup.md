@@ -53,9 +53,9 @@ SQLite (`backend/data/nyaya_mitra.db`) remains separate and unchanged for BNS/BN
 
 ## 5. Testing Commands
 
-- **Backend tests** (run inside isolated non-public PostgreSQL schema `test_nyaya_mitra` using `ENVIRONMENT=staging`):
+- **Backend tests** use a disposable local PostgreSQL database. See [Testing and Acceptance](testing-and-acceptance.md) for database setup.
   ```powershell
-  c:\Users\ashis\Desktop\nyaya-mitra\.venv\Scripts\python.exe -m pytest backend/tests -v
+  .\.venv\Scripts\python.exe -m pytest backend/tests -q --tb=short
   ```
 - **Frontend tests & analysis**:
   ```powershell

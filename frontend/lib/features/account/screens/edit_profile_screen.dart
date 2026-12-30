@@ -111,14 +111,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           child: Container(
             height: 46,
             alignment: Alignment.center,
-            color: selected ? AppColors.legalNavy : Colors.transparent,
-            child: Text(
-              label,
+            child: AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
               style: TextStyle(
                 fontSize: 14,
-                fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 color: selected ? Colors.white : ink,
               ),
+              child: Text(label),
             ),
           ),
         ),
@@ -281,14 +282,43 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             8,
                                           ),
                                         ),
-                                        child: Row(
-                                          children: [
-                                            segment('en', 'English'),
-                                            segment(
-                                              'te',
-                                              '\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41',
-                                            ),
-                                          ],
+                                        child: SizedBox(
+                                          height: 46,
+                                          child: LayoutBuilder(
+                                            builder: (context, box) {
+                                              final half = box.maxWidth / 2;
+                                              return Stack(
+                                                children: [
+                                                  // The bar slides between the two choices.
+                                                  AnimatedPositioned(
+                                                    duration: const Duration(
+                                                      milliseconds: 280,
+                                                    ),
+                                                    curve: Curves.easeOutCubic,
+                                                    left: _language == 'te'
+                                                        ? half
+                                                        : 0,
+                                                    top: 0,
+                                                    bottom: 0,
+                                                    width: half,
+                                                    child: const ColoredBox(
+                                                      color:
+                                                          AppColors.legalNavy,
+                                                    ),
+                                                  ),
+                                                  Row(
+                                                    children: [
+                                                      segment('en', 'English'),
+                                                      segment(
+                                                        'te',
+                                                        '\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41',
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              );
+                                            },
+                                          ),
                                         ),
                                       ),
                                     ),

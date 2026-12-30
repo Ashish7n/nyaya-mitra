@@ -6,6 +6,7 @@ import '../controllers/account_controller.dart';
 import '../screens/email_login_screen.dart';
 import '../screens/register_screen.dart';
 import 'google_web_sign_in_button.dart';
+import '../../../core/theme/app_motion.dart';
 
 /// Profile view shown when the user is browsing as a Guest.
 class ProfileGuestView extends StatelessWidget {
@@ -108,7 +109,7 @@ class ProfileGuestView extends StatelessWidget {
             onPressed: busy
                 ? null
                 : () => Navigator.of(context).push(
-                    MaterialPageRoute(
+                    SmoothPageRoute(
                       builder: (_) =>
                           RegisterScreen(accountController: accountController),
                     ),
@@ -159,7 +160,7 @@ class ProfileGuestView extends StatelessWidget {
             onPressed: busy
                 ? null
                 : () => Navigator.of(context).push(
-                    MaterialPageRoute(
+                    SmoothPageRoute(
                       builder: (_) => EmailLoginScreen(
                         accountController: accountController,
                       ),

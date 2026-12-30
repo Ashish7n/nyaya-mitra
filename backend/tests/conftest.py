@@ -4,23 +4,63 @@ from __future__ import annotations
 
 import os
 import sys
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import pytest
 from alembic import command
 from alembic.config import Config
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 from sqlalchemy import text
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-# Isolate destructive test resets and downgrade/upgrade cycles from public staging data.
-os.environ["TEST_PG_SCHEMA"] = os.getenv("TEST_PG_SCHEMA", "test_nyaya_mitra")
+# Never fall back to a developer or deployment database for destructive tests.
+test_database_url = os.getenv("TEST_DATABASE_URL", "")
+try:
+    test_database = make_url(test_database_url)
+except (ArgumentError, ValueError):
+    raise pytest.UsageError("Set TEST_DATABASE_URL to a disposable local PostgreSQL database.") from None
+if (
+    test_database.drivername not in {"postgresql", "postgresql+psycopg"}
+    or test_database.host not in {"127.0.0.1", "localhost", "::1"}
+    or not (test_database.database or "").startswith("test_")
+    or not test_database.password
+    or test_database.query
+):
+    raise pytest.UsageError(
+        "TEST_DATABASE_URL must use loopback PostgreSQL, a database named test_*, "
+        "a password, and no query parameters."
+    )
+
+os.environ["PYTHON_DOTENV_DISABLED"] = "1"
+os.environ["ENVIRONMENT"] = "staging"
+os.environ["DATABASE_URL"] = test_database_url
+os.environ["TEST_PG_SCHEMA"] = f"test_nyaya_mitra_{uuid.uuid4().hex}"
+os.environ["ALLOWED_ORIGINS"] = "http://localhost:3000"
+os.environ["TRUST_PROXY_HEADERS"] = "false"
+os.environ["TRUSTED_PROXY_CIDRS"] = ""
+
+test_signing_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+os.environ["JWT_PRIVATE_KEY_PEM"] = test_signing_key.private_bytes(
+    serialization.Encoding.PEM,
+    serialization.PrivateFormat.PKCS8,
+    serialization.NoEncryption(),
+).decode("ascii")
+os.environ["JWT_PUBLIC_KEY_PEM"] = test_signing_key.public_key().public_bytes(
+    serialization.Encoding.PEM,
+    serialization.PublicFormat.SubjectPublicKeyInfo,
+).decode("ascii")
 
 from app.core.auth_config import AuthSettings, get_auth_settings  # noqa: E402
 from app.db.pg_database import (  # noqa: E402
+    get_pg_engine,
     get_pg_session_factory,
     get_test_pg_schema,
     load_backend_env,
@@ -79,10 +119,16 @@ def verify_clean_migration_cycle():
     alembic_cfg = Config(str(BACKEND_DIR / "alembic.ini"))
     alembic_cfg.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
 
-    command.downgrade(alembic_cfg, "base")
-    command.upgrade(alembic_cfg, "head")
-    yield
-    reset_test_accounts_and_sequence()
+    schema = get_test_pg_schema()
+    try:
+        command.upgrade(alembic_cfg, "head")
+        command.downgrade(alembic_cfg, "base")
+        command.upgrade(alembic_cfg, "head")
+        yield
+    finally:
+        with get_pg_engine().begin() as connection:
+            connection.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
+        reset_pg_engine()
 
 
 @pytest.fixture(autouse=True)

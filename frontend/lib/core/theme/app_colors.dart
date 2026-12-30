@@ -56,6 +56,9 @@ abstract class AppColors {
   static const Color statusSuccess = Color(0xFF15803D);
   static const Color statusWarning = Color(0xFFB45309);
   static const Color statusError = Color(0xFFB91C1C);
+
+  /// The one red for every destructive action and error.
+  static const Color danger = Color(0xFF9B3A32);
   static const Color statusInfo = Color(0xFF1D4ED8);
 
   /// Dimensional opaque champagne-gold linear gradient matching selected pills & CTAs.

@@ -829,6 +829,7 @@ def test_public_telugu_endpoints_and_postgres_sqlite_isolation():
         "user_preferences",
         "security_events",
         "account_deletion_requests",
+        "content_revisions",
     }
     assert pg_tables == expected_tables
     forbidden = {"user_bookmarks", "user_reading_history", "bookmark_sync", "reading_history_sync", "acts", "chapters", "sections"}

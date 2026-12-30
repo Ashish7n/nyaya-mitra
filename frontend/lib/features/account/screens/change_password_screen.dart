@@ -6,6 +6,7 @@ import '../controllers/account_controller.dart';
 import '../services/auth_validation.dart';
 import '../widgets/auth_form_widgets.dart';
 import 'forgot_password_screen.dart';
+import '../../../core/theme/app_motion.dart';
 
 /// Authenticated password update screen for email/password accounts.
 ///
@@ -216,7 +217,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           ? AuthMessageLink(
                               label: 'Forgot password?',
                               onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute(
+                                SmoothPageRoute(
                                   builder: (_) => ForgotPasswordScreen(
                                     accountController: widget.accountController,
                                   ),

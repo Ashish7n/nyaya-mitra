@@ -5,18 +5,21 @@ import '../controllers/account_controller.dart';
 import '../services/auth_validation.dart';
 import '../widgets/auth_form_widgets.dart';
 import 'email_login_screen.dart';
+import '../../../core/theme/app_motion.dart';
 
 /// Sets a new password using the reset token returned by `/api/v1/auth/verify-reset-otp`.
 class ResetPasswordScreen extends StatefulWidget {
   final AccountController accountController;
   final String resetToken;
   final String? email;
+  final ValueChanged<String>? onReturnToLogin;
 
   const ResetPasswordScreen({
     super.key,
     required this.accountController,
     required this.resetToken,
     this.email,
+    this.onReturnToLogin,
   });
 
   @override
@@ -65,8 +68,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   void _openLogin() {
     final normalizedEmail = widget.email?.trim().toLowerCase();
+    final onReturnToLogin = widget.onReturnToLogin;
+    if (onReturnToLogin != null) {
+      onReturnToLogin(normalizedEmail ?? '');
+      return;
+    }
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
+      SmoothPageRoute(
         builder: (_) => EmailLoginScreen(
           accountController: widget.accountController,
           initialEmail: (normalizedEmail == null || normalizedEmail.isEmpty)

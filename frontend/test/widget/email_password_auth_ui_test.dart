@@ -427,16 +427,33 @@ void main() {
           ProviderScope(
             child: MaterialApp(
               theme: AppTheme.lightTheme,
-              home: ForgotPasswordScreen(accountController: accountController),
+              home: Builder(
+                builder: (context) => Scaffold(
+                  body: TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => EmailLoginScreen(
+                          accountController: accountController,
+                        ),
+                      ),
+                    ),
+                    child: const Text('Open email login'),
+                  ),
+                ),
+              ),
             ),
           ),
         );
         await tester.pumpAndSettle();
 
+        await tester.tap(find.text('Open email login'));
+        await tester.pumpAndSettle();
         await tester.enterText(
-          find.byKey(const Key('forgot_password_email_input')),
+          find.byKey(const Key('login_email_input')),
           'User@Example.com',
         );
+        await tester.tap(find.byKey(const Key('login_forgot_password_link')));
+        await tester.pumpAndSettle();
         await tester.tap(
           find.byKey(const Key('forgot_password_submit_button')),
         );
@@ -508,6 +525,17 @@ void main() {
         await tester.tap(find.byKey(const Key('reset_to_login_button')));
         await tester.pumpAndSettle();
         expect(find.byType(EmailLoginScreen), findsOneWidget);
+        expect(
+          find.byType(EmailLoginScreen, skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(
+          find.byType(ForgotPasswordScreen, skipOffstage: false),
+          findsNothing,
+        );
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text('Open email login'), findsOneWidget);
       },
     );
 

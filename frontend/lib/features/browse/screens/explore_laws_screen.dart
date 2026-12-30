@@ -67,6 +67,7 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
 
   // Stale request protection tokens
   int _activeRequestGeneration = 0;
+  int _chapterRequestGeneration = 0;
   int _searchGeneration = 0;
 
   // Chapter loading & cache scoped to active act
@@ -75,8 +76,7 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
   String? _chaptersErrorMessage;
   List<ChapterSummary> _chapters = [];
   dynamic _expandedChapterNumber;
-  final Map<String, ChapterDetail> _chapterDetailsCache = {};
-  final Map<String, List<BnsSectionSummary>> _chapterSectionsCache = {};
+  final Map<String, ChapterDetail> _chapterDetails = {};
   bool _isLoadingChapterSections = false;
 
   // Search state scoped to active act
@@ -93,12 +93,9 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
     super.initState();
     _repository = widget.repository ?? ref.read(sectionRepositoryProvider);
     _selectedAct = widget.initialAct.trim().toLowerCase();
-    if (widget.initialQuery != null && widget.initialQuery!.trim().isNotEmpty) {
-      final q = widget.initialQuery!.trim();
-      _searchController.text = q;
-      _currentSearchQuery = q;
-      _isSearching = true;
-      _executeSearch(q);
+    final query = widget.initialQuery?.trim();
+    if (query != null && query.isNotEmpty) {
+      setSearchQuery(query);
     }
     _loadChaptersForAct(_selectedAct);
   }
@@ -126,23 +123,13 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
     widget.onLawChanged?.call(cleanAct);
     if (cleanAct == _selectedAct && !_isLoadingChapters) return;
 
-    _debounceTimer?.cancel();
-    _searchGeneration++;
-
     setState(() {
+      _resetSearch();
       _selectedAct = cleanAct;
-      _searchController.clear();
-      _currentSearchQuery = '';
-      _isSearching = false;
-      _isLoadingMoreSearch = false;
-      _searchPage = 1;
-      _searchTotal = 0;
-      _searchResults = [];
-      _searchErrorMessage = null;
       _chapters = [];
       _expandedChapterNumber = null;
-      _chapterDetailsCache.clear();
-      _chapterSectionsCache.clear();
+      _chapterRequestGeneration++;
+      _chapterDetails.clear();
       _isLoadingChapterSections = false;
     });
 
@@ -175,45 +162,30 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
         _hasEverLoaded = true;
         _chaptersErrorMessage = null;
       });
-    } on ApiException catch (e) {
+    } catch (error) {
       if (!mounted || generation != _activeRequestGeneration) return;
       setState(() {
         _isLoadingChapters = false;
         _hasEverLoaded = true;
-        _chaptersErrorMessage = e.message;
-      });
-    } catch (_) {
-      if (!mounted || generation != _activeRequestGeneration) return;
-      setState(() {
-        _isLoadingChapters = false;
-        _hasEverLoaded = true;
-        _chaptersErrorMessage =
-            'Unable to load chapters for ${_selectedAct.toUpperCase()}. Please check your server connection.';
+        _chaptersErrorMessage = error is ApiException
+            ? error.message
+            : 'Unable to load chapters for ${actCode.toUpperCase()}. Please check your server connection.';
       });
     }
   }
 
-  void _toggleChapterExpansion(dynamic chapterNumber) async {
-    if (_expandedChapterNumber == chapterNumber) {
-      setState(() {
-        _expandedChapterNumber = null;
-      });
-      return;
-    }
-
-    setState(() {
-      _expandedChapterNumber = chapterNumber;
-    });
-
+  Future<void> _toggleChapterExpansion(dynamic chapterNumber) async {
+    final generation = ++_chapterRequestGeneration;
+    final opening = _expandedChapterNumber != chapterNumber;
     final targetAct = _selectedAct;
-    final cacheKey = '${targetAct}_$chapterNumber';
-    if (_chapterSectionsCache.containsKey(cacheKey)) {
-      return;
-    }
+    final cacheKey = chapterNumber.toString();
+    final needsLoad = opening && !_chapterDetails.containsKey(cacheKey);
 
     setState(() {
-      _isLoadingChapterSections = true;
+      _expandedChapterNumber = opening ? chapterNumber : null;
+      _isLoadingChapterSections = needsLoad;
     });
+    if (!needsLoad) return;
 
     try {
       final detail = await _repository.getChapterDetail(
@@ -221,22 +193,14 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
         targetAct: targetAct,
       );
 
-      if (!mounted ||
-          _selectedAct != targetAct ||
-          _expandedChapterNumber != chapterNumber) {
-        return;
-      }
-
-      setState(() {
-        _chapterDetailsCache[cacheKey] = detail;
-        _chapterSectionsCache[cacheKey] = detail.sections;
-        _isLoadingChapterSections = false;
-      });
+      if (!mounted || generation != _chapterRequestGeneration) return;
+      setState(() => _chapterDetails[cacheKey] = detail);
     } catch (_) {
-      if (!mounted || _selectedAct != targetAct) return;
-      setState(() {
-        _isLoadingChapterSections = false;
-      });
+      // Leave the cache empty so reopening the chapter retries the request.
+    } finally {
+      if (mounted && generation == _chapterRequestGeneration) {
+        setState(() => _isLoadingChapterSections = false);
+      }
     }
   }
 
@@ -246,25 +210,20 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
       _clearSearch();
       return;
     }
+    _searchGeneration++;
     _debounceTimer = Timer(const Duration(milliseconds: 280), () {
       if (!mounted) return;
       _executeSearch(query);
     });
   }
 
-  void _executeSearch(String query) async {
+  Future<void> _executeSearch(String query) async {
+    _debounceTimer?.cancel();
     final clean = query.trim();
     if (clean.isEmpty) {
       _clearSearch();
       return;
     }
-    if (clean == _currentSearchQuery &&
-        !_isSearching &&
-        _searchErrorMessage == null &&
-        _searchResults.isNotEmpty) {
-      return;
-    }
-
     final targetAct = _selectedAct;
     final generation = ++_searchGeneration;
 
@@ -281,11 +240,7 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
           .withAct(targetAct)
           .searchRankedSections(page: 1, pageSize: 100, search: clean);
 
-      if (!mounted ||
-          generation != _searchGeneration ||
-          _selectedAct != targetAct) {
-        return;
-      }
+      if (!mounted || generation != _searchGeneration) return;
 
       setState(() {
         _searchTotal = response.total;
@@ -296,26 +251,13 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
         );
         _isSearching = false;
       });
-    } on ApiException catch (e) {
-      if (!mounted ||
-          generation != _searchGeneration ||
-          _selectedAct != targetAct) {
-        return;
-      }
+    } catch (error) {
+      if (!mounted || generation != _searchGeneration) return;
       setState(() {
         _isSearching = false;
-        _searchErrorMessage = e.message;
-      });
-    } catch (_) {
-      if (!mounted ||
-          generation != _searchGeneration ||
-          _selectedAct != targetAct) {
-        return;
-      }
-      setState(() {
-        _isSearching = false;
-        _searchErrorMessage =
-            'Unable to search ${targetAct.toUpperCase()} provisions right now.';
+        _searchErrorMessage = error is ApiException
+            ? error.message
+            : 'Unable to search ${targetAct.toUpperCase()} provisions right now.';
       });
     }
   }
@@ -325,6 +267,7 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
 
     final targetAct = _selectedAct;
     final generation = _searchGeneration;
+    final query = _currentSearchQuery;
     final nextPage = _searchPage + 1;
 
     setState(() {
@@ -334,24 +277,16 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
     try {
       final response = await _repository
           .withAct(targetAct)
-          .searchRankedSections(
-            page: nextPage,
-            pageSize: 100,
-            search: _currentSearchQuery,
-          );
+          .searchRankedSections(page: nextPage, pageSize: 100, search: query);
 
-      if (!mounted ||
-          generation != _searchGeneration ||
-          _selectedAct != targetAct) {
-        return;
-      }
+      if (!mounted || generation != _searchGeneration) return;
 
       setState(() {
         _searchPage = nextPage;
         _searchTotal = response.total;
         _searchResults = rankAndFilterSections(
           [..._searchResults, ...response.sections],
-          _currentSearchQuery,
+          query,
           actCode: targetAct,
         );
         _isLoadingMoreSearch = false;
@@ -364,19 +299,19 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
     }
   }
 
-  void _clearSearch() {
+  void _clearSearch() => setState(_resetSearch);
+
+  void _resetSearch() {
     _searchController.clear();
     _debounceTimer?.cancel();
     _searchGeneration++;
-    setState(() {
-      _currentSearchQuery = '';
-      _isSearching = false;
-      _isLoadingMoreSearch = false;
-      _searchPage = 1;
-      _searchTotal = 0;
-      _searchResults = [];
-      _searchErrorMessage = null;
-    });
+    _currentSearchQuery = '';
+    _isSearching = false;
+    _isLoadingMoreSearch = false;
+    _searchPage = 1;
+    _searchTotal = 0;
+    _searchResults = [];
+    _searchErrorMessage = null;
   }
 
   void _openSectionDetail(dynamic sectionNumber) {
@@ -840,18 +775,16 @@ class ExploreLawsScreenState extends ConsumerState<ExploreLawsScreen> {
         ..._chapters.indexed.map((entry) {
           final chapter = entry.$2;
           final isExpanded = _expandedChapterNumber == chapter.chapterNumber;
-          final cacheKey = '${_selectedAct}_${chapter.chapterNumber}';
-          final sections = _chapterSectionsCache[cacheKey];
+          final detail = _chapterDetails[chapter.chapterNumber.toString()];
 
           return Reveal(
             order: entry.$1 < 8 ? entry.$1 : 8,
             child: ExpandableChapterCard(
               chapter: chapter,
-              chapterDetail: _chapterDetailsCache[cacheKey],
+              chapterDetail: detail,
               isExpanded: isExpanded,
-              isLoadingSections:
-                  isExpanded && _isLoadingChapterSections && sections == null,
-              sections: sections,
+              isLoadingSections: isExpanded && _isLoadingChapterSections,
+              sections: detail?.sections,
               onToggle: () => _toggleChapterExpansion(chapter.chapterNumber),
               onSectionTap: _openSectionDetail,
             ),

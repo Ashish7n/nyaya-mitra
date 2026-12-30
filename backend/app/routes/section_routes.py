@@ -1,4 +1,5 @@
 import re
+from contextlib import closing
 from fastapi import APIRouter, HTTPException, Query
 from app.db.database import (
     get_connection,
@@ -51,7 +52,7 @@ def list_sections(
 ):
     offset = (page - 1) * page_size
 
-    with get_connection() as connection:
+    with closing(get_connection()) as connection:
         act_code = _validate_act(act, connection)
         section_cols = get_table_columns(connection, "sections")
 
@@ -82,7 +83,10 @@ def list_sections(
             "FROM sections s "
             "LEFT JOIN chapters c ON s.act_code = c.act_code AND s.chapter_number = c.chapter_number"
         )
-        order_clause = "ORDER BY CAST(s.section_number AS INTEGER) ASC, s.section_number ASC"
+        condition = "s.act_code = ?"
+        filter_params: list = [act_code]
+        section_order = "CAST(s.section_number AS INTEGER) ASC, s.section_number ASC"
+        order_clause = section_order
         order_params: list = []
 
         if search and search.strip():
@@ -100,32 +104,24 @@ def list_sections(
             if "keywords_raw" in section_cols:
                 search_fields.append("s.keywords_raw")
 
-            is_exact_match = False
-            exact_number_val = None
-
             if term.isdigit():
-                is_exact_match = True
                 exact_number_val = str(int(term))
             elif re.match(r"^\d+[a-zA-Z]+$", term):
-                is_exact_match = True
                 exact_number_val = term
             else:
                 check_row = connection.execute(
                     "SELECT section_number FROM sections WHERE act_code = ? AND (section_number = ? OR UPPER(section_number) = UPPER(?))",
                     (act_code, term, term),
                 ).fetchone()
-                if check_row:
-                    is_exact_match = True
-                    exact_number_val = check_row["section_number"]
+                exact_number_val = check_row["section_number"] if check_row else None
 
             like_val = f"%{term}%"
             like_clause = " OR ".join(f"{col} LIKE ?" for col in search_fields)
 
-            if is_exact_match and not include_suffix:
+            if exact_number_val is not None and not include_suffix:
                 condition = "s.act_code = ? AND (s.section_number = ? OR UPPER(s.section_number) = UPPER(?))"
-                params = [act_code, exact_number_val, exact_number_val]
-                count_params = list(params)
-            elif is_exact_match and include_suffix:
+                filter_params.extend([exact_number_val, exact_number_val])
+            elif exact_number_val is not None:
                 suffix_val = f"%{exact_number_val}"
                 condition = (
                     f"s.act_code = ? AND ("
@@ -133,57 +129,37 @@ def list_sections(
                     f"OR UPPER(s.section_number) LIKE UPPER(?) "
                     f"OR {like_clause})"
                 )
-                params = [act_code, exact_number_val, suffix_val] + [like_val] * len(search_fields)
-                count_params = list(params)
+                filter_params.extend([exact_number_val, suffix_val] + [like_val] * len(search_fields))
                 order_clause = (
-                    "ORDER BY "
                     "CASE "
                     "WHEN UPPER(s.section_number) = UPPER(?) THEN 1 "
                     "WHEN UPPER(s.section_number) LIKE UPPER(?) THEN 2 "
                     "ELSE 3 "
                     "END ASC, "
-                    "CAST(s.section_number AS INTEGER) ASC, "
-                    "s.section_number ASC"
+                    f"{section_order}"
                 )
                 order_params = [exact_number_val, suffix_val]
             else:
                 condition = f"s.act_code = ? AND ({like_clause})"
-                params = [act_code] + [like_val] * len(search_fields)
-                count_params = list(params)
+                filter_params.extend([like_val] * len(search_fields))
                 order_clause = (
-                    "ORDER BY "
                     "CASE "
                     "WHEN s.heading_en LIKE ? OR s.heading_te LIKE ? THEN 1 "
                     "WHEN c.heading_en LIKE ? OR c.heading_te LIKE ? THEN 2 "
                     "ELSE 3 "
                     "END ASC, "
-                    "CAST(s.section_number AS INTEGER) ASC, "
-                    "s.section_number ASC"
+                    f"{section_order}"
                 )
                 order_params = [like_val, like_val, like_val, like_val]
 
-            sql = f"""
-                SELECT {select_clause}
-                {from_clause}
-                WHERE {condition}
-            """
-            count_sql = f"SELECT COUNT(*) {from_clause} WHERE {condition}"
-        else:
-            sql = f"""
-                SELECT {select_clause}
-                {from_clause}
-                WHERE s.act_code = ?
-            """
-            count_sql = f"SELECT COUNT(*) {from_clause} WHERE s.act_code = ?"
-            params = [act_code]
-            count_params = [act_code]
-
-        sql += f" {order_clause} LIMIT ? OFFSET ?"
-        params.extend(order_params)
-        params.extend([page_size, offset])
-
-        total = connection.execute(count_sql, count_params).fetchone()[0]
-        rows = connection.execute(sql, params).fetchall()
+        matching_rows = f"{from_clause} WHERE {condition}"
+        total = connection.execute(
+            f"SELECT COUNT(*) {matching_rows}", filter_params
+        ).fetchone()[0]
+        rows = connection.execute(
+            f"SELECT {select_clause} {matching_rows} ORDER BY {order_clause} LIMIT ? OFFSET ?",
+            [*filter_params, *order_params, page_size, offset],
+        ).fetchall()
 
     sections_list = [_normalize_section_payload(dict(row)) for row in rows]
 
@@ -198,7 +174,7 @@ def list_sections(
 
 @router.get("/translation/progress")
 def translation_progress(act: str = Query(default="bns")):
-    with get_connection() as connection:
+    with closing(get_connection()) as connection:
         act_code = _validate_act(act, connection)
         return get_translation_progress(act=act_code, connection=connection)
 
@@ -209,7 +185,7 @@ def get_section(
     act: str = Query(default="bns"),
 ):
     sec_term = section_number.strip()
-    with get_connection() as connection:
+    with closing(get_connection()) as connection:
         act_code = _validate_act(act, connection)
         row = connection.execute("""
             SELECT s.*, c.heading_en AS chapter_heading_en, c.heading_te AS chapter_heading_te
@@ -269,7 +245,7 @@ def get_section_by_language(
         )
 
     sec_term = section_number.strip()
-    with get_connection() as connection:
+    with closing(get_connection()) as connection:
         act_code = _validate_act(act, connection)
         row = connection.execute(
             """

@@ -3,15 +3,18 @@
 ## Current known status
 
 Run automated tests with:
-- **Backend** (from repo root with `.venv` active, targeting isolated `test_nyaya_mitra` schema):
-  `.\.venv\Scripts\python.exe -m pytest backend\tests -v`
-- **Frontend** (from `frontend/`):
-  `flutter analyze` (0 issues), `flutter test` (**268 passing tests** across unit and widget suites), and `dart format --output=none --set-exit-if-changed lib test`.
+- **Backend** runs 37 tests against disposable local PostgreSQL, including an Alembic upgrade, downgrade, and re-upgrade.
+- **Frontend** runs 326 unit and widget tests, static analysis, formatting, and a release web build in CI.
 
-Run backend tests from the repository root with the virtual environment active:
+See the [release readiness report](release-readiness-report.md) for screen coverage, hosted timings, and remaining release checks.
+
+Create a disposable PostgreSQL database named `test_nyaya_mitra` on loopback. Use a login that can create schemas in that database. The suite creates and removes a unique schema for each run, generates its own signing keys, and disables `backend/.env` loading.
+
+Run backend tests from the repository root with the virtual environment active.
 
 ``` powershell
-.\.venv\Scripts\python.exe -m pytest backend\tests -v
+$env:TEST_DATABASE_URL = 'postgresql://postgres:your-local-test-password@127.0.0.1:5432/test_nyaya_mitra'
+.\.venv\Scripts\python.exe -m pytest backend\tests -q --tb=short
 ```
 
 ## Backend expectations
@@ -107,16 +110,16 @@ The verified SQLite database contains 358 total sections, 315 translated, and 43
 ### 2. Manual Release Verification Checklist (To Be Run On Final Target Deployments)
 - [x] Backend running on `http://127.0.0.1:8000` via Uvicorn.
 - [x] Flutter web build completes cleanly into `frontend/build/web`.
-- [ ] In live browser: Search `42` (numeric) and verify exact Section 42 card renders.
-- [ ] In live browser: Search `murder` (text) and verify Section 103 card renders.
+- [x] In the local release browser build, typing `42` shows Section 42 first, including with accessibility enabled.
+- [x] In the local release browser build, typing `murder` shows Section 103.
 - [ ] In live browser: Open Section 1; verify "Previous" button is disabled and "Next" goes to Section 2.
 - [ ] In live browser: Open Section 358; verify "Next" button is disabled and "Previous" goes to Section 357.
 - [ ] In live browser: Switch to Telugu on Section 1 (translated); verify Telugu legal text renders.
 - [ ] In live browser: Switch to Telugu on Section 358 (untranslated); verify alert banner renders and English switch works.
 - [ ] In live browser: Toggle Bookmark on Section 1; navigate to Saved tab; verify Section 1 appears.
 - [ ] In live browser: Refresh browser page; verify Saved item and Theme preference persist.
-- [ ] In live browser: Stop backend; attempt opening Section 10; verify recoverable error card with Retry button renders.
-- [ ] In live browser: Restart backend; click Retry; verify Section 10 content loads.
+- [ ] With the backend unavailable, open an included provision and verify it loads from the bundled dataset. Confirm that an account operation reports a recoverable connection error.
+- [ ] Restore the backend and verify account operations recover.
 
 ## Performance
 

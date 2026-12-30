@@ -11,6 +11,7 @@ import '../controllers/account_controller.dart';
 import '../widgets/google_web_sign_in_button.dart';
 import 'email_login_screen.dart';
 import 'register_screen.dart';
+import '../../../core/theme/app_motion.dart';
 
 /// First-launch Welcome screen. Always light, as designed.
 /// Signing in is handled by the existing [AccountController]; the startup
@@ -140,7 +141,7 @@ class WelcomeScreen extends StatelessWidget {
                 fontFamily: _font,
                 fontSize: 38,
                 fontWeight: FontWeight.w900,
-                height: 1.25,
+                height: 1,
                 color: AppColors.legalNavy,
               ),
             ),
@@ -300,7 +301,7 @@ class WelcomeScreen extends StatelessWidget {
           onPressed: busy
               ? null
               : () => Navigator.of(context).push(
-                  MaterialPageRoute(
+                  SmoothPageRoute(
                     builder: (_) =>
                         EmailLoginScreen(accountController: accountController),
                   ),
@@ -313,7 +314,7 @@ class WelcomeScreen extends StatelessWidget {
           onPressed: busy
               ? null
               : () => Navigator.of(context).push(
-                  MaterialPageRoute(
+                  SmoothPageRoute(
                     builder: (_) =>
                         RegisterScreen(accountController: accountController),
                   ),

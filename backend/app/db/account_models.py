@@ -134,7 +134,7 @@ class User(AccountBase):
             name="ck_users_preferred_language",
         ),
         CheckConstraint(
-            "role IN ('user', 'admin')",
+            "role IN ('user', 'admin', 'content_admin')",
             name="ck_users_role",
         ),
         Index("ix_users_account_status", "account_status"),
@@ -459,3 +459,21 @@ class AuthRateLimit(AccountBase):
         ),
         Index("ix_auth_rate_limits_expires_at", "expires_at"),
     )
+
+class ContentRevision(AccountBase):
+    __tablename__ = "content_revisions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    act: Mapped[str] = mapped_column(String(8))
+    section_number: Mapped[str] = mapped_column(String(32))
+    language: Mapped[str] = mapped_column(String(2))
+    author_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    reviewer_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    base_id: Mapped[int | None] = mapped_column(ForeignKey("content_revisions.id"))
+    before: Mapped[dict] = mapped_column(JSONB)
+    document: Mapped[dict] = mapped_column(JSONB)
+    reason: Mapped[str] = mapped_column(Text)
+    review_note: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(12), server_default="pending")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

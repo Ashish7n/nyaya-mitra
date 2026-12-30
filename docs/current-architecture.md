@@ -25,7 +25,7 @@ nyaya-mitra/
 │   │   ├── lexindia.db                 # Retained original historical SQLite database
 │   │   ├── nyaya_mitra.db              # Active statutory SQLite database (BNS/BNSS/BSA)
 │   │   └── laws/{bns,bnss,bsa}/        # Canonical source PDFs, JSONs, and backups
-│   ├── tests/                          # Backend pytest suites (test_nyaya_mitra schema)
+│   ├── tests/                          # Backend pytest suites (disposable local PostgreSQL)
 │   ├── alembic.ini
 │   ├── requirements.txt
 │   └── .env.example

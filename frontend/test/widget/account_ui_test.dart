@@ -87,6 +87,8 @@ void main() {
         );
 
         var currentDisplayName = 'Meera Sharma';
+        var rejectProfileUpdate = true;
+        var rejectSessionLoad = true;
         final sessions = [
           {
             'session_id': 'sess-current',
@@ -151,6 +153,13 @@ void main() {
             );
           }
           if (req.method == 'PATCH' && req.url.path == '/api/v1/users/me') {
+            if (rejectProfileUpdate) {
+              rejectProfileUpdate = false;
+              return http.Response(
+                '{"detail":"Profile update was rejected."}',
+                400,
+              );
+            }
             currentDisplayName =
                 body['display_name']?.toString() ?? currentDisplayName;
             return http.Response(
@@ -170,6 +179,13 @@ void main() {
           }
           if (req.method == 'GET' &&
               req.url.path == '/api/v1/users/me/sessions') {
+            if (rejectSessionLoad) {
+              rejectSessionLoad = false;
+              return http.Response(
+                '{"detail":"Session list is unavailable."}',
+                400,
+              );
+            }
             return http.Response(jsonEncode({'sessions': sessions}), 200);
           }
           if (req.method == 'DELETE' &&
@@ -306,6 +322,11 @@ void main() {
         await tester.ensureVisible(saveBtn);
         await tester.tap(saveBtn);
         await tester.pumpAndSettle();
+        expect(find.text('Profile update was rejected.'), findsOneWidget);
+        expect(accountController.profile?.displayName, 'Meera Sharma');
+        await tester.ensureVisible(saveBtn);
+        await tester.tap(saveBtn);
+        await tester.pumpAndSettle();
         expect(accountController.profile?.displayName, 'Meera Dev');
 
         // Stay on Profile: Sessions and Delete are now part of it.
@@ -318,6 +339,9 @@ void main() {
         );
         await tester.ensureVisible(sessionsTile);
         await tester.tap(sessionsTile);
+        await tester.pumpAndSettle();
+        expect(find.text('Session list is unavailable.'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('sessions_refresh_button')));
         await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('session_item_sess-current')),

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../shared/widgets/app_snack.dart';
 import '../controllers/account_controller.dart';
 import 'auth_theme.dart';
 import 'google_web_sign_in_button.dart';
@@ -481,16 +480,7 @@ class AuthGoogleOptionSection extends StatelessWidget {
                 ? null
                 : () async {
                     final ok = await accountController.signInWithGoogle();
-                    if (!context.mounted) return;
-                    if (ok) {
-                      onSignedIn();
-                    } else if (accountController.errorMessage != null) {
-                      AppSnack.show(
-                        context,
-                        accountController.errorMessage!,
-                        kind: SnackKind.error,
-                      );
-                    }
+                    if (ok) onSignedIn();
                   },
             icon: const Icon(Icons.login_rounded, size: 18),
             label: const Text('Continue with Google'),

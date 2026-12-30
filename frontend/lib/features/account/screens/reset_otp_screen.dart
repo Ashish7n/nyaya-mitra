@@ -8,17 +8,20 @@ import '../services/auth_validation.dart';
 import '../widgets/auth_form_widgets.dart';
 import '../widgets/otp_code_input.dart';
 import 'reset_password_screen.dart';
+import '../../../core/theme/app_motion.dart';
 
 /// Verifies a 6-digit password reset OTP via `/api/v1/auth/verify-reset-otp`
 /// before advancing to [ResetPasswordScreen].
 class ResetOtpScreen extends StatefulWidget {
   final AccountController accountController;
   final String? initialEmail;
+  final ValueChanged<String>? onReturnToLogin;
 
   const ResetOtpScreen({
     super.key,
     required this.accountController,
     this.initialEmail,
+    this.onReturnToLogin,
   });
 
   @override
@@ -101,11 +104,12 @@ class _ResetOtpScreenState extends State<ResetOtpScreen> {
     if (resetToken != null) {
       _countdownTicker?.cancel();
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
+        SmoothPageRoute(
           builder: (_) => ResetPasswordScreen(
             accountController: widget.accountController,
             email: email,
             resetToken: resetToken,
+            onReturnToLogin: widget.onReturnToLogin,
           ),
         ),
       );

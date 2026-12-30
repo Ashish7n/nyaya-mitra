@@ -17,6 +17,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../models/legal_section.dart';
+import '../services/approved_content.dart';
+import '../../account/providers/account_provider.dart';
+import '../../account/services/admin_navigation.dart';
 import '../services/section_repository.dart';
 import '../widgets/section_detail_panels.dart';
 import '../widgets/section_text_view.dart';
@@ -464,6 +467,10 @@ class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(approvedContentProvider);
+    final canEdit = canEditContent(
+      ref.watch(accountControllerProvider).profile?.role,
+    );
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final legacyBm = _bookmarkController;
@@ -520,6 +527,17 @@ class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                       onPressed: () => Navigator.of(context).maybePop(),
                     ),
                     const Spacer(),
+                    if (canEdit && _detail != null)
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined),
+                        tooltip: 'Edit provision',
+                        onPressed: () => openAdminPanel(
+                          context,
+                          act: _resolvedActCode,
+                          section: _currentSectionNumber.toString(),
+                          language: _currentLanguage,
+                        ),
+                      ),
                     IconButton(
                       key: const Key('bookmark_action_button'),
                       icon: Icon(
@@ -578,6 +596,7 @@ class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
 
     final isUntranslatedTelugu =
         _currentLanguage == 'te' &&
+        _approvedProvision == null &&
         (_languageSection?.isMissingTelugu ??
             (_detail?.hasValidTelugu != true));
 
@@ -810,7 +829,10 @@ class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
   String? _surfaceTitle() {
     final text = _getDisplayText();
     final num = _currentSectionNumber.toString();
-    if (RegExp('^\\s*${RegExp.escape(num)}\\.').hasMatch(text)) return null;
+    if (_approvedProvision == null &&
+        RegExp('^\\s*${RegExp.escape(num)}\\.').hasMatch(text)) {
+      return null;
+    }
     final h = displaySectionHeading(_getDisplayHeading());
     if (h.isEmpty) return null;
     return '$num. $h.';
@@ -844,6 +866,7 @@ class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
         child: StatuteText(
           title: _surfaceTitle(),
           text: _getDisplayText(),
+          blocks: _approvedProvision?.blocks,
           isDark: isDark,
           isTelugu: _currentLanguage == 'te',
         ),
@@ -967,7 +990,13 @@ class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
     );
   }
 
+  ApprovedProvision? get _approvedProvision => ref
+      .read(approvedContentProvider)
+      .get(_resolvedActCode, _currentSectionNumber, _currentLanguage);
+
   String _getDisplayHeading() {
+    final approved = _approvedProvision;
+    if (approved != null) return approved.heading;
     if (_currentLanguage == 'te') {
       final langHead = _languageSection?.heading.trim() ?? '';
       if (langHead.isNotEmpty) return langHead;
@@ -981,6 +1010,16 @@ class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
   }
 
   String _getDisplayText() {
+    final approved = _approvedProvision;
+    if (approved != null) {
+      return approved.blocks
+          .map(
+            (block) => block.marker.isEmpty
+                ? block.text
+                : '${block.marker} ${block.text}',
+          )
+          .join('\n');
+    }
     if (_currentLanguage == 'te') {
       final langText = _languageSection?.text.trim() ?? '';
       if (langText.isNotEmpty) return langText;

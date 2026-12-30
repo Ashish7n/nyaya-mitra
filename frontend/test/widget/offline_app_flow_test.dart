@@ -144,6 +144,11 @@ void main() {
         );
         await tester.ensureVisible(searchField);
         await tester.enterText(searchField, '5');
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(searchField).controller?.text, '5');
+        expect(find.byKey(const Key('search_result_bns_5')), findsOneWidget);
+
         await tester.testTextInput.receiveAction(TextInputAction.search);
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('search_result_bns_5')), findsOneWidget);

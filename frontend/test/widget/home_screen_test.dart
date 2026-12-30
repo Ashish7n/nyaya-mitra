@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nyaya_mitra/core/config/app_config.dart';
 import 'package:nyaya_mitra/core/network/api_client.dart';
+import 'package:nyaya_mitra/core/providers/core_providers.dart';
 import 'package:nyaya_mitra/core/storage/local_storage_service.dart';
 import 'package:nyaya_mitra/core/theme/theme_controller.dart';
 import 'package:nyaya_mitra/features/bookmarks/controllers/bookmark_controller.dart';
@@ -13,6 +14,7 @@ import 'package:nyaya_mitra/features/bookmarks/models/bookmarked_section.dart';
 import 'package:nyaya_mitra/features/browse/screens/explore_laws_screen.dart';
 import 'package:nyaya_mitra/features/history/controllers/history_controller.dart';
 import 'package:nyaya_mitra/features/history/models/history_item.dart';
+import 'package:nyaya_mitra/features/history/screens/history_screen.dart';
 import 'package:nyaya_mitra/features/home/screens/home_screen.dart';
 import 'package:nyaya_mitra/features/bookmarks/screens/saved_screen.dart';
 import 'package:nyaya_mitra/features/sections/screens/section_detail_screen.dart';
@@ -312,10 +314,46 @@ void main() {
       expect(find.byKey(const Key('recent_bns_100')), findsOneWidget);
     });
 
+    testWidgets(
+      'Reading History shows an empty state and opens a saved visit',
+      (tester) async {
+        await tester.runAsync(historyController.initialize);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              sectionRepositoryProvider.overrideWithValue(repository),
+            ],
+            child: MaterialApp(
+              home: HistoryScreen(historyController: historyController),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('No reading history yet'), findsOneWidget);
+
+        await tester.runAsync(
+          () => historyController.recordVisit(
+            HistoryItem(
+              sectionNumber: 42,
+              headingEn: 'Previously read provision',
+              headingTe: null,
+              lastViewedAt: DateTime.utc(2026, 12, 29),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Previously read provision'));
+        await tester.pumpAndSettle();
+        expect(find.text('SECTION 42'), findsOneWidget);
+      },
+    );
+
     testWidgets('Tapping recent section item opens SectionDetailScreen', (
       tester,
     ) async {
       await tester.runAsync(() async {
+        // NavGuard uses wall-clock time and can carry a tap over from the previous test.
+        await Future<void>.delayed(const Duration(milliseconds: 450));
         await historyController.initialize();
         await bookmarkController.initialize();
 

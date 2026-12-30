@@ -5,16 +5,19 @@ import '../controllers/account_controller.dart';
 import '../services/auth_validation.dart';
 import '../widgets/auth_form_widgets.dart';
 import 'reset_otp_screen.dart';
+import '../../../core/theme/app_motion.dart';
 
 /// Requests a 6-digit password reset OTP without disclosing account existence.
 class ForgotPasswordScreen extends StatefulWidget {
   final AccountController accountController;
   final String? initialEmail;
+  final ValueChanged<String>? onReturnToLogin;
 
   const ForgotPasswordScreen({
     super.key,
     required this.accountController,
     this.initialEmail,
+    this.onReturnToLogin,
   });
 
   @override
@@ -61,10 +64,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final targetEmail =
         email ?? AuthValidation.normalizeEmail(_emailController.text);
     Navigator.of(context).push(
-      MaterialPageRoute(
+      SmoothPageRoute(
         builder: (_) => ResetOtpScreen(
           accountController: widget.accountController,
           initialEmail: targetEmail.isEmpty ? null : targetEmail,
+          onReturnToLogin: widget.onReturnToLogin,
         ),
       ),
     );

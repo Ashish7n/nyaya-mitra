@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../services/approved_content.dart';
 
 /// Statutory text with hanging sub-section numbers. The wording is shown
 /// exactly as stored; only the layout (indent and number column) is added.
@@ -8,12 +9,14 @@ class StatuteText extends StatelessWidget {
   const StatuteText({
     super.key,
     this.title,
+    this.blocks,
     required this.text,
     required this.isDark,
     required this.isTelugu,
   });
 
   final String? title;
+  final List<ProvisionBlock>? blocks;
   final String text;
   final bool isDark;
   final bool isTelugu;
@@ -46,24 +49,55 @@ class StatuteText extends StatelessWidget {
         TextStyle(fontSize: 17, height: 1.75, color: ink);
     final numStyle = base.copyWith(fontWeight: FontWeight.w700, color: gold);
 
-    Widget clause(String n, String body) {
-      final lvl = _level(n);
+    Widget numberedBlock(String marker, String body, int level) {
       return Padding(
-        padding: EdgeInsets.only(top: 10, left: lvl * 22.0),
+        padding: EdgeInsets.only(top: 10, left: level * 22.0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(width: 34, child: Text('($n)', style: numStyle)),
+            SizedBox(width: 34, child: Text(marker, style: numStyle)),
             Expanded(child: Text(body, style: base)),
           ],
         ),
       );
     }
 
+    Widget clause(String n, String body) =>
+        numberedBlock('($n)', body, _level(n));
+
     final children = <Widget>[];
     if (title != null) {
       children.add(
         Text(title!, style: base.copyWith(fontWeight: FontWeight.w700)),
+      );
+    }
+    final structured = blocks;
+    if (structured != null) {
+      for (final block in structured) {
+        final level = switch (block.kind) {
+          'clause' => 1,
+          'subclause' => 2,
+          _ => 0,
+        };
+        if (block.marker.isEmpty) {
+          children.add(
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                block.text,
+                style: block.kind == 'heading'
+                    ? base.copyWith(fontWeight: FontWeight.w700)
+                    : base,
+              ),
+            ),
+          );
+        } else {
+          children.add(numberedBlock(block.marker, block.text, level));
+        }
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
       );
     }
     for (final raw in text.split(RegExp(r'\r?\n'))) {

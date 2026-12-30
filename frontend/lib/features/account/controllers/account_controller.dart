@@ -99,30 +99,24 @@ class AccountController extends ChangeNotifier {
 
   int resendCooldownSecondsFor(String purpose, String email) {
     final normalized = AuthValidation.normalizeEmail(email);
-    final until = normalized.isEmpty
-        ? _resendCooldownUntil
-        : _otpCooldownsByKey[_otpKey(purpose, normalized)];
-    if (until == null) return 0;
-    final remaining = until.difference(_nowProvider()).inSeconds;
-    return remaining > 0 ? remaining : 0;
+    if (normalized.isEmpty) return resendCooldownSeconds;
+    return _secondsUntil(_otpCooldownsByKey[_otpKey(purpose, normalized)]);
   }
 
   int otpRemainingSecondsFor(String purpose, String email) {
     final normalized = AuthValidation.normalizeEmail(email);
     if (normalized.isEmpty) return 0;
-    final expiresAt = _otpExpiryByKey[_otpKey(purpose, normalized)];
-    if (expiresAt == null) return 0;
-    final remaining = expiresAt.difference(_nowProvider()).inSeconds;
-    return remaining > 0 ? remaining : 0;
+    return _secondsUntil(_otpExpiryByKey[_otpKey(purpose, normalized)]);
   }
 
   bool hasTrackedOtpWindow(String purpose, String email) =>
       _otpExpiryByKey.containsKey(_otpKey(purpose, email));
 
-  int get resendCooldownSeconds {
-    final until = _resendCooldownUntil;
-    if (until == null) return 0;
-    final remaining = until.difference(_nowProvider()).inSeconds;
+  int get resendCooldownSeconds => _secondsUntil(_resendCooldownUntil);
+
+  int _secondsUntil(DateTime? deadline) {
+    if (deadline == null) return 0;
+    final remaining = deadline.difference(_nowProvider()).inSeconds;
     return remaining > 0 ? remaining : 0;
   }
 
@@ -819,10 +813,16 @@ class AccountController extends ChangeNotifier {
     }
   }
 
+  /// Admin calls reuse the current Google or email session and refresh flow.
+  /// A role denial does not mean the account itself has been suspended.
+  Future<T> executeAdminRequest<T>(Future<T> Function(String) request) =>
+      _executeAuthenticated(request, clearOnForbidden: false);
+
   /// Executes an authenticated backend call with single-flight 401 refresh retry.
   Future<T> _executeAuthenticated<T>(
-    Future<T> Function(String accessToken) request,
-  ) async {
+    Future<T> Function(String accessToken) request, {
+    bool clearOnForbidden = true,
+  }) async {
     final stored = await _tokenStorage.readTokens();
     if (stored == null) {
       throw const UnauthorizedException('Authentication session unavailable.');
@@ -844,6 +844,7 @@ class AccountController extends ChangeNotifier {
         );
         rethrow;
       } on ForbiddenException catch (e) {
+        if (!clearOnForbidden) rethrow;
         await _clearSessionState(
           nextState: AccountAuthState.sessionExpired,
           error: e.message,
@@ -851,6 +852,7 @@ class AccountController extends ChangeNotifier {
         rethrow;
       }
     } on ForbiddenException catch (e) {
+      if (!clearOnForbidden) rethrow;
       await _clearSessionState(
         nextState: AccountAuthState.sessionExpired,
         error: e.message,

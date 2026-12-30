@@ -13,7 +13,7 @@ TextStyle logoTextStyle(double size, Color color) => TextStyle(
   fontFamily: AppTypography.displaySerifFamily,
   fontSize: size,
   fontWeight: FontWeight.w900,
-  height: 1.25,
+  height: 1,
   color: color,
   // Never inherit Flutter's yellow fallback underline when there is no
   // Material ancestor (as in the launch overlay).
@@ -177,6 +177,7 @@ const double _kDockEnd = 5100;
 const double _kTotal = 6600;
 const double _kFinalScale = 38 / 44;
 const double _kLogoSize = 44;
+const double _kTitleSize = 38;
 
 double _seg(double ms, double a, double b, Curve c) =>
     c.transform(((ms - a) / (b - a)).clamp(0.0, 1.0));
@@ -200,8 +201,7 @@ class AnimatedLockup extends StatelessWidget {
   Widget build(BuildContext context) {
     const f = _kLogoSize;
     final nw = _measure('N', f).width;
-    final ym = _measure('yaya Mitra', f);
-    final tw = ym.width;
+    final tw = _measure('yaya Mitra', f).width;
     final draw = _seg(ms, 0, _kDrawEnd, Curves.easeInOutSine);
     final glide = _seg(ms, _kGlideStart, _kGlideEnd, Curves.easeInOutCubic);
     final rule = _seg(ms, _kGlideEnd + 100, _kRuleEnd, Curves.easeOutCubic);
@@ -212,7 +212,7 @@ class AnimatedLockup extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            height: ym.height,
+            height: f,
             child: Transform.translate(
               offset: Offset((1 - glide) * tw / 2, 0),
               child: Row(
@@ -223,6 +223,7 @@ class AnimatedLockup extends StatelessWidget {
                     width: tw,
                     child: Text(
                       'yaya Mitra',
+                      semanticsLabel: 'Nyaya Mitra',
                       softWrap: false,
                       style: logoTextStyle(f, color),
                     ),
@@ -304,9 +305,10 @@ class HandoffTitle extends StatefulWidget {
 
   /// Size of the title slot at its final size.
   static Size slotSize() {
-    final ym = _measure('yaya Mitra', _kLogoSize);
-    final w = _measure('N', _kLogoSize).width + ym.width;
-    return Size(w * _kFinalScale, ym.height * _kFinalScale);
+    final w =
+        _measure('N', _kLogoSize).width +
+        _measure('yaya Mitra', _kLogoSize).width;
+    return Size(w * _kFinalScale, _kTitleSize);
   }
 
   @override
@@ -330,7 +332,6 @@ class _HandoffTitleState extends State<HandoffTitle> {
     final screen = MediaQuery.sizeOf(context);
     final slot = HandoffTitle.slotSize();
     final w = slot.width / _kFinalScale;
-    final h = slot.height / _kFinalScale;
     return SizedBox(
       width: slot.width,
       height: slot.height,
@@ -346,7 +347,8 @@ class _HandoffTitleState extends State<HandoffTitle> {
           }
           // Start centred on the screen, end exactly in the slot.
           final dx = ((screen.width - w) / 2 - origin.dx) * (1 - dock);
-          final dy = (screen.height / 2 - h / 2 - origin.dy) * (1 - dock);
+          final dy =
+              (screen.height / 2 - _kLogoSize / 2 - origin.dy) * (1 - dock);
           final scale = 1 + (_kFinalScale - 1) * dock;
           return Opacity(
             opacity: _measured ? 1 : 0,

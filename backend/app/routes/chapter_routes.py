@@ -1,3 +1,5 @@
+from contextlib import closing
+
 from fastapi import APIRouter, HTTPException, Query
 from app.db.database import (
     get_connection,
@@ -84,7 +86,7 @@ def _validate_act(act: str, connection) -> str:
 @router.get("/")
 def list_chapters(act: str = Query(default="bns")):
     """Lists all chapters for the specified law."""
-    with get_connection() as connection:
+    with closing(get_connection()) as connection:
         act_code = _validate_act(act, connection)
         select_clause = _chapter_select_clause(get_table_columns(connection, "chapters"))
         section_cols = get_table_columns(connection, "sections")
@@ -137,7 +139,7 @@ def list_chapters(act: str = Query(default="bns")):
 def get_chapter(chapter_number: str, act: str = Query(default="bns")):
     """Retrieves metadata and contained sections for a specific chapter."""
     c_term = chapter_number.strip()
-    with get_connection() as connection:
+    with closing(get_connection()) as connection:
         act_code = _validate_act(act, connection)
         chapter_select = _chapter_select_clause(get_table_columns(connection, "chapters"))
         section_cols = get_table_columns(connection, "sections")

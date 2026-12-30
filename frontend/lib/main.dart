@@ -7,6 +7,7 @@ import 'core/providers/language_provider.dart';
 import 'core/providers/reading_scale_provider.dart';
 import 'core/providers/theme_provider.dart';
 import 'features/account/providers/account_provider.dart';
+import 'features/sections/services/approved_content.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +23,7 @@ void main() async {
   // by backend reachability.
   final accountController = container.read(accountControllerProvider);
   unawaited(accountController.initialize());
+  unawaited(container.read(approvedContentProvider).start());
 
   runApp(
     UncontrolledProviderScope(

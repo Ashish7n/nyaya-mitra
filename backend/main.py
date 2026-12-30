@@ -1,11 +1,71 @@
+import logging
+from time import perf_counter
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.datastructures import MutableHeaders
+from starlette.middleware.gzip import GZipMiddleware
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.auth_config import resolve_cors_settings
 from app.db.pg_database import load_backend_env
 from app.routes.api_v1_routes import router as api_v1_router
 from app.routes.chapter_routes import router as chapter_router
+from app.routes.content_admin import router as content_admin_router
 from app.routes.section_routes import router as section_router
+
+
+logger = logging.getLogger("uvicorn.error")
+SLOW_RESPONSE_SECONDS = 1.0
+
+
+class ResponseTiming:
+    """Measure origin time to response headers without recording request data."""
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        started = perf_counter()
+
+        async def send_timed(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                elapsed = perf_counter() - started
+                route = getattr(scope.get("route"), "path", "<unmatched>")
+                if route == "/":
+                    MutableHeaders(scope=message).append(
+                        "Server-Timing", f"origin;dur={elapsed * 1000:.1f}"
+                    )
+                if elapsed >= SLOW_RESPONSE_SECONDS:
+                    logger.warning(
+                        "Slow response route=%s status=%d origin_header_ms=%.1f",
+                        route,
+                        message["status"],
+                        elapsed * 1000,
+                    )
+            await send(message)
+
+        await self.app(scope, receive, send_timed)
+
+
+class PublicContentCompression:
+    """Compress large statutory responses while leaving account traffic alone."""
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+        self.compressed = GZipMiddleware(app, minimum_size=1024, compresslevel=3)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["method"] == "GET":
+            resource = scope["path"].strip("/").partition("/")[0]
+            if resource in {"sections", "chapters"}:
+                await self.compressed(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
 
 
 def create_app(
@@ -21,6 +81,7 @@ def create_app(
     )
 
     application = FastAPI(title="Nyaya Mitra API")
+    application.add_middleware(PublicContentCompression)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,
@@ -28,10 +89,12 @@ def create_app(
         allow_methods=["GET", "HEAD", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "Accept"],
     )
+    application.add_middleware(ResponseTiming)
 
     application.include_router(section_router)
     application.include_router(chapter_router)
     application.include_router(api_v1_router)
+    application.include_router(content_admin_router)
 
     @application.get("/")
     def home():

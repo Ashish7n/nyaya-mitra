@@ -5,10 +5,10 @@ import '../../../core/theme/app_colors.dart';
 import '../controllers/account_controller.dart';
 import '../services/auth_validation.dart';
 import '../widgets/auth_form_widgets.dart';
-import '../widgets/profile_registered_view.dart' show titleCaseName;
 import 'email_login_screen.dart';
 import 'forgot_password_screen.dart';
 import 'email_verification_screen.dart';
+import '../../../core/theme/app_motion.dart';
 
 /// Registration screen for creating a Nyaya Mitra email/password account.
 ///
@@ -65,7 +65,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (ok) {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
+        SmoothPageRoute(
           builder: (_) => EmailVerificationScreen(
             accountController: widget.accountController,
             email: normalizedEmail,
@@ -82,7 +82,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _openForgotPassword() {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      SmoothPageRoute(
         builder: (_) =>
             ForgotPasswordScreen(accountController: widget.accountController),
       ),
@@ -91,7 +91,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _openLogin() {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
+      SmoothPageRoute(
         builder: (_) =>
             EmailLoginScreen(accountController: widget.accountController),
       ),
@@ -104,7 +104,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (p != null) {
       AppSnack.show(
         context,
-        'Signed in as ${titleCaseName(p.displayName)} (${p.publicUserId})',
+        'Signed in as ${p.displayName} (${p.publicUserId})',
         kind: SnackKind.success,
       );
     }

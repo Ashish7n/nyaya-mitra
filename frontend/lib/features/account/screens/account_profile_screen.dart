@@ -98,7 +98,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
       });
       AppSnack.show(
         context,
-        'Switched to ${titleCaseName(profile.displayName)} (${profile.publicUserId}). Local bookmarks & history preserved.',
+        'Switched to ${profile.displayName} (${profile.publicUserId}). Local bookmarks & history preserved.',
         kind: SnackKind.success,
       );
     }
@@ -137,9 +137,12 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                         }
                       });
                     }
-                    return ProfileGuestView(
-                      accountController: widget.accountController,
-                      onGoogleSignIn: _googleSignIn,
+                    return _swap(
+                      true,
+                      ProfileGuestView(
+                        accountController: widget.accountController,
+                        onGoogleSignIn: _googleSignIn,
+                      ),
                     );
                   }
                   _hadProfile = true;
@@ -149,17 +152,20 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                     _selectedLanguage = profile.preferredLanguage;
                   }
 
-                  return ProfileRegisteredView(
-                    accountController: widget.accountController,
-                    formKey: _formKey,
-                    nameController: _nameController,
-                    selectedLanguage: _selectedLanguage,
-                    onLanguageChanged: (lang) =>
-                        setState(() => _selectedLanguage = lang),
-                    onSaveChanges: _saveChanges,
-                    onSwitchGoogleAccount: _switchGoogleAccount,
-                    onHandleSwitchResult: _handleSwitchResult,
-                    onConfirmSignOut: _confirmSignOut,
+                  return _swap(
+                    false,
+                    ProfileRegisteredView(
+                      accountController: widget.accountController,
+                      formKey: _formKey,
+                      nameController: _nameController,
+                      selectedLanguage: _selectedLanguage,
+                      onLanguageChanged: (lang) =>
+                          setState(() => _selectedLanguage = lang),
+                      onSaveChanges: _saveChanges,
+                      onSwitchGoogleAccount: _switchGoogleAccount,
+                      onHandleSwitchResult: _handleSwitchResult,
+                      onConfirmSignOut: _confirmSignOut,
+                    ),
                   );
                 },
               ),
@@ -172,6 +178,14 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
 
   bool _hadProfile = false;
 
+  /// Cross-fades between the guest and signed-in views (for example on logout).
+  Widget _swap(bool guest, Widget child) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 360),
+    switchInCurve: Curves.easeOut,
+    switchOutCurve: Curves.easeIn,
+    child: KeyedSubtree(key: ValueKey(guest), child: child),
+  );
+
   Future<void> _googleSignIn() async {
     final ok = await widget.accountController.signInWithGoogle();
     if (!mounted) return;
@@ -180,7 +194,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
       final p = widget.accountController.profile!;
       AppSnack.show(
         context,
-        'Signed in as ${titleCaseName(p.displayName)} (${p.publicUserId})',
+        'Signed in as ${p.displayName} (${p.publicUserId})',
         kind: SnackKind.success,
       );
     } else if (error != null) {

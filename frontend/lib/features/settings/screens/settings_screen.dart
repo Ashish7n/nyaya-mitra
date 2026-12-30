@@ -231,7 +231,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 : AppColors.champagneGoldText;
 
             void openProfile() => Navigator.of(context).push(
-              MaterialPageRoute(
+              SmoothPageRoute(
                 builder: (_) => AccountProfileScreen(
                   accountController: _accountController,
                   languageController: widget.languageController,
@@ -262,7 +262,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               borderRadius: BorderRadius.circular(10),
               onTap: openProfile,
               child: Container(
-                width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: surface,
@@ -364,7 +363,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             );
 
             final guestCard = Container(
-              width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: surface,
@@ -431,7 +429,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           onPressed: _accountController.isBusy
                               ? null
                               : () => Navigator.of(context).push(
-                                  MaterialPageRoute(
+                                  SmoothPageRoute(
                                     builder: (_) => RegisterScreen(
                                       accountController: _accountController,
                                     ),
@@ -441,21 +439,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             backgroundColor: gold,
                             foregroundColor: AppColors.legalNavy,
                             minimumSize: const Size.fromHeight(44),
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                          child: const FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'Create account',
-                              maxLines: 1,
-                              softWrap: false,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                              ),
+                          child: const Text(
+                            'Create account',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
@@ -467,7 +459,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           onPressed: _accountController.isBusy
                               ? null
                               : () => Navigator.of(context).push(
-                                  MaterialPageRoute(
+                                  SmoothPageRoute(
                                     builder: (_) => EmailLoginScreen(
                                       accountController: _accountController,
                                     ),
@@ -475,23 +467,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(44),
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
                             side: BorderSide(color: gold),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'Login',
-                              maxLines: 1,
-                              softWrap: false,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: goldText,
-                              ),
+                          child: Text(
+                            'Login',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: goldText,
                             ),
                           ),
                         ),
@@ -506,36 +492,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 profile != null ? signedInCard : guestCard,
-                if (profile == null) ...[
-                  const SizedBox(height: 10),
-                  OutlinedButton(
-                    key: const Key('settings_guest_logout_button'),
-                    onPressed: _accountController.isBusy
-                        ? null
-                        : () => _accountController.exitGuestMode(),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: surface,
-                      foregroundColor: ink,
-                      minimumSize: const Size.fromHeight(44),
-                      side: BorderSide(
-                        color: isDark
-                            ? AppColors.antiqueGoldLight.withValues(alpha: 0.45)
-                            : AppColors.legalNavy.withValues(alpha: 0.28),
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: Text(
-                      'Logout',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: ink,
+                if (profile == null)
+                  Center(
+                    child: TextButton(
+                      key: const Key('settings_guest_logout_button'),
+                      onPressed: _accountController.isBusy
+                          ? null
+                          : () => _accountController.exitGuestMode(),
+                      child: Text(
+                        'Log out of guest mode',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: sub,
+                        ),
                       ),
                     ),
                   ),
-                ],
               ],
             );
             return SingleChildScrollView(
@@ -548,11 +521,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     backdrop: false,
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        group(1, 'Profile', accountWidget),
+                        group(
+                          1,
+                          'Profile',
+                          // Smooth when the card changes between guest and
+                          // signed in (login, logout, delete).
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 320),
+                            curve: Curves.easeOutCubic,
+                            alignment: Alignment.topCenter,
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 360),
+                              switchInCurve: Curves.easeOut,
+                              switchOutCurve: Curves.easeIn,
+                              child: KeyedSubtree(
+                                key: ValueKey(profile != null),
+                                child: accountWidget,
+                              ),
+                            ),
+                          ),
+                        ),
                         group(
                           2,
                           'Appearance',
@@ -723,7 +715,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             key: const Key('settings_about_tile'),
                             chevron: true,
                             onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute(
+                              SmoothPageRoute(
                                 builder: (_) => const AboutScreen(),
                               ),
                             ),

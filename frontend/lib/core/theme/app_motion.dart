@@ -39,26 +39,45 @@ class FadeSlideTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (AppMotion.reduced(context)) return child;
-    final curved = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+    final curved = animation.drive(CurveTween(curve: Curves.easeInOutCubic));
     final fade = animation.drive(
-      CurveTween(curve: const Interval(0, 0.65, curve: Curves.easeOut)),
+      CurveTween(curve: const Interval(0, 0.75, curve: Curves.easeOut)),
     );
     final outgoing = secondaryAnimation.drive(
-      CurveTween(curve: Curves.easeOutCubic),
+      CurveTween(curve: Curves.easeInOut),
     );
-    return SlideTransition(
-      position: outgoing.drive(
-        Tween(begin: Offset.zero, end: const Offset(-0.02, 0)),
-      ),
-      child: FadeTransition(
-        opacity: fade,
-        child: SlideTransition(
-          position: curved.drive(
-            Tween(begin: const Offset(0.025, 0), end: Offset.zero),
+    return FadeTransition(
+      opacity: outgoing.drive(Tween(begin: 1.0, end: 0.88)),
+      child: SlideTransition(
+        position: outgoing.drive(
+          Tween(begin: Offset.zero, end: const Offset(-0.025, 0)),
+        ),
+        child: FadeTransition(
+          opacity: fade,
+          child: SlideTransition(
+            position: curved.drive(
+              Tween(begin: const Offset(0.04, 0), end: Offset.zero),
+            ),
+            child: child,
           ),
-          child: RepaintBoundary(child: child),
         ),
       ),
     );
   }
+}
+
+/// Page route with a slightly longer, calmer transition than the default.
+class SmoothPageRoute<T> extends MaterialPageRoute<T> {
+  SmoothPageRoute({
+    required super.builder,
+    super.settings,
+    super.maintainState,
+    super.fullscreenDialog,
+  });
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 420);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 360);
 }

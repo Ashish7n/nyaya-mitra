@@ -5,10 +5,10 @@ import '../../../core/theme/app_colors.dart';
 import '../controllers/account_controller.dart';
 import '../services/auth_validation.dart';
 import '../widgets/auth_form_widgets.dart';
-import '../widgets/profile_registered_view.dart' show titleCaseName;
 import 'email_verification_screen.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
+import '../../../core/theme/app_motion.dart';
 
 /// Email & password sign-in screen supporting verified Nyaya Mitra accounts.
 class EmailLoginScreen extends StatefulWidget {
@@ -63,7 +63,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
       if (p != null) {
         AppSnack.show(
           context,
-          'Signed in as ${titleCaseName(p.displayName)} (${p.publicUserId})',
+          'Signed in as ${p.displayName} (${p.publicUserId})',
           kind: SnackKind.success,
         );
       }
@@ -73,11 +73,20 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
 
   void _openForgotPassword() {
     final email = AuthValidation.normalizeEmail(_emailController.text);
-    Navigator.of(context).push(
-      MaterialPageRoute(
+    final navigator = Navigator.of(context);
+    final loginRoute = ModalRoute.of(context);
+    navigator.push(
+      SmoothPageRoute(
         builder: (_) => ForgotPasswordScreen(
           accountController: widget.accountController,
           initialEmail: email.isEmpty ? null : email,
+          onReturnToLogin: (resetEmail) {
+            if (!mounted) return;
+            _emailController.text = resetEmail;
+            _passwordController.clear();
+            widget.accountController.clearMessages();
+            navigator.popUntil((route) => route == loginRoute);
+          },
         ),
       ),
     );
@@ -85,7 +94,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
 
   void _openRegister() {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
+      SmoothPageRoute(
         builder: (_) =>
             RegisterScreen(accountController: widget.accountController),
       ),
@@ -95,7 +104,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
   void _openVerification() {
     final email = AuthValidation.normalizeEmail(_emailController.text);
     Navigator.of(context).push(
-      MaterialPageRoute(
+      SmoothPageRoute(
         builder: (_) => EmailVerificationScreen(
           accountController: widget.accountController,
           email: email.isEmpty ? null : email,
@@ -110,7 +119,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
     if (p != null) {
       AppSnack.show(
         context,
-        'Signed in as ${titleCaseName(p.displayName)} (${p.publicUserId})',
+        'Signed in as ${p.displayName} (${p.publicUserId})',
         kind: SnackKind.success,
       );
     }
