@@ -38,6 +38,7 @@ class _ContentEditorState extends ConsumerState<ContentEditorScreen> {
   final blocks = <_EditorBlock>[];
   final form = GlobalKey<FormState>();
   bool loading = true, saving = false, dirty = false;
+  bool hasLoaded = false;
   String? error;
   int? baseId;
   String get path =>
@@ -72,6 +73,7 @@ class _ContentEditorState extends ConsumerState<ContentEditorScreen> {
       for (final row in result['document']['blocks'] as List) {
         blocks.add(_EditorBlock(row['kind'], row['marker'], row['text']));
       }
+      hasLoaded = true;
     } catch (e) {
       if (mounted) error = adminError(e);
     }
@@ -127,7 +129,9 @@ class _ContentEditorState extends ConsumerState<ContentEditorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Request sent for Main Admin approval.')),
       );
-      Navigator.of(context).pop();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).pop();
+      });
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -201,13 +205,13 @@ class _ContentEditorState extends ConsumerState<ContentEditorScreen> {
                           color: Theme.of(context).colorScheme.error,
                         ),
                       ),
-                      if (blocks.isEmpty)
+                      if (!hasLoaded)
                         TextButton(
                           onPressed: load,
                           child: const Text('Retry loading'),
                         ),
                     ],
-                    if (error == null || blocks.isNotEmpty) ...[
+                    if (hasLoaded) ...[
                       TextFormField(
                         controller: heading,
                         enabled: !saving,
