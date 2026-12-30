@@ -7,7 +7,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
-        with: { channel: stable }
+        with: { channel: stable, flutter-version: '3.47.7' }
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
@@ -46,6 +46,6 @@ jobs:
             --env ENVIRONMENT=production --env ALLOWED_ORIGINS=none nyaya-mitra-ci)
           trap 'docker logs "$container"; docker rm --force "$container"' EXIT
           curl --fail --silent --show-error --max-time 5 \
-            --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:18000/
+            --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:18000/
           curl --fail --silent --show-error --max-time 5 \
             'http://127.0.0.1:18000/sections/42?act=bns' > /dev/null
