@@ -14,6 +14,8 @@ The final native-admin release APK was built successfully and its v2 signature v
 
 Production smoke checks: approved feed HTTP 200; unauthenticated admin stats and requests HTTP 401; retired `/admin/` website HTTP 404. No production account was suspended or deleted, and no test legal edit was published.
 
+Final GitHub CI run [52674970814](https://github.com/Ashish7n/nyaya-mitra/actions/runs/52674970814) passed all three jobs for source commit `300b664`: Flutter formatting, analysis, 333 tests and Android debug compilation; 39 backend tests; and container build/startup smoke checks. The signed APK above contains the same application source (the subsequent commits only adjusted CI and documentation). All changes are pushed to `origin/main`. The working phone acceptance checklist is in [admin-system.md](admin-system.md).
+
 ## Admin account provisioning follow-up
 
 Applied migration `0006_content_review` to the configured remote account database. Assigned and independently reread account `NM000303` as `content_admin` and account `NM000305` as `admin`, following the owner's explicit account selections. Both accounts are active and email verified; each role change has an `operator_role_change` security event. The local environment label is staging; this operation alone does not establish which hosted services share that database.
