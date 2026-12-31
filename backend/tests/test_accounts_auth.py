@@ -819,7 +819,7 @@ def test_public_telugu_endpoints_and_postgres_sqlite_isolation():
             ).fetchall()
         }
     expected_tables = {
-        "daily_api_traffic",
+        "daily_api_traffic", "section_videos", "video_taps",
         "alembic_version",
         "users",
         "auth_identities",

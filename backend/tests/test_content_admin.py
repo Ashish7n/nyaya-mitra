@@ -201,3 +201,76 @@ def test_daily_traffic(staging_auth_settings, monkeypatch):
         assert days[-1]["errors"] == 1
         assert days[-1]["slow"] >= 1
         assert days[-1]["signups"] == 2
+
+
+def test_video_assignment_and_taps(staging_auth_settings, monkeypatch):
+    from app.routes import videos
+    from fastapi import HTTPException
+
+    client = TestClient(app)
+    editor = account("content_admin", 41, staging_auth_settings)
+    main = account("admin", 1, staging_auth_settings)
+    reader = account("user", 301, staging_auth_settings)
+    url = "/api/v1/admin/videos/"
+    key = "abcdEF12345"
+    payload = {"act": "bns", "sections": "101-103, 103", "link": "https://youtu.be/" + key}
+    monkeypatch.setattr(videos, "verify_videos", lambda ids: {k: "Explanation" for k in ids if k == key})
+    assert client.post(url+"preview", headers=reader, json=payload).status_code == 403
+    assert client.get(url+"analytics", headers=editor).status_code == 403
+    assert client.post(url+"preview", headers=editor, json=dict(payload, link="https://youtu.be/00000000000")).status_code == 422
+    with pytest.raises(HTTPException):
+        videos.video_id("https://youtube.com.example.com/watch?v=" + key)
+    def preview(data):
+        response = client.post(url+"preview", headers=editor, json=data)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    def publish(data, plan):
+        return client.post(url+"publish", headers=editor, json=dict(data, versions=plan["versions"]))
+
+    first = preview(payload)
+    assert first["add"] == ["101","102","103"]
+    assert publish(payload, first).json() == {"changed": 3}
+    assert publish(payload, first).status_code == 409
+    assert len(client.get("/api/v1/videos").json()) == 3
+    assert preview(dict(payload,sections="103-104"))["skip"] == ["103"]
+    tap = dict(id=str(uuid4()),act="bns",section="103",target="video",video=key)
+    for _ in range(2):
+        assert client.post("/api/v1/videos/taps",json=tap).status_code == 200
+    report = client.get(url+"analytics",headers=main).json()
+    assert sum(report["daily"].values()) == sum(report["weekly"].values()) == 1
+    assert report["sections"] == [["BNS 103",1]]
+    assert "103" not in report["coverage"]["bns"]["missing"]
+    remove = dict(act="bns",sections="103",remove=True)
+    assert publish(remove,preview(remove)).json()["changed"] == 1
+    assert len(client.get("/api/v1/videos").json()) == 2
+    assert client.post("/api/v1/videos/taps",json=dict(tap,id=str(uuid4()),target="channel",video=None)).status_code == 200
+
+
+def test_video_channel_and_privacy(monkeypatch):
+    from app.routes import videos
+    from fastapi import HTTPException
+    import httpx
+
+    monkeypatch.delenv("YOUTUBE_API_KEY", raising=False)
+    with pytest.raises(HTTPException) as unavailable:
+        videos.verify_videos(["abcdEF12345"])
+    assert unavailable.value.status_code == 503
+
+    def item(video, channel, privacy):
+        return {"id": video, "snippet": {"channelId": channel, "title": "Explanation"},
+                "status": {"privacyStatus": privacy, "uploadStatus": "processed"}}
+
+    def google(url, **options):
+        assert options["headers"]["X-Goog-Api-Key"] == "fake"
+        return httpx.Response(200, request=httpx.Request("GET", url), json={"items": [
+            item("abcdEF12345", videos.CHANNEL, "public"),
+            item("abcdEF12346", "other", "public"),
+            item("abcdEF12347", videos.CHANNEL, "private"),
+        ]})
+
+    monkeypatch.setenv("YOUTUBE_API_KEY", "fake")
+    monkeypatch.setattr(videos.httpx, "get", google)
+    assert videos.verify_videos(["abcdEF12345", "abcdEF12346", "abcdEF12347"]) == {
+        "abcdEF12345": "Explanation"
+    }

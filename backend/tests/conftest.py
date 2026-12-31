@@ -95,7 +95,7 @@ def reset_test_accounts_and_sequence() -> None:
     with SessionFactory() as db:
         db.execute(
             text(
-                "TRUNCATE TABLE daily_api_traffic, "
+                "TRUNCATE TABLE section_videos, video_taps, daily_api_traffic, "
                 "auth_rate_limits, "
                 "email_otp_challenges, "
                 "user_credentials, "

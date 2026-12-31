@@ -14,6 +14,7 @@ from app.db.pg_database import load_backend_env
 from app.routes.api_v1_routes import router as api_v1_router
 from app.routes.chapter_routes import router as chapter_router
 from app.routes.content_admin import router as content_admin_router
+from app.routes.videos import router as video_router
 from app.routes.section_routes import router as section_router
 
 
@@ -115,6 +116,7 @@ def create_app(
     application.include_router(chapter_router)
     application.include_router(api_v1_router)
     application.include_router(content_admin_router)
+    application.include_router(video_router)
 
     @application.get("/")
     def home():

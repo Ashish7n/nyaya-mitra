@@ -75,12 +75,25 @@ async def traffic_lifespan(app):
                 pass
             await asyncio.to_thread(traffic.flush)
 
+    async def maintain_videos():
+        from app.routes.videos import refresh_videos
+        while not stop.is_set():
+            try:
+                await asyncio.to_thread(refresh_videos)
+            except Exception:
+                logger.warning("Section video refresh failed. Will retry in 15 minutes.")
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=900)
+            except asyncio.TimeoutError:
+                pass
+
+    maintenance = asyncio.create_task(maintain_videos())
     task = asyncio.create_task(writer())
     try:
         yield
     finally:
         stop.set()
-        await task
+        await asyncio.gather(task, maintenance)
 
 
 def daily_report(db):

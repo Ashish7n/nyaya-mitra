@@ -17,6 +17,8 @@ dependencies:
   http: ^1.3.0
   shared_preferences: ^2.5.3
   diff_match_patch: ^0.4.1
+  url_launcher: ^6.3.3
+  connectivity_plus: ^7.3.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

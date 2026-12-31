@@ -20,6 +20,7 @@ import '../models/legal_section.dart';
 import '../services/approved_content.dart';
 import '../../account/providers/account_provider.dart';
 import '../../account/services/admin_navigation.dart';
+import '../../admin/section_video.dart';
 import '../services/section_repository.dart';
 import '../widgets/section_detail_panels.dart';
 import '../widgets/section_text_view.dart';
@@ -673,6 +674,15 @@ class SectionDetailScreenState extends ConsumerState<SectionDetailScreen> {
                   ],
 
                   const SizedBox(height: 20),
+                  if (_detail != null)
+                    SectionVideoCard(
+                      act: _resolvedActCode,
+                      number: _currentSectionNumber.toString(),
+                      canEdit: canEditContent(
+                        ref.watch(accountControllerProvider).profile?.role,
+                      ),
+                    ),
+                  const SizedBox(height: 16),
                   _buildDisclaimer(theme, isDark),
                   const SizedBox(height: 12),
                 ],

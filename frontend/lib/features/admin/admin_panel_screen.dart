@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'admin_analytics.dart';
+import 'video_statistics.dart';
 import '../../core/utils/section_heading.dart';
 import '../sections/widgets/section_text_view.dart';
 import 'request_diff.dart';
@@ -96,6 +97,17 @@ class _PanelState extends ConsumerState<AdminPanelScreen> {
       appBar: AppBar(
         title: Text(main ? 'Main Admin' : 'Content Admin'),
         actions: [
+          if (main)
+            IconButton(
+              tooltip: 'YouTube statistics',
+              icon: const Icon(Icons.video_library_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const VideoStatistics(),
+                ),
+              ),
+            ),
           IconButton(
             tooltip: 'Refresh',
             onPressed: loading ? null : load,
