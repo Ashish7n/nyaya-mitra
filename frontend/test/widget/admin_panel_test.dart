@@ -372,17 +372,36 @@ void main() {
         200,
       ),
     );
-    await tester.tap(find.text('Traffic'));
+    await tester.tap(find.text('Activity'));
     await tester.pumpAndSettle();
-    expect(find.text('70'), findsWidgets);
+    expect(find.text('API requests'), findsNothing);
+    expect(find.text('Accounts that signed in'), findsOneWidget);
     await tester.tap(find.text('05'));
     await tester.pumpAndSettle();
-    expect(find.text('50'), findsNWidgets(2));
-    await tester.tap(find.text('API requests').first);
+    expect(find.text('1 · Accounts that signed in'), findsOneWidget);
+    await tester.tap(find.text('Accounts that signed in'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sign-ins').last);
+    await tester.tap(find.text('Total sign-ins').last);
     await tester.pumpAndSettle();
-    expect(find.text('7'), findsOneWidget);
+    expect(find.text('5 · Total sign-ins'), findsOneWidget);
+    expect(find.text('1 more than the previous day'), findsOneWidget);
+    await tester.tap(find.text('App speed'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 · Slow replies'), findsOneWidget);
+    await tester.tap(find.text('Slow replies').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Calls to the server').last);
+    await tester.pumpAndSettle();
+    expect(find.text('50 · Calls to the server'), findsOneWidget);
+    await tester.tap(find.text('01'));
+    await tester.pumpAndSettle();
+    expect(find.text('No reading for this day'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Daily average'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('45.0'), findsOneWidget);
   });
 
   testWidgets('main admin opens stats using the same app session', (
@@ -396,7 +415,12 @@ void main() {
         request.url.path.endsWith('stats')
             ? jsonEncode({
                 'accounts': {'active': 8},
-                'requests': {'pending': 2},
+                'requests': {
+                  'pending': 2,
+                  'published': 4,
+                  'superseded': 2,
+                  'rejected': 2,
+                },
                 'active_sessions': 3,
                 'active_accounts_by_role': {'admin': 1},
               })
@@ -406,6 +430,8 @@ void main() {
     );
     await tester.tap(find.text('Statistics'));
     await tester.pumpAndSettle();
+    expect(find.text('2 edits need review'), findsOneWidget);
+    expect(find.text('75% of reviewed edits were approved.'), findsOneWidget);
     expect(find.text('Active sessions'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
   });
@@ -614,7 +640,7 @@ void main() {
         await tester.tap(button);
         await tester.pumpAndSettle();
         expect(decision, {'action': action, 'note': 'Reviewed'});
-        expect(find.text('All requests'), findsOneWidget);
+        expect(find.text('Edits'), findsOneWidget);
       },
     );
   }

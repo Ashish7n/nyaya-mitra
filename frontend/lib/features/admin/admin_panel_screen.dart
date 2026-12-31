@@ -113,9 +113,9 @@ class _PanelState extends ConsumerState<AdminPanelScreen> {
                 title: page == 'requests'
                     ? (main ? 'Review requests' : 'My requests')
                     : page == 'stats'
-                    ? 'Account statistics'
+                    ? 'Overview'
                     : page == 'traffic'
-                    ? 'Traffic & activity'
+                    ? 'Daily activity'
                     : 'Manage accounts',
                 subtitle: page == 'requests'
                     ? (main
@@ -133,44 +133,46 @@ class _PanelState extends ConsumerState<AdminPanelScreen> {
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Row(
-                      children: [
-                        for (final tab in [
-                          ('requests', 'All requests'),
-                          ('stats', 'Statistics'),
-                          ('accounts', 'Accounts'),
-                          ('traffic', 'Traffic'),
-                        ])
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: TextButton(
-                              style: TextButton.styleFrom(
-                                backgroundColor: page == tab.$1
-                                    ? Theme.of(context).colorScheme.surface
-                                    : null,
-                                foregroundColor: page == tab.$1
-                                    ? adminGold(context)
-                                    : Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final tab in [
+                        ('requests', 'Edits'),
+                        ('stats', 'Statistics'),
+                        ('accounts', 'Accounts'),
+                        ('traffic', 'Activity'),
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
                               ),
-                              onPressed: () {
-                                page = tab.$1;
-                                offset = 0;
-                                load();
-                              },
-                              child: Text(tab.$2),
+                              minimumSize: const Size(48, 40),
+                              backgroundColor: page == tab.$1
+                                  ? Theme.of(context).colorScheme.surface
+                                  : null,
+                              foregroundColor: page == tab.$1
+                                  ? adminGold(context)
+                                  : Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
+                            onPressed: () {
+                              page = tab.$1;
+                              offset = 0;
+                              load();
+                            },
+                            child: Text(tab.$2),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ),
               ),
