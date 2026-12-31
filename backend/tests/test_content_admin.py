@@ -5,7 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.jwt_tokens import create_access_token
-from app.db.account_models import User, UserSession, utcnow
+from app.core.password_hashing import hash_password
+from app.db.account_models import User, UserCredential, UserSession, utcnow
 from app.db.pg_database import get_pg_session_factory
 from main import app
 
@@ -16,6 +17,7 @@ def account(role, number, settings):
                     email=f"admin-test-{number}@example.com", role=role, email_verified=True)
         db.add(user)
         db.flush()
+        db.add(UserCredential(user_id=user.id, password_hash=hash_password("admin-test-password")))
         session = UserSession(user_id=user.id, refresh_token_hash=uuid4().hex,
                               expires_at=utcnow() + timedelta(hours=1))
         db.add(session)
@@ -76,7 +78,7 @@ def test_main_admin_accounts(staging_auth_settings):
     reader = account("user", 303, staging_auth_settings)
     client = TestClient(app)
     path = "/api/v1/admin/accounts/NM000303"
-    suspend = {"action": "suspend", "confirmation": "NM000303", "reason": "Test suspension"}
+    suspend = {"admin_password": "admin-test-password", "action": "suspend", "confirmation": "NM000303", "reason": "Test suspension"}
     assert client.post(path, headers=editor, json=suspend).status_code == 403
     assert client.post(path, headers=main, json=suspend).json()["status"] == "suspended"
     assert client.get("/api/v1/users/me", headers=reader).status_code == 403
@@ -99,7 +101,7 @@ def test_reserved_access(staging_auth_settings):
     def grant(token, number, action, target=key):
         public_id = f"NM{number:06d}"
         return client.post(f"{url}/{public_id}", headers=token, json={
-            "action": action, "confirmation": public_id, "account_key": target, "reason": "Grant access",
+            "admin_password": "admin-test-password", "action": action, "confirmation": public_id, "account_key": target, "reason": "Grant access",
         })
 
     assert grant(editor, 301, "admin").status_code == 403
@@ -137,7 +139,7 @@ def test_reserved_range_limit(staging_auth_settings, access, first, last):
 
     def assign(public_id):
         return client.post(f"{url}/{public_id}", headers=main, json={
-            "action": access, "confirmation": public_id, "account_key": keys[public_id],
+            "admin_password": "admin-test-password", "action": access, "confirmation": public_id, "account_key": keys[public_id],
             "reason": "Fill reserved range",
         })
 

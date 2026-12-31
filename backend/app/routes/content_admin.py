@@ -1,18 +1,19 @@
 """Review and publish structured provision edits."""
 from contextlib import closing
-from datetime import timedelta
 import re
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from sqlalchemy import case, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from app.db.account_models import ContentRevision, SecurityEvent, User, UserSession, utcnow
+from app.db.account_models import ContentRevision, SecurityEvent, User, UserCredential, UserSession, utcnow
 from app.db.database import get_connection, get_section, validate_active_act
 from app.db.pg_database import get_pg_session
-from app.routes.api_v1_routes import get_current_active_principal
+from app.routes.api_v1_routes import get_current_active_principal, get_rate_limiter
+from app.routes.auth_rate_limiter import AuthRateLimiter
+from app.core.password_hashing import verify_password
 from app.services.traffic import daily_report
 from app.services.account_common import _allocate_nm_id, _revoke_all_active_sessions_in_tx
 from app.services.account_service import finalize_user_deletion_idempotent, suspend_user_account
@@ -62,11 +63,17 @@ class Decision(BaseModel):
 
 
 class AccountAction(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=False)
     action: Literal["suspend", "delete", "admin", "content_admin", "tester", "user"]
     account_key: str | None = None
     confirmation: str
+    admin_password: SecretStr = Field(min_length=1, max_length=1024)
     reason: str = Field(min_length=1, max_length=120)
+
+    @field_validator("confirmation", "reason", mode="before")
+    @classmethod
+    def trim_metadata(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
 
 def editor(principal=Depends(get_current_active_principal)) -> User:
@@ -266,15 +273,18 @@ def change_access(db: Session, target: User, change: AccountAction):
 
 @router.post("/admin/accounts/{public_id}")
 def manage_account(public_id: str, change: AccountAction, user: User = Depends(main_admin),
-                   principal=Depends(get_current_active_principal),
+                   limiter: AuthRateLimiter = Depends(get_rate_limiter),
                    db: Session = Depends(get_pg_session)):
-    _, session = principal
-    signed_in_at = db.scalar(select(func.min(UserSession.created_at)).where(
-        UserSession.user_id == user.id,
-        UserSession.token_family_id == session.token_family_id,
-    ))
-    if signed_in_at is None or utcnow() - signed_in_at > timedelta(minutes=5):
-        raise HTTPException(403, "Sign in again before changing an account.")
+    limiter.check(str(user.id), scope="admin_password_confirmation", max_requests=10, window_seconds=300)
+    credential = db.scalar(select(UserCredential).where(UserCredential.user_id == user.id))
+    if credential is None:
+        raise HTTPException(403, "This administrator account has no password. Set up a password before managing accounts.")
+    if not verify_password(change.admin_password.get_secret_value(), credential.password_hash):
+        db.add(SecurityEvent(user_id=user.id, event_type="admin_password_confirmation_failed",
+                             status="failure", metadata_json={"target": public_id}))
+        db.commit()
+        raise HTTPException(403, "Main admin password is incorrect.")
+    verified_at = utcnow()
     changing_access = change.action in RESERVED_IDS or change.action == "user"
     if changing_access:
         # Serialize allocation and recheck authority after waiting for another grant.
@@ -300,6 +310,6 @@ def manage_account(public_id: str, change: AccountAction, user: User = Depends(m
     if change.action == "suspend":
         suspend_user_account(db, user_id=target.id, reason=change.reason)
     else:
-        finalize_user_deletion_idempotent(db, user=target, reauthenticated_at=signed_in_at,
+        finalize_user_deletion_idempotent(db, user=target, reauthenticated_at=verified_at,
                                           reason=f"Admin {user.public_user_id}: {change.reason}")
     return {"status": target.account_status}
